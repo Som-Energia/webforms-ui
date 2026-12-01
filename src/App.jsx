@@ -673,6 +673,31 @@ const AppRoutes = (props) => {
           />
         ),
       )}
+      {[
+        "/:language/landing/una-mes-aqui",
+        "/:language/landing/una-mas-aqui",
+        (path) => (
+          <Route
+            key={path}
+            path={path}
+            element={
+              <ThemeWrapper theme={webFormsTheme}>
+                <PopUpContextProvider>
+                  <LoadingContextProvider>
+                    <SummaryContextProvider>
+                      <NewContractMemberForm
+                        {...props}
+                        specialCampaign={"NON_MEMBER_CAMPAIGN"}
+                        initStep={2}
+                      />
+                    </SummaryContextProvider>
+                  </LoadingContextProvider>
+                </PopUpContextProvider>
+              </ThemeWrapper>
+            }
+          />
+        ),
+      )}
     </Routes>
   )
 }

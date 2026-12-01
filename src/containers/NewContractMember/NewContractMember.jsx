@@ -87,15 +87,20 @@ const NewContractMemberForm = (props) => {
   const gurb_id = searchParams.get("gurb_id")
   const owner = searchParams.get("owner")
   const lead_tag = searchParams.get("lead_tag")
-  const token = searchParams.get("token")
+  let token = undefined
   const tt = searchParams.get("tt")
 
   const [redsysURL, setRedsysURL] = useState("")
   const [redsysData, setRedsysData] = useState()
   const formTPV = useRef(null)
   const formContainer = useRef(null)
-  const { tariff, specialCampaign, initStep, sendSignaturit } = props
+  const { tariff, specialCampaign, sendSignaturit } = props
+  let { initStep } = props
 
+  if (tt === "sponsoredContract") {
+    token = searchParams.get("token")
+    initStep = isNaN(initStep) ? 2 : Number(initStep)
+  }
   const [hasAlert, setHasAlert] = useState(false)
   const [completed, setCompleted] = useState(false)
   const [error, setError] = useState(false)
@@ -107,13 +112,7 @@ const NewContractMemberForm = (props) => {
   const [sending, setSending] = useState(false)
   const [signatureCompleted, setSignatureCompleted] = useState(false)
 
-  const [initialStep] = useState(() =>
-    initStep !== undefined && initStep !== null
-      ? Number(initStep)
-      : tt === "sponsoredContract"
-        ? 2
-        : 0,
-  )
+  const [initialStep] = useState(initStep)
   const [activeStep, setActiveStep] = useState(initialStep)
   const [validationSteps, setValidationSteps] = useState([
     newContractMemberQuestionValidations,
@@ -164,9 +163,9 @@ const NewContractMemberForm = (props) => {
     () =>
       buildInitialValues(i18n.language, {
         tariff_mode: tariff,
-        token: tt === "sponsoredContract" ? token : undefined,
+        token: token,
       }),
-    [i18n.language, tariff, token, tt],
+    [i18n.language, tariff, token],
   )
 
   const validationSchemasLinkMember = [
@@ -575,16 +574,12 @@ const NewContractMemberForm = (props) => {
     tt,
   ])
 
-  if (
-    Object.keys(formSteps).length === 0 &&
-    specialCampaign === "NON_MEMBER_CAMPAIGN"
-  ) {
-    setValidationSchemaAndSteps("campaign-offer")
-  } else if (
-    Object.keys(formSteps).length === 0 &&
-    tt === "sponsoredContract" &&
-    initialStep === 2
-  ) {
+  const isSponsoredContractByToken = tt === "sponsoredContract" && initialStep === 2
+  if (Object.keys(formSteps).length === 0){
+    if ( specialCampaign === "NON_MEMBER_CAMPAIGN" ){
+      setValidationSchemaAndSteps("campaign-offer")
+    }
+    else if (isSponsoredContractByToken){
     setValidationSchemaAndSteps("member-link")
   }
 
