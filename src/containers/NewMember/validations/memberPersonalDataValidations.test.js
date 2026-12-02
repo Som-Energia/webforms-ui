@@ -69,14 +69,25 @@ describe.each([
       },
     )
 
-    test.each([dayjs("invalid"), "invalid"])(
+    test.each([dayjs("invalid"), new Date("invalid"), "invalid"])(
       "rejects invalid birthdates: %s",
       async (birthdate) => {
         await expect(
-          schema.validateAt(`${entity}.birthdate`, { [entity]: { birthdate } }),
+          schema.validateAt(`${entity}.birthdate`, {
+            [entity]: { person_type: "physic-person", birthdate },
+          }),
         ).rejects.toThrow("ERROR_INVALID_FIELD")
       },
     )
+
+    test("ignores a residual physical birthdate for a legal person", async () => {
+      const birthdate = dayjs("invalid")
+      await expect(
+        schema.validateAt(`${entity}.birthdate`, {
+          [entity]: { person_type: "legal-person", birthdate },
+        }),
+      ).resolves.toEqual(birthdate)
+    })
 
     test("validates the configured address root", async () => {
       await expect(
