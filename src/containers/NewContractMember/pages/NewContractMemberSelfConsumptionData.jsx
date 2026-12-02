@@ -29,7 +29,13 @@ const NewContractMemberSelfConsumptionData = (props) => {
   const { t } = useTranslation()
 
   const handleCollectiveInstallation = (value) => {
+    if (value === values?.self_consumption?.installation_scope) return
+
     setFieldValue("self_consumption.installation_scope", value)
+    setFieldValue(
+      "self_consumption.installation_situation_code",
+      value === "individual" ? INDIVIDUAL_INSTALLATION : "",
+    )
   }
 
   const handleAuxiliaryService = (value) => {
@@ -48,17 +54,6 @@ const NewContractMemberSelfConsumptionData = (props) => {
 
   const [situations, setSituations] = useState([])
   const [technologies, setTechnologies] = useState([])
-
-  useEffect(() => {
-    if (values?.self_consumption?.installation_scope === "individual") {
-      setFieldValue(
-        "self_consumption.installation_situation_code",
-        INDIVIDUAL_INSTALLATION,
-      )
-    } else {
-      setFieldValue("self_consumption.installation_situation_code", "")
-    }
-  }, [values?.self_consumption?.installation_scope])
 
   useEffect(() => {
     getSelfConsumptionTechnologies()
