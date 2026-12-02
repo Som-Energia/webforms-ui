@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react"
 
-import { fireEvent, render, screen, waitFor } from "@testing-library/react"
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
@@ -195,7 +195,7 @@ describe("CnaeField", () => {
       expect(setValuesSpy).toHaveBeenCalledWith({
         supply_point: {
           is_housing: true,
-          cnae: 9820,
+          cnae: "9820",
           cnae_valid: true,
         },
       })
@@ -215,7 +215,7 @@ describe("CnaeField", () => {
       initialValues: {
         supply_point: {
           is_housing: true,
-          cnae: 9820,
+          cnae: "9820",
           cnae_valid: true,
         },
       },
@@ -232,7 +232,7 @@ describe("CnaeField", () => {
       expect(setValuesSpy).toHaveBeenCalledWith({
         supply_point: {
           is_housing: false,
-          cnae: undefined,
+          cnae: "",
           cnae_valid: false,
         },
       })
@@ -244,7 +244,74 @@ describe("CnaeField", () => {
     expect(checkCnae).not.toHaveBeenCalled()
   })
 
-  test("validates long CNAE values through the API and toggles loading on success", async () => {
+  test("invalidates a previously valid CNAE immediately when shortened", async () => {
+    const setFieldValueSpy = vi.fn()
+    renderComponent({ setFieldValueSpy })
+    fireEvent.change(getInput(), { target: { value: "1234" } })
+    await waitFor(() => {
+      expect(setFieldValueSpy).toHaveBeenLastCalledWith(
+        "supply_point.cnae_valid",
+        true,
+      )
+    })
+
+    fireEvent.change(getInput(), { target: { value: "123" } })
+
+    expect(setFieldValueSpy).toHaveBeenLastCalledWith(
+      "supply_point.cnae_valid",
+      false,
+    )
+    expect(checkCnae).toHaveBeenCalledTimes(1)
+  })
+
+  test("ignores a successful lookup after the CNAE is shortened", async () => {
+    const deferred = createDeferred()
+    const setFieldValueSpy = vi.fn()
+    vi.mocked(checkCnae).mockReturnValue(deferred.promise)
+    renderComponent({ setFieldValueSpy })
+    fireEvent.change(getInput(), { target: { value: "1234" } })
+    fireEvent.change(getInput(), { target: { value: "123" } })
+
+    await act(async () => deferred.resolve({ state: true }))
+
+    expect(setFieldValueSpy).not.toHaveBeenCalledWith(
+      "supply_point.cnae_valid",
+      true,
+    )
+    expect(screen.queryByRole("progressbar")).not.toBeInTheDocument()
+    expect(checkCnae).toHaveBeenCalledTimes(1)
+  })
+
+  test("ignores an older CNAE lookup after a newer lookup succeeds", async () => {
+    const older = createDeferred()
+    const newer = createDeferred()
+    const setFieldValueSpy = vi.fn()
+    vi.mocked(checkCnae)
+      .mockReturnValueOnce(older.promise)
+      .mockReturnValueOnce(newer.promise)
+    renderComponent({ setFieldValueSpy })
+    fireEvent.change(getInput(), { target: { value: "1234" } })
+    fireEvent.change(getInput(), { target: { value: "5678" } })
+
+    await act(async () => newer.resolve({ state: true }))
+    await act(async () => older.resolve({ state: false }))
+
+    expect(setFieldValueSpy).toHaveBeenLastCalledWith(
+      "supply_point.cnae_valid",
+      true,
+    )
+  })
+
+  test("does not look up a malformed four-character CNAE", () => {
+    renderComponent({
+      initialValues: {
+        supply_point: { is_housing: false, cnae: "12x4", cnae_valid: false },
+      },
+    })
+    expect(checkCnae).not.toHaveBeenCalled()
+  })
+
+  test("validates four-digit CNAE values through the API and toggles loading on success", async () => {
     const deferred = createDeferred()
     const setFieldValueSpy = vi.fn()
     const setLoadingSpy = vi.fn()
