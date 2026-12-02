@@ -9,19 +9,23 @@ import InputField from "../../../components/InputField/InputField"
 import InputTitle from "../../../components/InputTitle"
 import PaymentAuthorizationCheckbox from "../../../components/PaymentAuthorizationCheckbox/PaymentAuthorizationCheckbox"
 import TermsDialog from "../../../components/TermsDialog"
+import {
+  MEMBERSHIP_MODE,
+  PAYMENT_METHOD,
+} from "../../../data/contractConstants"
 import { CreditCardIcon, InvoiceIcon } from "../../../data/icons/Icons"
 import { checkIbanFormat } from "../../../services/utils"
 import { creditCardPaymentEnabled } from "../paymentMethods"
 
 const paymentMethods = [
   {
-    method: "iban",
+    method: PAYMENT_METHOD.DIRECT_DEBIT,
     fieldName: "sepa_accepted",
     description: "SEPA",
     acceptLabel: "IBAN_ACCEPT_DIRECT_DEBIT",
   },
   {
-    method: "credit_card",
+    method: PAYMENT_METHOD.CREDIT_CARD,
     fieldName: "payment_authorization_accepted",
     description: "PAYMENT_CCARD_TERMS",
     acceptLabel: "PAYMENT_METHOD_CCARD_ACCEPT",
@@ -109,29 +113,29 @@ const PaymentMethod = (props) => {
     ...(creditCardPaymentEnabled
       ? [
           {
-            id: "iban",
+            id: PAYMENT_METHOD.DIRECT_DEBIT,
             icon: <InvoiceIcon />,
             textHeader: t("IBAN_PAYMENT_QUESTION_OPTION"),
             textBody:
-              values?.membership_mode !== "member-on" &&
-              values?.membership_mode !== "member-link"
+              values?.membership_mode !== MEMBERSHIP_MODE.EXISTING_MEMBER &&
+              values?.membership_mode !== MEMBERSHIP_MODE.SPONSORED
                 ? t("PAYMENT_METHOD_IBAN_DESC")
                 : null,
           },
           {
-            id: "credit_card",
+            id: PAYMENT_METHOD.CREDIT_CARD,
             icon: <CreditCardIcon />,
             textHeader: t("PAYMENT_METHOD_CCARD"),
             textBody:
-              values?.membership_mode !== "member-on" &&
-              values?.membership_mode !== "member-link"
+              values?.membership_mode !== MEMBERSHIP_MODE.EXISTING_MEMBER &&
+              values?.membership_mode !== MEMBERSHIP_MODE.SPONSORED
                 ? t("PAYMENT_METHOD_CCARD_DESC")
                 : null,
           },
         ]
       : [
           {
-            id: "iban",
+            id: PAYMENT_METHOD.DIRECT_DEBIT,
             icon: <InvoiceIcon />,
             textHeader: t("IBAN_PAYMENT_QUESTION_OPTION"),
             textBody: t("PAYMENT_METHOD_IBAN_DESC"),
@@ -169,7 +173,7 @@ const PaymentMethod = (props) => {
       )}
       {activePayment && (
         <>
-          {activePayment?.method === "iban" && (
+          {activePayment?.method === PAYMENT_METHOD.DIRECT_DEBIT && (
             <>
               <Grid item xs={12}>
                 <InputField

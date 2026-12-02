@@ -1,3 +1,4 @@
+import { PAYMENT_METHOD, PHASE } from "../../data/contractConstants"
 import { creditCardPaymentEnabled } from "./paymentMethods"
 
 export const buildInitialValues = (language, { pricing_mode }) => ({
@@ -68,7 +69,9 @@ export const buildInitialValues = (language, { pricing_mode }) => ({
     legal_person_accepted: false,
   },
   payment: {
-    payment_method: creditCardPaymentEnabled ? undefined : "iban",
+    payment_method: creditCardPaymentEnabled
+      ? undefined
+      : PAYMENT_METHOD.DIRECT_DEBIT,
     sepa_accepted: false,
     payment_authorization_accepted: false,
     iban: undefined,
@@ -85,7 +88,7 @@ export const buildInitialValues = (language, { pricing_mode }) => ({
       power5: "",
       power6: "",
     },
-    phase: "mono",
+    phase: PHASE.SINGLE_PHASE,
   },
   self_consumption_status: undefined,
   self_consumption: {

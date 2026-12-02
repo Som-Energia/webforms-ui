@@ -6,6 +6,7 @@ import Typography from "@mui/material/Typography"
 
 import Powers from "../../../components/Powers"
 import SelectField from "../../../components/SelectField/SelectField"
+import { PHASE, SUPPLY_STATUS } from "../../../data/contractConstants"
 
 const NewContractMemberPower = (props) => {
   const { sendTrackEvent, values } = props
@@ -18,8 +19,8 @@ const NewContractMemberPower = (props) => {
   }, [])
 
   const phase_options = {
-    mono: t("PHASE_MONO"),
-    tri: t("PHASE_TRI"),
+    [PHASE.SINGLE_PHASE]: t("PHASE_MONO"),
+    [PHASE.THREE_PHASE]: t("PHASE_TRI"),
   }
 
   return (
@@ -27,12 +28,12 @@ const NewContractMemberPower = (props) => {
       <Grid item xs={12}>
         <Grid item xs={12}>
           <Typography variant="headline4.regular">
-            {values?.supply_status === "light-on"
+            {values?.supply_status === SUPPLY_STATUS.ACTIVE
               ? t("POWER_TITLE")
               : t("TENSION_AND_POWER")}
           </Typography>
         </Grid>
-        {values?.supply_status === "light-off" && (
+        {values?.supply_status === SUPPLY_STATUS.INACTIVE && (
           <Grid item xs={12} sm={12}>
             <SelectField
               label={t("CURRENT_INSTALLATION_TYPE")}
@@ -45,7 +46,7 @@ const NewContractMemberPower = (props) => {
         )}
         <Grid item xs={12}>
           <Typography variant="body.sm.regular" color="secondary.extraDark">
-            {values?.supply_status === "light-on"
+            {values?.supply_status === SUPPLY_STATUS.ACTIVE
               ? t("RECOMMENDATION_SUBTITLE")
               : ""}
           </Typography>

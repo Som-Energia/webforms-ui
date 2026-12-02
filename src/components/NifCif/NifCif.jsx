@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next"
 import Grid from "@mui/material/Grid"
 
 import LoadingContext from "../../context/LoadingContext"
+import { PERSON_TYPE } from "../../data/contractConstants"
 import { useHandleBlur } from "../../hooks/useHandleBlur"
 import { useHandleChangeNif } from "../../hooks/useHandleChange"
 import { checkVat } from "../../services/api"
@@ -69,7 +70,7 @@ const NifCif = (props) => {
         ...values,
         [entity]: {
           ...values[entity],
-          person_type: is_physical ? "physic-person" : "legal-person",
+          person_type: is_physical ? PERSON_TYPE.PHYSICAL : PERSON_TYPE.LEGAL,
           nif_valid: isValid,
         },
       })

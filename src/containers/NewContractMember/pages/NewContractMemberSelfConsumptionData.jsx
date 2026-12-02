@@ -12,6 +12,10 @@ import { HelperText } from "../../../components/InputField/InputField"
 import InputTitle from "../../../components/InputTitle"
 import SelectField from "../../../components/SelectField/SelectField"
 import {
+  AUXILIARY_SERVICES_CHOICE,
+  INSTALLATION_SCOPE,
+} from "../../../data/contractConstants"
+import {
   BatteryIcon,
   CommunityIcon,
   PersonalIcon,
@@ -34,7 +38,7 @@ const NewContractMemberSelfConsumptionData = (props) => {
     setFieldValue("self_consumption.installation_scope", value)
     setFieldValue(
       "self_consumption.installation_situation_code",
-      value === "individual" ? INDIVIDUAL_INSTALLATION : "",
+      value === INSTALLATION_SCOPE.INDIVIDUAL ? INDIVIDUAL_INSTALLATION : "",
     )
   }
 
@@ -81,13 +85,13 @@ const NewContractMemberSelfConsumptionData = (props) => {
 
   const installation_scope_options = [
     {
-      id: "individual",
+      id: INSTALLATION_SCOPE.INDIVIDUAL,
       icon: <PersonalIcon />,
       textHeader: t("SELFCONSUMPTION_INDIVIDUAL_INSTALLATION_LABEL"),
       textBody: t("SELFCONSUMPTION_INDIVIDUAL_INSTALLATION_HELP"),
     },
     {
-      id: "collective",
+      id: INSTALLATION_SCOPE.COLLECTIVE,
       icon: <CommunityIcon />,
       textHeader: t("SELFCONSUMPTION_COLLECTIVE_INSTALLATION_LABEL"),
       textBody: t("SELFCONSUMPTION_COLLECTIVE_INSTALLATION_HELP"),
@@ -96,12 +100,12 @@ const NewContractMemberSelfConsumptionData = (props) => {
 
   const auxiliary_services_options = [
     {
-      id: "auxiliary-service-yes",
+      id: AUXILIARY_SERVICES_CHOICE.YES,
       icon: <BatteryIcon />,
       textHeader: t("SELFCONSUMPTION_DETAILS_AUXILIARY_SERVICE_YES_LABEL"),
     },
     {
-      id: "auxiliary-service-no",
+      id: AUXILIARY_SERVICES_CHOICE.NO,
       icon: <BatteryIcon on={false} />,
       textHeader: t("SELFCONSUMPTION_DETAILS_AUXILIARY_SERVICE_NO_LABEL"),
     },
@@ -188,7 +192,8 @@ const NewContractMemberSelfConsumptionData = (props) => {
           options={situations}
           required={true}
           disabled={
-            values?.self_consumption?.installation_scope === "individual"
+            values?.self_consumption?.installation_scope ===
+            INSTALLATION_SCOPE.INDIVIDUAL
           }
           {...props}
         />

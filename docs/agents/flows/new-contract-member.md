@@ -104,6 +104,8 @@ Els noms interns no son els noms del payload de l'API. El normalitzador fa la co
 
 `is_cups_status_eligible` reflecteix si l'API retorna estat `new` o `inactive`. No indica si hi ha llum: aixo ho determina `supply_status`. `is_distributor_known`, `has_social_tariff` i `detected_access_tariff` son dades retornades per la comprovacio del CUPS.
 
+Les opcions de domini es defineixen a `src/data/contractConstants.js`. Usa les mateixes constants als selectors, esquemes, navegacio i normalitzacio; per exemple, `SUPPLY_STATUS.INACTIVE` conserva el literal `light-off`. Per validar tot un grup, usa `Object.values()`; per a subconjunts, conserva la restriccio explicita. Els estats de resposta del CUPS i els codis del payload no s'han de confondre amb els estats del formulari. Les proves de frontera conserven literals per comprovar el contracte extern.
+
 ## Riscos reals
 
 - Desalinear `activeStep`, noms de passos i schemas.

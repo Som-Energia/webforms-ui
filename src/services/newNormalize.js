@@ -1,5 +1,19 @@
 import dayjs from "dayjs"
 
+import {
+  AUXILIARY_SERVICES_CHOICE,
+  CURRENT_HOLDER_CHOICE,
+  INSTALLATION_SCOPE,
+  MEMBERSHIP_MODE,
+  PAYMENT_METHOD,
+  PERSON_TYPE,
+  PHASE,
+  POWER_BAND,
+  PRICING_MODE,
+  SELF_CONSUMPTION_STATUS,
+  SUPPLY_STATUS,
+} from "../data/contractConstants"
+
 export const normalizeAddress = (address) => {
   return {
     state_id: parseInt(address.state.id),
@@ -20,7 +34,7 @@ export const normalizeClient = (client) => {
   let data = {
     vat: client.nif,
     name: client.name,
-    is_juridic: client.person_type === "physic-person" ? false : true,
+    is_juridic: client.person_type === PERSON_TYPE.PHYSICAL ? false : true,
     email: client.email?.toLowerCase(),
     phone: `${client.phone_code} ${client.phone}`,
     lang: client.language,
@@ -52,13 +66,16 @@ export const normalizeSelfconsumption = (selfconsumption) => {
   let data = {
     cau: selfconsumption.cau,
     collective_installation:
-      selfconsumption.installation_scope === "collective" ? true : false,
+      selfconsumption.installation_scope === INSTALLATION_SCOPE.COLLECTIVE
+        ? true
+        : false,
     installation_power: String(
       Math.round(selfconsumption.installation_power_kw * 1000),
     ),
     installation_type: selfconsumption.installation_situation_code,
     aux_services:
-      selfconsumption.auxiliary_services_choice === "auxiliary-service-yes"
+      selfconsumption.auxiliary_services_choice ===
+      AUXILIARY_SERVICES_CHOICE.YES
         ? true
         : false,
     technology: selfconsumption.technology,
@@ -87,19 +104,21 @@ export const normalizeAttachments = (uploadedFileHash, process) => {
 export const newNormalizeContract = (data, gurbCode, owner, lead_tag) => {
   let linkedMember
   switch (data.membership_mode) {
-    case "member-off":
+    case MEMBERSHIP_MODE.NEW_MEMBER:
       linkedMember = "new_member"
       break
-    case "member-on":
-    case "member-link":
+    case MEMBERSHIP_MODE.EXISTING_MEMBER:
+    case MEMBERSHIP_MODE.SPONSORED:
       // API verification authorizes an existing member; it must never select membership creation.
       if (data.existing_member?.member_verified !== true) {
         throw new Error("Existing member must be verified")
       }
       linkedMember =
-        data.membership_mode === "member-on" ? "already_member" : "sponsored"
+        data.membership_mode === MEMBERSHIP_MODE.EXISTING_MEMBER
+          ? "already_member"
+          : "sponsored"
       break
-    case "campaign-offer":
+    case MEMBERSHIP_MODE.CAMPAIGN:
       linkedMember = "sponsored"
       break
     default:
@@ -107,25 +126,27 @@ export const newNormalizeContract = (data, gurbCode, owner, lead_tag) => {
   }
 
   const powers = []
-  const powers_max = data.contract.power_band === "power-lower-15kw" ? 2 : 6
+  const powers_max = data.contract.power_band === POWER_BAND.UP_TO_15_KW ? 2 : 6
   for (var i = 1; i <= powers_max; i++) {
     powers.push(data.contract.powers_kw_by_period[`power${i}`])
   }
   const process = contractProcess(
-    data.supply_status === "light-off",
-    data.is_current_contract_holder === "previous-holder-yes",
+    data.supply_status === SUPPLY_STATUS.INACTIVE,
+    data.is_current_contract_holder === CURRENT_HOLDER_CHOICE.YES,
   )
 
   const paymentType =
-    data.payment.payment_method === "credit_card" ? "tpv" : "remesa"
+    data.payment.payment_method === PAYMENT_METHOD.CREDIT_CARD
+      ? "tpv"
+      : "remesa"
 
   const finalContract = {
     linked_member: linkedMember,
     contract_info: {
       cups: data.cups,
       tariff:
-        data.contract.power_band === "power-lower-15kw" ? "2.0TD" : "3.0TD",
-      is_indexed: data.contract.pricing_mode === "indexed",
+        data.contract.power_band === POWER_BAND.UP_TO_15_KW ? "2.0TD" : "3.0TD",
+      is_indexed: data.contract.pricing_mode === PRICING_MODE.INDEXED,
       powers: powers.map((power) => String(Math.round(power * 1000))),
       cups_address: normalizeAddress(data.supply_point_address),
       cnae: data.supply_point.cnae.toString(),
@@ -150,8 +171,8 @@ export const newNormalizeContract = (data, gurbCode, owner, lead_tag) => {
   }
 
   if (
-    data.supply_status === "light-on" &&
-    data.self_consumption_status === "selfconsumption-on"
+    data.supply_status === SUPPLY_STATUS.ACTIVE &&
+    data.self_consumption_status === SELF_CONSUMPTION_STATUS.ACTIVE
   ) {
     finalContract["self_consumption"] = normalizeSelfconsumption(
       data.self_consumption,
@@ -182,9 +203,9 @@ export const newNormalizeContract = (data, gurbCode, owner, lead_tag) => {
     )
   }
 
-  if (data.supply_status === "light-off") {
+  if (data.supply_status === SUPPLY_STATUS.INACTIVE) {
     finalContract["contract_info"]["phase"] =
-      data.contract.phase === "mono" ? "230" : "3x230/400"
+      data.contract.phase === PHASE.SINGLE_PHASE ? "230" : "3x230/400"
   }
 
   if (data.commercial_information_accepted) {

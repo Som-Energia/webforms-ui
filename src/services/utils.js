@@ -4,6 +4,11 @@ import { electronicFormatIBAN, isValidIBAN } from "ibantools"
 import { stdnum } from "stdnum"
 
 import {
+  PAYMENT_METHOD,
+  PERSON_TYPE,
+  POWER_BAND,
+} from "../data/contractConstants"
+import {
   getMunicipisByPostalCode,
   getNewRates,
   getRates,
@@ -450,7 +455,7 @@ export const newNormalizeMember = (data) => {
   const finalMember = {}
 
   finalMember.tipuspersona =
-    data.new_member.person_type === "physic-person"
+    data.new_member.person_type === PERSON_TYPE.PHYSICAL
       ? USER_TYPE_PERSON
       : USER_TYPE_COMPANY
 
@@ -468,13 +473,13 @@ export const newNormalizeMember = (data) => {
   finalMember.idioma = data.new_member.language
 
   finalMember.payment_method =
-    data.new_member.payment_method === "iban"
+    data.new_member.payment_method === PAYMENT_METHOD.DIRECT_DEBIT
       ? PAYMENT_METHOD_PAYMENT_ORDER
       : PAYMENT_METHOD_CREDIT_CARD
 
   finalMember.payment_iban = data.new_member.iban
 
-  if (data.new_member.person_type === "physic-person") {
+  if (data.new_member.person_type === PERSON_TYPE.PHYSICAL) {
     finalMember.cognom =
       `${data.new_member.surname1} ${data.new_member.surname2}`.trim()
     finalMember.birthdate =
@@ -514,9 +519,9 @@ export const normalizeMember = (data) => {
   finalMember.idioma = data.member.language
 
   finalMember.payment_method =
-    data.payment.payment_method === "iban"
+    data.payment.payment_method === PAYMENT_METHOD.DIRECT_DEBIT
       ? PAYMENT_METHOD_PAYMENT_ORDER
-      : data.payment.payment_method === "credit_card"
+      : data.payment.payment_method === PAYMENT_METHOD.CREDIT_CARD
         ? PAYMENT_METHOD_CREDIT_CARD
         : PAYMENT_METHOD_PAYMENT_ORDER
 
@@ -605,7 +610,7 @@ export const newTestPowerForPeriods = (
       inLimit = values[attr] >= newRates[rate][limit]?.power
     } else {
       inLimit =
-        rate === "power-lower-15kw"
+        rate === POWER_BAND.UP_TO_15_KW
           ? values[attr] <= newRates[rate][limit]?.power
           : true
     }
