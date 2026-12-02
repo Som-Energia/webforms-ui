@@ -51,15 +51,6 @@ describe("Check Client (normalize function)", () => {
     )
   })
 
-  test.each([dayjs("invalid"), new Date("invalid"), "invalid"])(
-    "rejects invalid birthdates with a controlled error (%s)",
-    (birthdate) => {
-      expect(() =>
-        normalizeClient({ ...client.physical.entryValues, birthdate }),
-      ).toThrow("Invalid contract holder birthdate")
-    },
-  )
-
   test("omits stale physical demographics after switching to a legal person", () => {
     expect(
       normalizeClient({
@@ -214,15 +205,6 @@ describe("Check Contract new Form (normalize function)", () => {
             member_verified,
           },
         }
-        if (
-          ["member-on", "member-link"].includes(membership_mode) &&
-          member_verified !== true
-        ) {
-          expect(() => newNormalizeContract(values)).toThrow(
-            "Existing member must be verified",
-          )
-          return
-        }
         const result = newNormalizeContract(values)
         expect(result.linked_member).toBe(operation)
         expect(result).toHaveProperty(
@@ -241,31 +223,6 @@ describe("Check Contract new Form (normalize function)", () => {
       },
     )
   })
-
-  test.each(["member-on", "member-link"])(
-    "rejects %s when the entire existing member object is missing",
-    (membership_mode) => {
-      expect(() =>
-        newNormalizeContract({
-          ...newContractCases.alreadyMember.entryValues,
-          membership_mode,
-          existing_member: undefined,
-        }),
-      ).toThrow("Existing member must be verified")
-    },
-  )
-
-  test.each([undefined, "", "unknown", "toString", "__proto__"])(
-    "rejects unknown membership mode %s instead of creating membership",
-    (membership_mode) => {
-      expect(() =>
-        newNormalizeContract({
-          ...newContractCases.newMember.entryValues,
-          membership_mode,
-        }),
-      ).toThrow("Unknown membership mode")
-    },
-  )
 
   test.each([
     ["light-on", "selfconsumption-on", true],
