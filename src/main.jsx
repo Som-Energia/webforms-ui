@@ -22,20 +22,21 @@ if (roots.length) {
     props.version = `${import.meta.env.VITE_APP_VERSION}-${import.meta.env.VITE_APP_COMMIT_SHA}`
 
     const root = document.querySelectorAll("[id='root']")[index]
+
     try {
       const params = new URLSearchParams(document.location.search)
       let featureFlags = JSON.parse(import.meta.env?.VITE_FEATURE_FLAGS || "{}")
-      let queryParamsUtils = undefined;
-      if (!params.has("token") || !params.has("tt")) {
-        throw new Error(
-          "Invalid form format, It is necessary for both values ​​to be present (token, tt)",
-        )
-      } else {
+      let queryParamsUtils = undefined
+      if (params.has("token") && params.has("tt")) {
         const token = params.get("token")
         const tt = params.get("tt")
         queryParamsUtils = new QueryParamsUtils(token, tt, featureFlags)
         await queryParamsUtils.buildFeatureFlagsFromToken()
         featureFlags = queryParamsUtils.ff
+      } else if (params.has("token") !== params.has("tt")) {
+        throw new Error(
+          "Invalid form format, It is necessary for both values ​​to be present (token, tt)",
+        )
       }
 
       initDevTools(props.version, props.supportedApiVersion, featureFlags)
