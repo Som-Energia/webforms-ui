@@ -29,10 +29,8 @@ const buildProps = (overrides = {}) => ({
   name: "phone",
   textFieldName: "PHONE",
   values: {
-    new_member: {
-      phone: "",
-      phone_code: "",
-    },
+    phone: "",
+    phone_code: "",
   },
   errors: {
     new_member: {},
@@ -68,6 +66,46 @@ describe("PhoneField", () => {
     vi.clearAllMocks()
   })
 
+  test.each(["phone", "phone_valid"])(
+    "uses an alternate entity for values, touched and %s errors",
+    async (errorField) => {
+      const { props } = renderPhoneField({
+        name: "contract_holder.phone",
+        values: { contract_holder: { phone: "612345678", phone_code: "+34" } },
+        touched: { contract_holder: { phone: true } },
+        errors: { contract_holder: { [errorField]: "INCORRECT_PHONE" } },
+      })
+      const input = document.querySelector(
+        '[data-cy="contract_holder.phone-input"]',
+      )
+
+      expect(input).toHaveValue("612345678")
+      expect(input).toHaveAttribute("aria-invalid", "true")
+      expect(screen.getByText("INCORRECT_PHONE")).toBeInTheDocument()
+      fireEvent.change(input, { target: { value: "612345679" } })
+      fireEvent.blur(input)
+
+      await waitFor(() => {
+        expect(props.setFieldValue).toHaveBeenCalledWith(
+          "contract_holder.phone",
+          "612345679",
+        )
+        expect(props.setFieldValue).toHaveBeenCalledWith(
+          "contract_holder.phone_code",
+          "+34",
+        )
+        expect(props.setFieldValue).toHaveBeenCalledWith(
+          "contract_holder.phone_valid",
+          true,
+        )
+        expect(props.setFieldTouched).toHaveBeenCalledWith(
+          "contract_holder.phone",
+          true,
+        )
+      })
+    },
+  )
+
   test("renders the title and required marker", () => {
     renderPhoneField({ required: true })
 
@@ -80,10 +118,8 @@ describe("PhoneField", () => {
   test("uses the initial phone and phone_code values when provided", () => {
     renderPhoneField({
       values: {
-        new_member: {
-          phone: "612345678",
-          phone_code: "+33",
-        },
+        phone: "612345678",
+        phone_code: "+33",
       },
     })
 
@@ -94,9 +130,7 @@ describe("PhoneField", () => {
   test("falls back to +34 when there is no initial phone_code", () => {
     renderPhoneField({
       values: {
-        new_member: {
-          phone: "612345678",
-        },
+        phone: "612345678",
       },
     })
 
@@ -134,9 +168,7 @@ describe("PhoneField", () => {
     renderPhoneField({
       setFieldValue,
       values: {
-        new_member: {
-          phone: "612345678",
-        },
+        phone: "612345678",
       },
     })
 
@@ -174,9 +206,7 @@ describe("PhoneField", () => {
     renderPhoneField({
       setFieldValue,
       values: {
-        new_member: {
-          phone: "612345678",
-        },
+        phone: "612345678",
       },
     })
 
@@ -191,9 +221,7 @@ describe("PhoneField", () => {
     renderPhoneField({
       setFieldValue,
       values: {
-        new_member: {
-          phone: "123",
-        },
+        phone: "123",
       },
     })
 
