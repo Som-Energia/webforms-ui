@@ -6,24 +6,24 @@
 
 1. Comença a `src/containers/NewContractMember/NewContractMember.jsx`.
 2. Revisa `src/services/steps.js` per entendre la numeració real del flux.
-3. Si canvies dades finals, revisa `newNormalizeContract()` i `newContract()`.
+3. Si canvies dades finals, revisa `newNormalizeContract()` i `createContractLead()`.
 
 ## Detalls
 
-| Tema            | Context                                                                           |
-| --------------- | --------------------------------------------------------------------------------- |
-| Container arrel | `src/containers/NewContractMember/NewContractMember.jsx`                          |
-| Variants        | flux diferent per `member-on`, `member-off` i `member-link`                       |
-| Pasos           | lògica repartida entre `pages/*` i arrays de `validationSchemas`                  |
-| Branques        | depèn de `gurb-code`, `mtm_*`, `initStep`, `tariff` i flags injectats             |
-| Submit          | normalitza amb `newNormalizeContract(values, gurbCode)` i envia a `newContract()` |
-| Tracking        | molts events Matomo i pixel al llarg del flux                                     |
-| UI              | `data-cy='contract-form'`, `SomStepper`, resum i passos condicionals              |
+| Tema            | Context                                                                                                                              |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Container arrel | `src/containers/NewContractMember/NewContractMember.jsx`                                                                             |
+| Variants        | flux diferent per `member-on`, `member-off` i `member-link`                                                                          |
+| Pasos           | lògica repartida entre `pages/*` i arrays de `validationSchemas`                                                                     |
+| Branques        | depèn de `gurb-code`, `mtm_*`, `initStep`, `tariff` i flags injectats                                                                |
+| Submit          | revalida la branca actual, normalitza amb `newNormalizeContract(values, gurbCode, owner, lead_tag)` i envia a `createContractLead()` |
+| Tracking        | molts events Matomo i pixel al llarg del flux                                                                                        |
+| UI              | `data-cy='contract-form'`, `SomStepper`, resum i passos condicionals                                                                 |
 
 ## Diagrama ràpid
 
 ```text
-pas 0: pregunta inicial (`has_member`)
+pas 0: pregunta inicial (`membership_mode`)
         |
         +--> member-off
         |      |
@@ -78,14 +78,33 @@ pas 0: pregunta inicial (`has_member`)
 resum
   |
   v
-submit `newContract()`
+submit `createContractLead()`
   |
-  +--> sense `redsys_endpoint` -> resultat local
+  +--> amb `lead_id` -> signatura -> `activateLead()` -> resultat
   |
-  +--> amb `redsys_endpoint` -> TPV
+  +--> amb `redsys_data.redsys_endpoint` -> TPV
                                |
                                +--> si venia de Gurb (`gurb-code`) -> redirect posterior cap a join Gurb
 ```
+
+## Model de dades
+
+Els noms interns no son els noms del payload de l'API. El normalitzador fa la conversio explicita.
+
+| Arrel                                | Responsabilitat                                                                                            |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| `membership_mode`                    | Modalitat escollida: `member-off`, `member-on`, `member-link` o `campaign-offer`                           |
+| `existing_member`                    | NIF, numero i `member_verified` del soci existent; la verificacio no escull la modalitat                   |
+| `contract_holder` / `holder_address` | Dades personals i adreca del titular introduides al formulari                                              |
+| `payment`                            | Metode, IBAN, verificacio i autoritzacions de pagament de qualsevol modalitat                              |
+| `contract`                           | `pricing_mode`, `power_band`, `powers_kw_by_period` en kW i fases                                          |
+| `self_consumption`                   | `installation_scope`, `installation_situation_code`, `installation_power_kw` i `auxiliary_services_choice` |
+
+`language` es conserva. El representant usa `legal_representative_name` i `legal_representative_vat`. L'alta independent de soci conserva l'arrel `new_member`; els components compartits reben l'entitat i el camp d'adreca explicitament.
+
+`is_cups_status_eligible` reflecteix si l'API retorna estat `new` o `inactive`. No indica si hi ha llum: aixo ho determina `supply_status`. `is_distributor_known`, `has_social_tariff` i `detected_access_tariff` son dades retornades per la comprovacio del CUPS.
+
+Les opcions de domini es defineixen a `src/data/contractConstants.js`. Usa les mateixes constants als selectors, esquemes, navegacio i normalitzacio; per exemple, `SUPPLY_STATUS.INACTIVE` conserva el literal `light-off`. Per validar tot un grup, usa `Object.values()`; per a subconjunts, conserva la restriccio explicita. Els estats de resposta del CUPS i els codis del payload no s'han de confondre amb els estats del formulari. Les proves de frontera conserven literals per comprovar el contracte extern.
 
 ## Riscos reals
 

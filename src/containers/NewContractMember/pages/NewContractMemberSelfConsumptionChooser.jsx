@@ -6,6 +6,7 @@ import Typography from "@mui/material/Typography"
 
 import Chooser from "../../../components/Chooser/Chooser"
 import InputTitle from "../../../components/InputTitle"
+import { SELF_CONSUMPTION_STATUS } from "../../../data/contractConstants"
 import { SolarpanelIcon } from "../../../data/icons/Icons"
 
 const NewContractMemberSelfConsumptionChooser = (props) => {
@@ -17,17 +18,17 @@ const NewContractMemberSelfConsumptionChooser = (props) => {
     sendTrackEvent(trackID)
   }, [])
   const handleSelfconsumptionQuestion = (value) => {
-    setFieldValue("has_selfconsumption", value)
+    setFieldValue("self_consumption_status", value)
   }
 
   const options = [
     {
-      id: "selfconsumption-on",
+      id: SELF_CONSUMPTION_STATUS.ACTIVE,
       icon: <SolarpanelIcon />,
       textHeader: t("SELFCONSUMPTION_YES_HEADER"),
     },
     {
-      id: "selfconsumption-off",
+      id: SELF_CONSUMPTION_STATUS.INACTIVE,
       icon: <SolarpanelIcon on={false} />,
       textHeader: t("SELFCONSUMPTION_NO_HEADER"),
     },
@@ -64,12 +65,12 @@ const NewContractMemberSelfConsumptionChooser = (props) => {
         <Chooser
           name="selfconsumption-question"
           options={options}
-          value={values.has_selfconsumption}
+          value={values.self_consumption_status}
           handleChange={handleSelfconsumptionQuestion}
           maxWidth="12rem"
         />
       </Grid>
-      {values.has_selfconsumption === "selfconsumption-on" && (
+      {values.self_consumption_status === SELF_CONSUMPTION_STATUS.ACTIVE && (
         <Grid item xs={12}>
           <Typography variant="body.md.regular" color="secondary.extraDark">
             {t("SELFCONSUMPTION_WARNING")}

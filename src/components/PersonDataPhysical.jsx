@@ -15,6 +15,7 @@ import SelectField from "./SelectField/SelectField"
 const PersonDataPhysical = (props) => {
   const {
     entity = "person",
+    addressFieldName = "address",
     title = true,
     values,
     errors,
@@ -29,11 +30,12 @@ const PersonDataPhysical = (props) => {
 
   useEffect(() => {
     if (!didSetInitialLanguage.current) {
-      const newLanguage = `${i18n.language}_ES`
-      setFieldValue(`${entity}.language`, newLanguage)
+      if (!values[entity]?.language) {
+        setFieldValue(`${entity}.language`, `${i18n.language}_ES`)
+      }
       didSetInitialLanguage.current = true
     }
-  }, [i18n.language, setFieldValue])
+  }, [entity, i18n.language, setFieldValue, values])
 
   const handleChange = useHandleChange(setFieldValue)
   const handleBlur = useHandleBlur(setFieldTouched)
@@ -134,7 +136,7 @@ const PersonDataPhysical = (props) => {
           </Grid>
           <Grid item xs={12} sm={12}>
             <AddressField
-              addressFieldName="address"
+              addressFieldName={addressFieldName}
               addressLabel={t("ADDRESS")}
               {...props}
             />
@@ -153,13 +155,13 @@ const PersonDataPhysical = (props) => {
           </Grid>
           <Grid item xs={12} sm={6}>
             <InputField
-              name={`${entity}.email2`}
+              name={`${entity}.email_confirmation`}
               textFieldName={t("HOLDER_EMAIL_2")}
               handleChange={handleChange}
               handleBlur={handleBlur}
-              touched={touched[entity]?.email2}
-              value={values[entity]?.email2}
-              error={errors[entity]?.email2}
+              touched={touched[entity]?.email_confirmation}
+              value={values[entity]?.email_confirmation}
+              error={errors[entity]?.email_confirmation}
               required={true}
               onPaste={(e) => e.preventDefault()}
             />

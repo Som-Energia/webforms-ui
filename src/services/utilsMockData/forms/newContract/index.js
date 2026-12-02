@@ -6,579 +6,295 @@ import {
   random_iban,
   random_nif,
   random_number,
-  selfconsumption,
-  supply_point
-} from '../../common'
+} from "../../common"
 
-// fixtures normalized
-const contract_info_c1_20TD = {
-  cnae: '9820',
-  cups: random_cups,
-  cups_address: address.normalizedData,
-  is_indexed: false,
-  powers: ['2000', '2000'],
-  process: 'C1',
-  tariff: '2.0TD'
-}
-
-const contract_info_a3_indexed = {
-  cnae: '9820',
-  cups: random_cups,
-  cups_address: address.normalizedData,
-  is_indexed: true,
-  powers: ['2100', '2500'],
-  process: 'A3',
-  tariff: '2.0TD',
-  phase: "230"
-}
-
-const contract_info_a3_periods = {
-  cnae: '9820',
-  cups: random_cups,
-  cups_address: address.normalizedData,
-  is_indexed: false,
-  powers: ['2100', '2500'],
-  process: 'A3',
-  tariff: '2.0TD',
-  phase: "230"
-}
-
-const contract_info_c2_30TD = {
-  cnae: '9820',
-  cups: random_cups,
-  cups_address: address.normalizedData,
-  is_indexed: false,
-  powers: ['10000', '12000', '13000', '14000', '14000', '16000'],
-  process: 'C2',
-  tariff: '3.0TD'
-}
-
-// newContract member cases
-
-const alreadyMember = {
+export const selfconsumption = {
   entryValues: {
-    cups: random_cups,
-    has_member: 'member-on',
-    has_light: 'light-on',
-    previous_holder: 'previous-holder-yes',
-    voluntary_donation: false,
-    cadastral_reference_valid: true,
-    supply_point: supply_point.without_attachments.entryValues,
-    supply_point_address: address.entryValues,
-    address: address.empty,
-    member: {
-      number: random_number,
-      nif: random_nif,
-      link_member: true
-    },
-    new_member: {
-      ...client.empty,
-      ...iban_values,
-      payment_method: 'iban'
-    },
-    contract: {
-      tariff_mode: '',
-      power_type: 'power-lower-15kw',
-      power: {
-        power1: '2',
-        power2: '2'
-      }
-    },
-    has_selfconsumption: 'selfconsumption-off',
-    self_consumption: selfconsumption.empty,
-    privacy_policy_accepted: true,
-    generic_conditions_accepted: true,
-    statutes_accepted: true,
-    comercial_info_accepted: false,
-    is_client: true
+    cau: "EU12341234435THISISACAU",
+    cau_error: false,
+    installation_scope: "individual",
+    installation_situation_code: "01",
+    technology: "b11",
+    auxiliary_services_choice: "auxiliary-service-yes",
+    installation_power_kw: "5",
   },
   normalizedData: {
-    linked_member: 'already_member',
-    linked_member_info: {
-      code: random_number,
-      vat: random_nif
-    },
-    contract_info: contract_info_c1_20TD,
-    donation: false,
-    iban: random_iban,
-    payment_type: 'remesa',
-    sepa_accepted: true,
-    send_email: false,
-    general_contract_terms_accepted: true,
-    privacy_conditions: true,
-    statutes_accepted: true
-  }
+    cau: "EU12341234435THISISACAU",
+    collective_installation: false,
+    installation_power: "5000",
+    installation_type: "01",
+    aux_services: true,
+    technology: "b11",
+  },
+  empty: {
+    cau_error: false,
+    installation_situation_code: "",
+    technology: "b11",
+    installation_power_kw: "",
+  },
 }
+
+const contractHolder = {
+  nif: random_nif,
+  person_type: "physic-person",
+  legal_representative_vat: "",
+  legal_representative_name: "",
+  name: "Luffy",
+  surname1: "D",
+  surname2: "Monkey",
+  gender: "male",
+  birthdate: new Date("1997-05-05T07:14:08.925Z"),
+  email: "luffy@example.coop",
+  email_confirmation: "luffy@example.coop",
+  phone: "612345678",
+  phone_code: "+34",
+  phone_valid: true,
+  language: "ca_ES",
+  referral_source: "",
+  legal_person_accepted: false,
+}
+
+const entryValues = {
+  cups: random_cups,
+  membership_mode: "member-on",
+  supply_status: "light-on",
+  is_current_contract_holder: "previous-holder-yes",
+  voluntary_donation: false,
+  cadastral_reference_valid: true,
+  supply_point: {
+    cnae: "9820",
+    right_to_use_declaration_accepted: true,
+    is_housing: true,
+    cnae_valid: true,
+  },
+  supply_point_address: address.entryValues,
+  holder_address: address.empty,
+  existing_member: {
+    number: random_number,
+    nif: random_nif,
+    member_verified: true,
+  },
+  contract_holder: client.empty,
+  payment: { ...iban_values, payment_method: "iban" },
+  contract: {
+    pricing_mode: "",
+    power_band: "power-lower-15kw",
+    powers_kw_by_period: { power1: "2", power2: "2" },
+  },
+  self_consumption_status: "selfconsumption-off",
+  self_consumption: selfconsumption.empty,
+  privacy_policy_accepted: true,
+  generic_conditions_accepted: true,
+  statutes_accepted: true,
+  commercial_information_accepted: false,
+}
+
+const contractInfo = {
+  cnae: "9820",
+  cups: random_cups,
+  cups_address: address.normalizedData,
+  is_indexed: false,
+  powers: ["2000", "2000"],
+  process: "C1",
+  tariff: "2.0TD",
+}
+
+const normalizedData = {
+  linked_member: "already_member",
+  linked_member_info: { code: random_number, vat: random_nif },
+  contract_info: contractInfo,
+  donation: false,
+  iban: random_iban,
+  payment_type: "remesa",
+  sepa_accepted: true,
+  send_email: false,
+  general_contract_terms_accepted: true,
+  privacy_conditions: true,
+  statutes_accepted: true,
+}
+
+const alreadyMember = { entryValues, normalizedData }
 
 const sponsored = {
   entryValues: {
-    cups: random_cups,
-    has_member: 'member-link',
-    has_light: 'light-on',
-    previous_holder: 'previous-holder-yes',
-    voluntary_donation: false,
-    cadastral_reference_valid: true,
-    supply_point: {
-      cnae: 9820,
-      supply_point_accepted: true,
-      is_housing: true,
-      cnae_valid: true
-    },
-    supply_point_address: address.entryValues,
-    address: address.entryValues,
-    member: {
-      number: random_number,
-      nif: random_nif,
-      link_member: true
-    },
-    new_member: client.physical.entryValues,
-    contract: {
-      tariff_mode: '',
-      power_type: 'power-lower-15kw',
-      power: {
-        power1: '2',
-        power2: '2'
-      }
-    },
-    has_selfconsumption: 'selfconsumption-off',
-    self_consumption: selfconsumption.empty,
-    privacy_policy_accepted: true,
-    generic_conditions_accepted: true,
-    statutes_accepted: true,
-    comercial_info_accepted: false,
-    is_client: true
+    ...entryValues,
+    membership_mode: "member-link",
+    holder_address: address.entryValues,
+    contract_holder: contractHolder,
   },
   normalizedData: {
-    linked_member: 'sponsored',
-    linked_member_info: {
-      code: random_number,
-      vat: random_nif
-    },
-    contract_info: contract_info_c1_20TD,
+    ...normalizedData,
+    linked_member: "sponsored",
     contract_owner: {
       ...client.physical.normalizedData,
-      address: address.normalizedData
+      address: address.normalizedData,
     },
-    donation: false,
-    iban: random_iban,
-    payment_type: 'remesa',
-    sepa_accepted: true,
-    general_contract_terms_accepted: true,
-    privacy_conditions: true,
-    statutes_accepted: true,
-    send_email: false
-  }
+  },
 }
 
+const { linked_member_info: _linkedMemberInfo, ...newMemberNormalizedData } = normalizedData
 const newMember = {
   entryValues: {
-    cups: random_cups,
-    has_member: 'member-off',
-    has_light: 'light-on',
-    previous_holder: 'previous-holder-yes',
+    ...sponsored.entryValues,
+    membership_mode: "member-off",
     voluntary_donation: true,
-    cadastral_reference_valid: true,
-    supply_point: supply_point.without_attachments.entryValues,
-    supply_point_address: address.entryValues,
-    address: address.entryValues,
-    member: {
-      number: '',
-      nif: ''
-    },
-    new_member: client.physical.entryValues,
-    contract: {
-      tariff_mode: 'periods',
-      power_type: 'power-lower-15kw',
-      power: {
-        power1: '2',
-        power2: '2'
-      }
-    },
-    has_selfconsumption: 'selfconsumption-off',
-    self_consumption: selfconsumption.empty,
-    privacy_policy_accepted: true,
-    generic_conditions_accepted: true,
-    statutes_accepted: true,
-    comercial_info_accepted: false,
-    is_client: false
+    existing_member: { number: "", nif: "" },
+    contract: { ...entryValues.contract, pricing_mode: "periods" },
+    is_client: false,
   },
   normalizedData: {
-    linked_member: 'new_member',
-    contract_info: contract_info_c1_20TD,
+    ...newMemberNormalizedData,
+    linked_member: "new_member",
+    donation: true,
     new_member_info: {
       ...client.physical.normalizedData,
-      address: address.normalizedData
+      address: address.normalizedData,
     },
-    donation: true,
-    iban: random_iban,
-    payment_type: 'remesa',
-    sepa_accepted: true,
-    general_contract_terms_accepted: true,
-    privacy_conditions: true,
-    statutes_accepted: true,
-    send_email: false
-  }
+  },
 }
-
-// newContract contract cases
 
 const A3_indexed = {
   entryValues: {
-    cups: random_cups,
-    has_member: 'member-on',
-    has_light: 'light-off',
-    previous_holder: 'previous-holder-yes',
+    ...entryValues,
+    supply_status: "light-off",
     voluntary_donation: true,
-    cadastral_reference_valid: true,
-    supply_point: supply_point.without_attachments.entryValues,
-    supply_point_address: address.entryValues,
-    address: address.empty,
-    member: {
-      number: random_number,
-      nif: random_nif,
-      link_member: true
-    },
-    new_member: {
-      ...client.empty,
-      ...iban_values,
-      payment_method: 'iban'
-    },
     contract: {
-      tariff_mode: 'indexed',
-      power_type: 'power-lower-15kw',
-      power: {
-        power1: '2.1',
-        power2: '2.5'
-      },
-      phase: 'mono'
+      ...entryValues.contract,
+      pricing_mode: "indexed",
+      powers_kw_by_period: { power1: "2.1", power2: "2.5" },
+      phase: "mono",
     },
-    has_selfconsumption: 'selfconsumption-off',
-    self_consumption: selfconsumption.empty,
-    privacy_policy_accepted: true,
-    generic_conditions_accepted: true,
-    statutes_accepted: true,
-    comercial_info_accepted: false,
-    is_client: false
+    is_client: false,
   },
   normalizedData: {
-    contract_info: contract_info_a3_indexed,
+    ...normalizedData,
     donation: true,
-    general_contract_terms_accepted: true,
-    iban: random_iban,
-    linked_member: 'already_member',
-    linked_member_info: {
-      code: random_number,
-      vat: random_nif
+    contract_info: {
+      ...contractInfo,
+      is_indexed: true,
+      powers: ["2100", "2500"],
+      process: "A3",
+      phase: "230",
     },
-    payment_type: 'remesa',
-    privacy_conditions: true,
-    sepa_accepted: true,
-    send_email: false,
-    statutes_accepted: true
-  }
+  },
 }
 
 const A3_periods_has_light = {
   entryValues: {
-    cups: random_cups,
-    has_member: 'member-on',
-    has_light: 'light-off',
-    previous_holder: 'previous-holder-yes',
-    voluntary_donation: true,
-    cadastral_reference_valid: true,
-    supply_point: supply_point.without_attachments.entryValues,
-    supply_point_address: address.entryValues,
-    address: address.empty,
-    member: {
-      number: random_number,
-      nif: random_nif,
-      link_member: true
-    },
-    new_member: {
-      ...client.empty,
-      ...iban_values,
-      payment_method: 'iban'
-    },
-    contract: {
-      tariff_mode: 'atr',
-      power_type: 'power-lower-15kw',
-      power: {
-        power1: '2.1',
-        power2: '2.5'
-      },
-      phase: 'mono'
-    },
-    has_selfconsumption: 'selfconsumption-off',
-    self_consumption: selfconsumption.empty,
-    privacy_policy_accepted: true,
-    generic_conditions_accepted: true,
-    statutes_accepted: true,
-    comercial_info_accepted: false,
-    is_client: false
+    ...A3_indexed.entryValues,
+    contract: { ...A3_indexed.entryValues.contract, pricing_mode: "atr" },
   },
   normalizedData: {
-    contract_info: contract_info_a3_periods,
-    donation: true,
-    general_contract_terms_accepted: true,
-    iban: random_iban,
-    linked_member: 'already_member',
-    linked_member_info: {
-      code: random_number,
-      vat: random_nif
+    ...A3_indexed.normalizedData,
+    contract_info: {
+      ...A3_indexed.normalizedData.contract_info,
+      is_indexed: false,
     },
-    payment_type: 'remesa',
-    privacy_conditions: true,
-    sepa_accepted: true,
-    send_email: false,
-    statutes_accepted: true
-  }
+  },
 }
 
 const C2_30TD = {
   entryValues: {
-    cups: random_cups,
-    has_member: 'member-on',
-    has_light: 'light-on',
-    previous_holder: 'previous-holder-no',
+    ...entryValues,
+    is_current_contract_holder: "previous-holder-no",
     voluntary_donation: true,
-    cadastral_reference_valid: true,
-    supply_point: supply_point.without_attachments.entryValues,
-    supply_point_address: address.entryValues,
-    address: address.empty,
-    member: {
-      number: random_number,
-      nif: random_nif,
-      link_member: true
-    },
-    new_member: {
-      ...client.empty,
-      ...iban_values,
-      payment_method: 'iban'
-    },
     contract: {
-      tariff_mode: 'periods',
-      power_type: 'power-higher-15kw',
-      power: {
-        power1: '10',
-        power2: '12',
-        power3: '13',
-        power4: '14',
-        power5: '14',
-        power6: '16'
-      }
+      pricing_mode: "periods",
+      power_band: "power-higher-15kw",
+      powers_kw_by_period: {
+        power1: "10",
+        power2: "12",
+        power3: "13",
+        power4: "14",
+        power5: "14",
+        power6: "16",
+      },
     },
-    has_selfconsumption: 'selfconsumption-off',
-    self_consumption: selfconsumption.empty,
-    privacy_policy_accepted: true,
-    generic_conditions_accepted: true,
-    statutes_accepted: true,
-    comercial_info_accepted: false,
-    is_client: false
+    is_client: false,
   },
   normalizedData: {
-    linked_member: 'already_member',
-    contract_info: contract_info_c2_30TD,
-    iban: random_iban,
-    sepa_accepted: true,
-    send_email: false,
-    payment_type: 'remesa',
+    ...normalizedData,
     donation: true,
-    privacy_conditions: true,
-    general_contract_terms_accepted: true,
-    statutes_accepted: true,
-    linked_member_info: {
-      vat: random_nif,
-      code: random_number
-    }
-  }
+    contract_info: {
+      ...contractInfo,
+      powers: ["10000", "12000", "13000", "14000", "14000", "16000"],
+      process: "C2",
+      tariff: "3.0TD",
+    },
+  },
 }
 
 const withSelfconsumption = {
   entryValues: {
-    cups: random_cups,
-    has_member: 'member-on',
-    has_light: 'light-on',
-    previous_holder: 'previous-holder-yes',
+    ...entryValues,
     voluntary_donation: true,
-    cadastral_reference_valid: true,
-    supply_point: supply_point.with_attachments.entryValues,
-    supply_point_address: address.entryValues,
-    address: address.empty,
-    member: {
-      number: random_number,
-      nif: random_nif,
-      link_member: true
+    supply_point: {
+      ...entryValues.supply_point,
+      attachments: [
+        { filename: "road_poneglyph.jpg", filehash: "road_poneglyph.jpg" },
+      ],
     },
-    new_member: {
-      ...client.empty,
-      ...iban_values,
-      payment_method: 'iban'
-    },
-    contract: {
-      tariff_mode: 'periods',
-      power_type: 'power-lower-15kw',
-      power: {
-        power1: '2',
-        power2: '2'
-      }
-    },
-    has_selfconsumption: 'selfconsumption-on',
+    contract: { ...entryValues.contract, pricing_mode: "periods" },
+    self_consumption_status: "selfconsumption-on",
     self_consumption: selfconsumption.entryValues,
-    privacy_policy_accepted: true,
-    generic_conditions_accepted: true,
-    statutes_accepted: true,
-    comercial_info_accepted: false,
-    is_client: false
+    is_client: false,
   },
   normalizedData: {
-    linked_member: 'already_member',
-    contract_info: contract_info_c1_20TD,
+    ...normalizedData,
     donation: true,
-    payment_type: 'remesa',
-    iban: random_iban,
-    sepa_accepted: true,
-    send_email: false,
     self_consumption: selfconsumption.normalizedData,
-    linked_member_info: {
-      vat: random_nif,
-      code: random_number
-    },
-    privacy_conditions: true,
-    general_contract_terms_accepted: true,
-    statutes_accepted: true,
-    attachments: [{ filename: 'road_poneglyph.jpg', category: 'invoice' }]
-  }
+    attachments: [{ filename: "road_poneglyph.jpg", category: "invoice" }],
+  },
 }
 
 const cadastralReference = {
   entryValues: {
-    cups: random_cups,
-    has_member: 'member-on',
-    has_light: 'light-on',
-    previous_holder: 'previous-holder-yes',
+    ...entryValues,
     voluntary_donation: true,
-    cadastral_reference: '8277124 YR8968U 5098 BP',
-    cadastral_reference_valid: true,
-    supply_point: supply_point.without_attachments.entryValues,
-    supply_point_address: address.entryValues,
-    address: address.empty,
-    member: {
-      number: random_number,
-      nif: random_nif,
-      link_member: true
-    },
-    new_member: {
-      ...client.empty,
-      ...iban_values,
-      payment_method: 'iban'
-    },
-    contract: {
-      tariff_mode: 'periods',
-      power_type: 'power-lower-15kw',
-      power: {
-        power1: '2',
-        power2: '2'
-      }
-    },
-    has_selfconsumption: 'selfconsumption-off',
-    self_consumption: selfconsumption.empty,
-    privacy_policy_accepted: true,
-    generic_conditions_accepted: true,
-    statutes_accepted: true,
-    comercial_info_accepted: false,
-    is_client: false
+    cadastral_reference: "8277124 YR8968U 5098 BP",
+    contract: { ...entryValues.contract, pricing_mode: "periods" },
+    is_client: false,
   },
   normalizedData: {
-    linked_member: 'already_member',
-    contract_info: {
-      ...contract_info_c1_20TD,
-      cups_cadastral_reference: '8277124YR8968U5098BP'
-    },
-    iban: random_iban,
-    sepa_accepted: true,
-    send_email: false,
-    payment_type: 'remesa',
+    ...normalizedData,
     donation: true,
-    privacy_conditions: true,
-    general_contract_terms_accepted: true,
-    statutes_accepted: true,
-    linked_member_info: {
-      vat: random_nif,
-      code: random_number
-    }
-  }
+    contract_info: {
+      ...contractInfo,
+      cups_cadastral_reference: "8277124YR8968U5098BP",
+    },
+  },
 }
 
+const { iban: _iban, sepa_accepted: _sepaAccepted, ...tpvNormalizedData } = normalizedData
 const paymentTPV = {
   entryValues: {
-    cups: random_cups,
-    has_member: 'member-on',
-    has_light: 'light-on',
-    previous_holder: 'previous-holder-yes',
-    voluntary_donation: false,
-    cadastral_reference_valid: true,
-    supply_point: supply_point.without_attachments.entryValues,
-    supply_point_address: address.entryValues,
-    address: address.empty,
-    member: {
-      number: random_number,
-      nif: random_nif,
-      link_member: true
+    ...entryValues,
+    payment: {
+      payment_method: "credit_card",
+      payment_authorization_accepted: true,
     },
-    new_member: {
-      ...client.empty,
-      payment_method: 'credit_card',
-      payment_authorization_accepted: true
-    },
-    contract: {
-      tariff_mode: 'periods',
-      power_type: 'power-lower-15kw',
-      power: {
-        power1: '2',
-        power2: '2'
-      }
-    },
-    has_selfconsumption: 'selfconsumption-off',
-    self_consumption: selfconsumption.empty,
-    privacy_policy_accepted: true,
-    generic_conditions_accepted: true,
-    statutes_accepted: true,
-    comercial_info_accepted: false,
-    is_client: false
+    contract: { ...entryValues.contract, pricing_mode: "periods" },
+    is_client: false,
   },
   normalizedData: {
-    linked_member: 'already_member',
-    contract_info: contract_info_c1_20TD,
-    payment_type: 'tpv',
+    ...tpvNormalizedData,
+    payment_type: "tpv",
     payment_authorization_accepted: true,
-    donation: false,
-    send_email: false,
-    linked_member_info: {
-      vat: random_nif,
-      code: random_number
-    },
-    privacy_conditions: true,
-    general_contract_terms_accepted: true,
-    statutes_accepted: true
-  }
+  },
 }
 
-const newContractCases = {
-  // Member cases
-  alreadyMember: alreadyMember,
-  sponsored: sponsored,
-  campaign: { ...sponsored, entryValues: { ...sponsored.entryValues, has_member: 'campaign-offer' } },
-  newMember: newMember,
-  // Contract cases
-  // C1_20TD: base case for member cases
-  A3_indexed: A3_indexed,
-  A3_periods_has_light: A3_periods_has_light,
-  C2_30TD: C2_30TD,
+export default {
+  alreadyMember,
+  sponsored,
+  campaign: {
+    ...sponsored,
+    entryValues: { ...sponsored.entryValues, membership_mode: "campaign-offer" },
+  },
+  newMember,
+  A3_indexed,
+  A3_periods_has_light,
+  C2_30TD,
   selfconsumption: withSelfconsumption,
   cadastraslReference: cadastralReference,
-  // Payment cases
-  // paymentIBAN: base cases for all previous cases
-  paymentTPV: paymentTPV
+  paymentTPV,
 }
-
-export default newContractCases

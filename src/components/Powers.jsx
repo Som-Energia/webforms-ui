@@ -4,6 +4,7 @@ import Grid from "@mui/material/Grid"
 import { useTheme } from "@mui/material/styles"
 import Typography from "@mui/material/Typography"
 
+import { POWER_BAND, SUPPLY_STATUS } from "../data/contractConstants"
 import { PowerIcon } from "../data/icons/Icons"
 import Chooser from "./Chooser/Chooser"
 import { HelperText } from "./InputField/InputField"
@@ -16,18 +17,18 @@ const Powers = (props) => {
   const theme = useTheme()
 
   const handlePowerQuestion = async (value) => {
-    await setFieldValue("contract.power_type", value)
-    setFieldValue("contract.power", {})
+    await setFieldValue("contract.power_band", value)
+    setFieldValue("contract.powers_kw_by_period", {})
   }
 
   const options = [
     {
-      id: "power-lower-15kw",
+      id: POWER_BAND.UP_TO_15_KW,
       icon: <PowerIcon />,
       textHeader: t("POWER_LOWER_15_HEADER"),
     },
     {
-      id: "power-higher-15kw",
+      id: POWER_BAND.ABOVE_15_KW,
       icon: <PowerIcon />,
       textHeader: t("POWER_HIGHER_15_HEADER"),
     },
@@ -37,7 +38,7 @@ const Powers = (props) => {
     <Grid container spacing={2}>
       <Grid item xs={12}>
         <Typography variant="body.md.medium">
-          {values?.has_light === "light-on"
+          {values?.supply_status === SUPPLY_STATUS.ACTIVE
             ? t("CURRENT_CONTRACTED_POWER")
             : t("POWER_TO_CONTRACT")}{" "}
           <span
@@ -49,7 +50,7 @@ const Powers = (props) => {
           sx={{ typography: "body.md.regular", color: "secondary.extraDark" }}
           dangerouslySetInnerHTML={{
             __html:
-              values?.has_light === "light-on"
+              values?.supply_status === SUPPLY_STATUS.ACTIVE
                 ? t("POWER_HELPER")
                 : t("WHICH_POWER_HELPER", {
                     url: t("WHICH_POWER_HELPER_URL"),
@@ -60,11 +61,11 @@ const Powers = (props) => {
         <Chooser
           name="power_question"
           options={options}
-          value={values.contract.power_type}
+          value={values.contract.power_band}
           handleChange={handlePowerQuestion}
         />
       </Grid>
-      {values.contract.power_type === "power-lower-15kw" ? (
+      {values.contract.power_band === POWER_BAND.UP_TO_15_KW ? (
         <Grid item xs={12}>
           <Grid container spacing={2}>
             <Grid item>
@@ -81,19 +82,19 @@ const Powers = (props) => {
             </Grid>
             <Grid item>
               <PowerInputs
-                name="contract.power"
+                name="contract.powers_kw_by_period"
                 numInputs={2}
                 {...props}
-                values={values?.contract?.power}
-                has_light={values?.has_light}
-                errors={errors?.contract?.power}
+                values={values?.contract?.powers_kw_by_period}
+                supply_status={values?.supply_status}
+                errors={errors?.contract?.powers_kw_by_period}
                 touched={touched?.contract}
               />
             </Grid>
           </Grid>
         </Grid>
       ) : null}
-      {values.contract.power_type === "power-higher-15kw" ? (
+      {values.contract.power_band === POWER_BAND.ABOVE_15_KW ? (
         <Grid item xs={12}>
           <Grid container spacing={2}>
             <Grid item>
@@ -110,12 +111,12 @@ const Powers = (props) => {
             </Grid>
             <Grid item>
               <PowerInputs
-                name="contract.power"
+                name="contract.powers_kw_by_period"
                 numInputs={6}
                 {...props}
-                values={values?.contract?.power}
-                has_light={values?.has_light}
-                errors={errors?.contract?.power}
+                values={values?.contract?.powers_kw_by_period}
+                supply_status={values?.supply_status}
+                errors={errors?.contract?.powers_kw_by_period}
                 touched={touched?.contract}
               />
             </Grid>

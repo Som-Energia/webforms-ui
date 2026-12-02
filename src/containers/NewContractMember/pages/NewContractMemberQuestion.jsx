@@ -7,6 +7,7 @@ import Typography from "@mui/material/Typography"
 import Chooser from "../../../components/Chooser/Chooser"
 import TemporalOption from "../../../components/Chooser/TemporalOption"
 import InputTitle from "../../../components/InputTitle"
+import { MEMBERSHIP_MODE } from "../../../data/contractConstants"
 import {
   CommunityIcon,
   GiftIcon,
@@ -20,7 +21,7 @@ const NewContractMemberQuestion = ({
   setValidationSchemaAndSteps,
   sendTrackEvent,
 }) => {
-  const { values, setFieldValue, setValues } = formikProps
+  const { values, setValues } = formikProps
   const { t } = useTranslation()
   const trackID = "member-question"
   const [hasMember, setHasMember] = useState(false)
@@ -31,18 +32,15 @@ const NewContractMemberQuestion = ({
   const campaignMemberNumber = import.meta.env.VITE_CAMPAIGN_MEMBER_NUMBER
 
   const handleMemberQuestion = (value) => {
-    if (value === "campaign-offer") {
-      setValues({
-        ...values,
-        has_member: value,
-        member: {
-          number: campaignMemberNumber,
-          nif: campaignVat,
-        },
-      })
-    } else {
-      setFieldValue("has_member", value)
-    }
+    setValues({
+      ...values,
+      membership_mode: value,
+      existing_member: {
+        number: value === MEMBERSHIP_MODE.CAMPAIGN ? campaignMemberNumber : "",
+        nif: value === MEMBERSHIP_MODE.CAMPAIGN ? campaignVat : "",
+        member_verified: false,
+      },
+    })
     setHasMember(value)
   }
 
@@ -55,30 +53,23 @@ const NewContractMemberQuestion = ({
 
   useEffect(() => {
     sendTrackEvent(trackID)
-    setValues({
-      ...values,
-      member: {
-        number: "",
-        nif: "",
-      },
-    })
   }, [])
 
   const options = [
     {
-      id: "member-link",
+      id: MEMBERSHIP_MODE.SPONSORED,
       icon: <HandshakeIcon />,
       textHeader: t("HAS_LINK_MEMBER"),
       textBody: t("HAS_LINK_MEMBER_BODY"),
     },
     {
-      id: "member-off",
+      id: MEMBERSHIP_MODE.NEW_MEMBER,
       icon: <HeartIcon />,
       textHeader: t("HAS_NO_MEMBER"),
       textBody: t("HAS_NO_MEMBER_BODY"),
     },
     {
-      id: "member-on",
+      id: MEMBERSHIP_MODE.EXISTING_MEMBER,
       icon: <CommunityIcon />,
       textHeader: t("HAS_MEMBER"),
       textBody: t("HAS_MEMBER_BODY"),
@@ -109,7 +100,7 @@ const NewContractMemberQuestion = ({
         <Chooser
           name="member-question"
           options={options}
-          value={values?.has_member}
+          value={values?.membership_mode}
           handleChange={handleMemberQuestion}
           maxWidth="18rem"
         />
@@ -117,9 +108,11 @@ const NewContractMemberQuestion = ({
           <Grid container direction="row" mt={4} justifyContent="center">
             <Grid item xs={12} sm={12} md={8} lg={12}>
               <TemporalOption
-                optionId="campaign-offer"
+                optionId={MEMBERSHIP_MODE.CAMPAIGN}
                 icon={<GiftIcon />}
-                isSelected={values?.has_member === "campaign-offer"}
+                isSelected={
+                  values?.membership_mode === MEMBERSHIP_MODE.CAMPAIGN
+                }
                 setSelected={handleMemberQuestion}
                 textHeader={t("NON_MEMBER_CAMPAIGN")}
                 textBody={t("NON_MEMBER_CAMPAIGN_DESCRIPTION")}

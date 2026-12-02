@@ -5,6 +5,7 @@ import InputBase from "@mui/material/InputBase"
 import MenuItem from "@mui/material/MenuItem"
 import Select from "@mui/material/Select"
 
+import { getIn } from "formik"
 import { getCountries, getCountryCallingCode } from "libphonenumber-js/core"
 import parsePhoneNumber from "libphonenumber-js/max"
 import metadata from "libphonenumber-js/metadata.full.json"
@@ -53,10 +54,10 @@ const PhoneField = (props) => {
 
   const codes = getCountryDialCodesMap()
 
-  const initialCode = values.new_member.phone_code || "+34"
+  const initialCode = getIn(values, `${name}_code`) || "+34"
 
   const [code, setCode] = useState(initialCode)
-  const [number, setNumber] = useState(values.new_member.phone || "")
+  const [number, setNumber] = useState(getIn(values, name) || "")
 
   function getCountryDialCodesMap() {
     const countries = getCountries(metadata)
@@ -121,8 +122,8 @@ const PhoneField = (props) => {
             />
           }
           numInputs={2}
-          touched={touched?.new_member?.phone}
-          error={errors?.new_member?.phone || errors?.new_member?.phone_valid}
+          touched={getIn(touched, name)}
+          error={getIn(errors, name) || getIn(errors, `${name}_valid`)}
         />
       </Grid>
     </Grid>

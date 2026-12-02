@@ -54,7 +54,11 @@ const GurbFormRequirements = () => {
       long: undefined,
       inside_perimeter: false,
     },
-    new_contract: undefined,
+    is_cups_status_eligible: undefined,
+    detected_access_tariff: "",
+    cups_valid: false,
+    has_social_tariff: false,
+    is_distributor_known: false,
     redirectUrl: undefined,
   }
 
@@ -73,7 +77,7 @@ const GurbFormRequirements = () => {
     // new contract
     if (
       activeStep === GURB_REQUIREMENTS_FORM_SUBSTEPS.ADDRESS &&
-      values.new_contract
+      values.is_cups_status_eligible
     ) {
       setSteps(newContractSteps)
     }

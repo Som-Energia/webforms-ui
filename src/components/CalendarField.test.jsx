@@ -61,6 +61,11 @@ const ControlledCalendarField = ({ onChange = vi.fn(), required = false }) => {
 const getInput = () => screen.getByRole("textbox")
 
 describe("CalendarField", () => {
+  test("keeps an empty optional date valid after blur", () => {
+    renderCalendarField()
+    fireEvent.blur(getInput())
+    expect(getInput()).toHaveAttribute("aria-invalid", "false")
+  })
   test("renders the title and required marker", () => {
     renderCalendarField({ required: true })
 
@@ -91,11 +96,10 @@ describe("CalendarField", () => {
   })
 
   test("surfaces an observable error state after blur with an invalid value", async () => {
-    render(<ControlledCalendarField />)
+    renderCalendarField({ value: dayjs("invalid") })
 
     const input = getInput()
 
-    fireEvent.change(input, { target: { value: "99/99/9999" } })
     fireEvent.blur(input)
 
     await waitFor(() => {

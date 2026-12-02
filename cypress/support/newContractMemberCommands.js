@@ -1,7 +1,18 @@
 Cypress.Commands.add('identifyMember', ({ nif, number }) => {
+  cy.intercept('GET', `/check/soci/${number}/${nif}`, {
+    statusCode: 200,
+    body: {
+      data: true,
+      state: true,
+      status: 'ONLINE'
+    }
+  }).as('checkContractMember')
+
   cy.get('[data-cy="vat"]').type(nif)
   cy.get('[data-cy="code"]').type(number)
 
+  cy.wait('@checkContractMember').its('response.body.data').should('eq', true)
+  cy.get('[data-cy=next]').should('not.be.disabled')
   cy.get('[data-cy=next]').click()
 })
 
@@ -39,7 +50,10 @@ Cypress.Commands.add('newContractIdentifySupplyPoint', (cups, has_light, statusC
       data: {
         cups: cups,
         status: 'new',
-        tariff_type: null
+        tariff_type: null,
+        has_social_tariff: false,
+        knowledge_of_distri: true,
+        tariff_name: '2.0TD'
       },
       state: statusCode === 200,
       status: 'ONLINE'
@@ -97,11 +111,11 @@ Cypress.Commands.add('selfconsumptionData', (selfConsumption) => {
     .get(`[data-cy="${collectiveOptionValue}"]`)
     .click()
 
-  cy.get('[data-cy="self_consumption.installation_power"]').type(selfConsumption.installation_power)
+  cy.get('[data-cy="self_consumption.installation_power_kw"]').type(selfConsumption.installation_power)
   
   if (collectiveOptionValue !== 'individual') {
-    cy.get('[id="self_consumption.installation_type"]').click()
-    cy.get('[id="self_consumption.installation_type-01"]').click()
+    cy.get('[id="self_consumption.installation_situation_code"]').click()
+    cy.get('[id="self_consumption.installation_situation_code-01"]').click()
   }
 
   cy.get('[id="self_consumption.technology"]').click()

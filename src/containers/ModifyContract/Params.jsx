@@ -22,6 +22,7 @@ import NextButton from "../../components/OldComponents/Buttons/NextButton"
 import PrevButton from "../../components/OldComponents/Buttons/PrevButton"
 import Chooser from "../../components/OldComponents/Chooser"
 import Uploader from "../../components/OldComponents/Uploader"
+import { PHASE } from "../../data/contractConstants"
 import { getRates } from "../../services/api"
 import { calculateTariff, testPowerForPeriods } from "../../services/utils"
 import PowerInputs from "./PowerInputs"
@@ -73,7 +74,10 @@ const ModifyParams = ({ nextStep, prevStep, handleStepChanges, params }) => {
         "noMoreThan15KwForMono",
         t("NO_MORE_THAN_15KW_FOR_MONO"),
         function () {
-          return !(this.parent.phases === "mono" && this.parent.moreThan15Kw)
+          return !(
+            this.parent.phases === PHASE.SINGLE_PHASE &&
+            this.parent.moreThan15Kw
+          )
         },
       ),
     attachments: Yup.array().when("changePhases", {
@@ -84,7 +88,9 @@ const ModifyParams = ({ nextStep, prevStep, handleStepChanges, params }) => {
       "noMoreThan15KwForMono",
       t("NO_MORE_THAN_15KW_FOR_MONO"),
       function () {
-        return !(this.parent.phases === "mono" && this.parent.moreThan15Kw)
+        return !(
+          this.parent.phases === PHASE.SINGLE_PHASE && this.parent.moreThan15Kw
+        )
       },
     ),
     power: Yup.number()
@@ -482,8 +488,12 @@ const ModifyParams = ({ nextStep, prevStep, handleStepChanges, params }) => {
                       value={values.phases}
                       error={errors.phases && touched.phases}
                       helperText={touched.phases && errors.phases}>
-                      <MenuItem value="mono">{t("MONOFASICA_NORMAL")}</MenuItem>
-                      <MenuItem value="tri">{t("TRIFASICA")}</MenuItem>
+                      <MenuItem value={PHASE.SINGLE_PHASE}>
+                        {t("MONOFASICA_NORMAL")}
+                      </MenuItem>
+                      <MenuItem value={PHASE.THREE_PHASE}>
+                        {t("TRIFASICA")}
+                      </MenuItem>
                     </TextField>
                   </Box>
 

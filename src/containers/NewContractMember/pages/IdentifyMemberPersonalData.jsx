@@ -6,6 +6,7 @@ import Typography from "@mui/material/Typography"
 import NifCif from "../../../components/NifCif/NifCif"
 import PersonDataJuridical from "../../../components/PersonDataJuridical"
 import PersonDataPhysical from "../../../components/PersonDataPhysical"
+import { PERSON_TYPE } from "../../../data/contractConstants"
 
 const IdentifyMemberPersonalData = (props) => {
   const { values, holder = false } = props
@@ -19,13 +20,23 @@ const IdentifyMemberPersonalData = (props) => {
         </Typography>
       </Grid>
       <Grid item xs={12}>
-        <NifCif entity="new_member" {...props} holder={true} />
+        <NifCif {...props} entity="contract_holder" holder={true} />
       </Grid>
       <Grid item xs={12}>
-        {values?.new_member?.person_type === "physic-person" ? (
-          <PersonDataPhysical {...props} title={false} entity="new_member" />
-        ) : values?.new_member?.person_type === "legal-person" ? (
-          <PersonDataJuridical {...props} title={false} entity="new_member" />
+        {values?.contract_holder?.person_type === PERSON_TYPE.PHYSICAL ? (
+          <PersonDataPhysical
+            {...props}
+            title={false}
+            entity="contract_holder"
+            addressFieldName="holder_address"
+          />
+        ) : values?.contract_holder?.person_type === PERSON_TYPE.LEGAL ? (
+          <PersonDataJuridical
+            {...props}
+            title={false}
+            entity="contract_holder"
+            addressFieldName="holder_address"
+          />
         ) : null}
       </Grid>
     </Grid>

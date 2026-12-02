@@ -11,6 +11,7 @@ import Paper from "@mui/material/Paper"
 import Typography from "@mui/material/Typography"
 
 import PrevButton from "../../components/OldComponents/Buttons/PrevButton"
+import { PHASE } from "../../data/contractConstants"
 
 export default function ModifyResume({ prevStep, postSubmit, params }) {
   const { t } = useTranslation()
@@ -62,7 +63,7 @@ export default function ModifyResume({ prevStep, postSubmit, params }) {
             data-cy={params.modify?.phases}
             variant="body1"
             gutterBottom>
-            {params.modify?.phases === "mono"
+            {params.modify?.phases === PHASE.SINGLE_PHASE
               ? t("MONOFASICA_NORMAL")
               : t("TRIFASICA")}
           </Typography>

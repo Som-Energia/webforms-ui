@@ -20,6 +20,16 @@ import ReviewPricesTable from "../../../components/review/ReviewPrices"
 import ReviewTable from "../../../components/review/ReviewTable"
 import TermsDialog from "../../../components/TermsDialog"
 import {
+  CURRENT_HOLDER_CHOICE,
+  MEMBERSHIP_MODE,
+  PAYMENT_METHOD,
+  PERSON_TYPE,
+  POWER_BAND,
+  PRICING_MODE,
+  SELF_CONSUMPTION_STATUS,
+  SUPPLY_STATUS,
+} from "../../../data/contractConstants"
+import {
   ConfigIcon,
   CreditCardIcon,
   InvoiceIcon,
@@ -36,8 +46,6 @@ import {
 } from "../../../services/steps"
 import { THOUSANDS_CONVERSION_FACTOR } from "../../../services/utils"
 
-const TARIFF_INDEXED = "indexed"
-
 const NewContractMemberSummary = (props) => {
   const {
     values,
@@ -49,7 +57,14 @@ const NewContractMemberSummary = (props) => {
 
   const { t } = useTranslation()
   const theme = useTheme()
-  const isTariffIndexed = values?.contract?.tariff_mode === TARIFF_INDEXED
+  const isTariffIndexed =
+    values?.contract?.pricing_mode === PRICING_MODE.INDEXED
+  const powerPeriodCount =
+    values?.contract?.power_band === POWER_BAND.ABOVE_15_KW ? 6 : 2
+  const vat =
+    values?.membership_mode === MEMBERSHIP_MODE.EXISTING_MEMBER
+      ? values?.existing_member?.nif
+      : values?.contract_holder?.nif
   const trackID = "contract-summary"
 
   const [loading, setLoading] = useState(false)
@@ -61,11 +76,11 @@ const NewContractMemberSummary = (props) => {
   const [showReviewLinks, setShowReviewLinks] = useState(false)
 
   const formSteps =
-    values?.has_member === "member-off"
+    values?.membership_mode === MEMBERSHIP_MODE.NEW_MEMBER
       ? NEW_MEMBER_CONTRACT_FORM_SUBSTEPS
-      : values?.has_member === "member-on" ||
-          values?.has_member === "member-link" ||
-          values?.has_member === "campaign-offer"
+      : values?.membership_mode === MEMBERSHIP_MODE.EXISTING_MEMBER ||
+          values?.membership_mode === MEMBERSHIP_MODE.SPONSORED ||
+          values?.membership_mode === MEMBERSHIP_MODE.CAMPAIGN
         ? NEW_LINK_MEMBER_CONTRACT_FORM_SUBSTEPS
         : undefined
 
@@ -108,31 +123,31 @@ const NewContractMemberSummary = (props) => {
     field: [
       {
         reviewLabel: t("BUSINESS_NAME"),
-        reviewValue: values?.new_member?.name,
+        reviewValue: values?.contract_holder?.name,
         step: showReviewLinks ? formSteps["MEMBER_INFO"] : null,
       },
       {
         reviewLabel: t("CIF"),
-        reviewValue: values?.new_member?.nif,
+        reviewValue: values?.contract_holder?.nif,
         step: showReviewLinks
-          ? values?.has_member === "member-off"
+          ? values?.membership_mode === MEMBERSHIP_MODE.NEW_MEMBER
             ? formSteps["IDENTIFY_MEMBER"]
             : formSteps["MEMBER_INFO"]
           : null,
       },
       {
         reviewLabel: t("PROXY"),
-        reviewValue: `${values?.new_member?.proxyname} (${values?.new_member?.proxynif})`,
+        reviewValue: `${values?.contract_holder?.legal_representative_name} (${values?.contract_holder?.legal_representative_vat})`,
         step: showReviewLinks ? formSteps["MEMBER_INFO"] : null,
       },
       {
         reviewLabel: t("REVIEW_SUPPLY_POINT_LABEL_ADDRESS"),
-        reviewValue: `${values?.address?.street} ${values?.address?.number}`,
+        reviewValue: `${values?.holder_address?.street} ${values?.holder_address?.number}`,
         step: showReviewLinks ? formSteps["MEMBER_INFO"] : null,
       },
       {
         reviewLabel: t("REVIEW_SUPPLY_POINT_LABEL_CITY"),
-        reviewValue: values?.address?.city?.name,
+        reviewValue: values?.holder_address?.city?.name,
         step: showReviewLinks ? formSteps["MEMBER_INFO"] : null,
       },
     ],
@@ -144,26 +159,26 @@ const NewContractMemberSummary = (props) => {
     field: [
       {
         reviewLabel: t("REVIEW_HOLDER_LABEL_NAME"),
-        reviewValue: `${values?.new_member?.name} ${values?.new_member?.surname1} ${values?.new_member?.surname2}`,
+        reviewValue: `${values?.contract_holder?.name} ${values?.contract_holder?.surname1} ${values?.contract_holder?.surname2}`,
         step: showReviewLinks ? formSteps["MEMBER_INFO"] : null,
       },
       {
         reviewLabel: t("REVIEW_HOLDER_LABEL_NIF"),
-        reviewValue: values?.new_member?.nif,
+        reviewValue: values?.contract_holder?.nif,
         step: showReviewLinks
-          ? values?.has_member === "member-off"
+          ? values?.membership_mode === MEMBERSHIP_MODE.NEW_MEMBER
             ? formSteps["IDENTIFY_MEMBER"]
             : formSteps["MEMBER_INFO"]
           : null,
       },
       {
         reviewLabel: t("REVIEW_HOLDER_LABEL_PHONE"),
-        reviewValue: `(${values?.new_member?.phone_code}) ${values?.new_member?.phone}`,
+        reviewValue: `(${values?.contract_holder?.phone_code}) ${values?.contract_holder?.phone}`,
         step: showReviewLinks ? formSteps["MEMBER_INFO"] : null,
       },
       {
         reviewLabel: t("REVIEW_HOLDER_LABEL_EMAIL"),
-        reviewValue: values?.new_member?.email,
+        reviewValue: values?.contract_holder?.email,
         step: showReviewLinks ? formSteps["MEMBER_INFO"] : null,
       },
     ],
@@ -175,28 +190,29 @@ const NewContractMemberSummary = (props) => {
     field: [
       {
         reviewLabel: `${t("NUMBER")}:`,
-        reviewValue: values?.member?.number,
+        reviewValue: values?.existing_member?.number,
         step: showReviewLinks ? formSteps["LINK_MEMBER"] : null,
       },
       {
         reviewLabel: t("REVIEW_HOLDER_LABEL_NIF"),
-        reviewValue: values?.member?.nif,
+        reviewValue: values?.existing_member?.nif,
         step: showReviewLinks ? formSteps["LINK_MEMBER"] : null,
       },
     ],
   }
 
   const reviewHolderData =
-    values?.has_member === "member-on"
+    values?.membership_mode === MEMBERSHIP_MODE.EXISTING_MEMBER
       ? oldHolderFields
-      : values?.new_member?.person_type === "legal-person"
+      : values?.contract_holder?.person_type === PERSON_TYPE.LEGAL
         ? legalReviewFields
         : physicalReviewFields
 
   const getPaymentField = () => {
-    const isIbanPayment = values?.new_member?.payment_method === "iban"
+    const isIbanPayment =
+      values?.payment?.payment_method === PAYMENT_METHOD.DIRECT_DEBIT
     const paymentMethodValue =
-      values?.new_member?.payment_method === "credit_card"
+      values?.payment?.payment_method === PAYMENT_METHOD.CREDIT_CARD
         ? t("PAYMENT_METHOD_CCARD")
         : t("PAYMENT_METHOD_IBAN")
 
@@ -218,7 +234,11 @@ const NewContractMemberSummary = (props) => {
     ]
 
     if (
-      ["member-on", "member-link", "campaign-offer"].includes(values.has_member)
+      [
+        MEMBERSHIP_MODE.EXISTING_MEMBER,
+        MEMBERSHIP_MODE.SPONSORED,
+        MEMBERSHIP_MODE.CAMPAIGN,
+      ].includes(values.membership_mode)
     ) {
       paymentFields.shift()
     }
@@ -226,7 +246,7 @@ const NewContractMemberSummary = (props) => {
     if (isIbanPayment) {
       paymentFields.splice(2, 0, {
         reviewLabel: t("REVIEW_PAYMENT_DATA_LABEL_IBAN"),
-        reviewValue: values?.new_member?.iban,
+        reviewValue: values?.payment?.iban,
         step: showReviewLinks ? formSteps["PAYMENT_INFO"] : null,
       })
     }
@@ -235,7 +255,7 @@ const NewContractMemberSummary = (props) => {
   }
 
   const contactInfo =
-    values?.has_member === "member-on"
+    values?.membership_mode === MEMBERSHIP_MODE.EXISTING_MEMBER
       ? {
           icon: <PhoneIcon />,
           title: t("REVIEW_CONTACT_INFORMATION_TITLE"),
@@ -252,25 +272,25 @@ const NewContractMemberSummary = (props) => {
           field: [
             {
               reviewLabel: t("REVIEW_HOLDER_LABEL_PHONE"),
-              reviewValue: `(${values?.new_member?.phone_code}) ${values?.new_member?.phone}`,
+              reviewValue: `(${values?.contract_holder?.phone_code}) ${values?.contract_holder?.phone}`,
               step: showReviewLinks ? formSteps["MEMBER_INFO"] : null,
             },
             {
               reviewLabel: t("REVIEW_HOLDER_LABEL_EMAIL"),
-              reviewValue: values?.new_member?.email,
+              reviewValue: values?.contract_holder?.email,
               step: showReviewLinks ? formSteps["MEMBER_INFO"] : null,
             },
             {
               reviewLabel: t("LANGUAGE_SUMMARY"),
-              reviewValue: languages[values?.new_member?.language],
+              reviewValue: languages[values?.contract_holder?.language],
               step: showReviewLinks ? formSteps["MEMBER_INFO"] : null,
             },
           ],
         }
 
   const process = contractProcess(
-    values?.has_light === "light-off",
-    values?.previous_holder === "previous-holder-yes",
+    values?.supply_status === SUPPLY_STATUS.INACTIVE,
+    values?.is_current_contract_holder === CURRENT_HOLDER_CHOICE.YES,
   )
   const processType = {
     icon: <InvoiceIcon />,
@@ -286,27 +306,24 @@ const NewContractMemberSummary = (props) => {
                 ? t("CHANGE_SUPPLIER_AND_HOLDER")
                 : null,
       },
-      values?.has_member === "member-off" && {
+      values?.membership_mode === MEMBERSHIP_MODE.NEW_MEMBER && {
         reviewValue: t("NEW_MEMBER_SUMMARY_PROCESS"),
       },
     ],
   }
 
-  const powersDetailHigher = Object.values(values?.contract?.power).map(
-    (value, index) => {
-      return `P${index + 1}(${value})`
-    },
+  const activePowers = Array.from(
+    { length: powerPeriodCount },
+    (_, index) => values?.contract?.powers_kw_by_period[`power${index + 1}`],
   )
 
   const powersDetail =
-    values?.contract?.power_type === "power-higher-15kw"
-      ? powersDetailHigher.join(",")
-      : `${t("PEAK")}(${values?.contract?.power["power1"]}),${t("VALLEY")}(${
-          values?.contract?.power["power2"]
-        })`
+    powerPeriodCount === 6
+      ? activePowers.map((value, index) => `P${index + 1}(${value})`).join(",")
+      : `${t("PEAK")}(${activePowers[0]}),${t("VALLEY")}(${activePowers[1]})`
 
   const technicalData =
-    values?.has_light === "light-on"
+    values?.supply_status === SUPPLY_STATUS.ACTIVE
       ? [
           {
             reviewLabel: t("TOLL_SUMMARY"),
@@ -316,7 +333,7 @@ const NewContractMemberSummary = (props) => {
             reviewLabel: t("FARE"),
             reviewValue: isTariffIndexed
               ? t("FARE_INDEXED")
-              : values?.contract?.power_type === "power-higher-15kw"
+              : values?.contract?.power_band === POWER_BAND.ABOVE_15_KW
                 ? t("FARE_PERIODS").concat(" ", "3.0TD")
                 : t("FARE_PERIODS").concat(" ", "2.0TD"),
           },
@@ -330,7 +347,7 @@ const NewContractMemberSummary = (props) => {
             reviewLabel: t("FARE"),
             reviewValue: isTariffIndexed
               ? t("FARE_INDEXED")
-              : values?.contract?.power_type === "power-higher-15kw"
+              : values?.contract?.power_band === POWER_BAND.ABOVE_15_KW
                 ? t("FARE_PERIODS").concat(" ", "3.0TD")
                 : t("FARE_PERIODS").concat(" ", "2.0TD"),
           },
@@ -367,7 +384,7 @@ const NewContractMemberSummary = (props) => {
             reviewValue: values?.supply_point.cnae,
             step:
               showReviewLinks &&
-              values?.new_member?.person_type === "legal-person"
+              values?.contract_holder?.person_type === PERSON_TYPE.LEGAL
                 ? formSteps["SUPPLY_INFO"]
                 : null,
           },
@@ -402,18 +419,18 @@ const NewContractMemberSummary = (props) => {
       title: t("REVIEW_PRICES_POWER_TITLE"),
       field: "potencia",
     },
-    { title: t("SELFCONSUMPTION"), field: "excedent_autoconsum" },
+    ...(values?.supply_status === SUPPLY_STATUS.ACTIVE &&
+    values?.self_consumption_status === SELF_CONSUMPTION_STATUS.ACTIVE
+      ? [{ title: t("SELFCONSUMPTION"), field: "excedent_autoconsum" }]
+      : []),
   ]
 
   useEffect(() => {
     setLoading(true)
 
-    let powerFields = Object.values(
-      Object.fromEntries(
-        Object.entries(values.contract.power).filter(([key]) =>
-          key.startsWith("power"),
-        ),
-      ),
+    const powerFields = Array.from(
+      { length: powerPeriodCount },
+      (_, index) => values.contract.powers_kw_by_period[`power${index + 1}`],
     )
 
     let maxPower = Math.round(
@@ -427,9 +444,11 @@ const NewContractMemberSummary = (props) => {
 
     getPrices({
       tariff:
-        values.contract.power_type === "power-higher-15kw" ? "3.0TD" : "2.0TD",
+        values.contract.power_band === POWER_BAND.ABOVE_15_KW
+          ? "3.0TD"
+          : "2.0TD",
       max_power: maxPower,
-      vat: values.new_member?.nif ? values.new_member.nif : values.member.nif,
+      vat,
       cnae: values.supply_point.cnae,
       city_id: cityId,
       powers: powers,
@@ -451,10 +470,10 @@ const NewContractMemberSummary = (props) => {
         console.error(error)
       })
   }, [
-    values.contract.power,
-    values.contract.power_type,
-    values.new_member?.nif,
-    values.member?.nif,
+    values.contract.powers_kw_by_period,
+    values.contract.power_band,
+    powerPeriodCount,
+    vat,
     values.supply_point.cnae,
     values?.supply_point_address?.city?.id,
     isTariffIndexed,
@@ -511,9 +530,9 @@ const NewContractMemberSummary = (props) => {
               control={
                 <Checkbox
                   data-cy="sendSignaturit"
-                  checked={values?.send_email ?? true}
+                  checked={values?.send_signature_email ?? true}
                   onChange={(event) => {
-                    handleCheckboxChange(event, "send_email")
+                    handleCheckboxChange(event, "send_signature_email")
                   }}
                 />
               }
@@ -614,7 +633,7 @@ const NewContractMemberSummary = (props) => {
         <Divider sx={{ my: 2 }} />
       </Grid>
       <Grid item xs={12}>
-        {values?.has_member === "member-off" ? (
+        {values?.membership_mode === MEMBERSHIP_MODE.NEW_MEMBER ? (
           <Typography
             variant="body.sm.regular"
             dangerouslySetInnerHTML={{
@@ -729,7 +748,7 @@ const NewContractMemberSummary = (props) => {
           />
         </TermsDialog>
       </Grid>
-      {values?.has_member === "member-off" ? (
+      {values?.membership_mode === MEMBERSHIP_MODE.NEW_MEMBER ? (
         <Grid item xs={12}>
           <FormControlLabel
             control={
@@ -765,22 +784,22 @@ const NewContractMemberSummary = (props) => {
           />
         </Grid>
       ) : null}
-      {values?.new_member?.person_type === "legal-person" && (
+      {values?.contract_holder?.person_type === PERSON_TYPE.LEGAL && (
         <Grid item xs={12}>
           <Typography variant="headline4">
             {t("SOM_SERVEIS_INFO_TITLE")}
           </Typography>
         </Grid>
       )}
-      {values?.new_member?.person_type === "legal-person" && (
+      {values?.contract_holder?.person_type === PERSON_TYPE.LEGAL && (
         <Grid item xs={12}>
           <FormControlLabel
             control={
               <Checkbox
                 data-cy="comercial_info_accepted"
-                checked={values?.comercial_info_accepted}
+                checked={values?.commercial_information_accepted}
                 onChange={(event) => {
-                  handleCheckboxChange(event, "comercial_info_accepted")
+                  handleCheckboxChange(event, "commercial_information_accepted")
                 }}
               />
             }

@@ -7,6 +7,7 @@ import Grid from "@mui/material/Grid"
 import Chooser from "../../../../components/Chooser/Chooser"
 import ErrorDialog from "../../../../components/ErrorDialog/ErrorDialog"
 import PopUpContext from "../../../../context/PopUpContext"
+import { SUPPLY_STATUS } from "../../../../data/contractConstants"
 import {
   iconOffRequirementsStyles,
   iconRequirementsStyles,
@@ -21,7 +22,7 @@ const LightQuestion = (props) => {
   const handleLightQuestion = (value) => {
     setFieldValue("has_light", value)
 
-    if (value === "light-off") {
+    if (value === SUPPLY_STATUS.INACTIVE) {
       setContent(
         <ErrorDialog
           severity="warning"
@@ -37,12 +38,12 @@ const LightQuestion = (props) => {
 
   const options = [
     {
-      id: "light-on",
+      id: SUPPLY_STATUS.ACTIVE,
       icon: <LightbulbOutlinedIcon sx={iconRequirementsStyles} />,
       textHeader: t("LIGHT_YES"),
     },
     {
-      id: "light-off",
+      id: SUPPLY_STATUS.INACTIVE,
       icon: <LightbulbOutlinedIcon sx={iconOffRequirementsStyles} />,
       textHeader: t("LIGHT_NO"),
     },

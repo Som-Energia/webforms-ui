@@ -11,19 +11,27 @@ import ErrorDialog from "../../../components/ErrorDialog/ErrorDialog"
 import InputTitle from "../../../components/InputTitle"
 import TermsDialog from "../../../components/TermsDialog"
 import PopUpContext from "../../../context/PopUpContext"
+import { SUPPLY_STATUS } from "../../../data/contractConstants"
 import { LightbulbIcon } from "../../../data/icons/Icons"
 
 const NewContractMemberSupplyPoint = ({ ...props }) => {
   const trackID = "supply-point"
   const { setContent } = useContext(PopUpContext)
 
-  const { values, setFieldValue, sendTrackEvent, socialTariffByPass } = props
+  const { values, setValues, sendTrackEvent, socialTariffByPass } = props
   const { t } = useTranslation()
   const [openLightOffDialog, setOpenLightOffDialog] = useState(false)
 
   const handleLightQuestion = (value) => {
-    setFieldValue("has_light", value)
-    if (value === "light-off") {
+    setValues((current) => ({
+      ...current,
+      supply_status: value,
+      self_consumption_status:
+        value === SUPPLY_STATUS.INACTIVE
+          ? undefined
+          : current.self_consumption_status,
+    }))
+    if (value === SUPPLY_STATUS.INACTIVE) {
       setOpenLightOffDialog(true)
     }
   }
@@ -37,7 +45,7 @@ const NewContractMemberSupplyPoint = ({ ...props }) => {
   }, [])
 
   useEffect(() => {
-    if (values.social_tariff && values.cups_valid && !socialTariffByPass) {
+    if (values.has_social_tariff && values.cups_valid && !socialTariffByPass) {
       setContent(
         <ErrorDialog
           severity="error"
@@ -46,17 +54,23 @@ const NewContractMemberSupplyPoint = ({ ...props }) => {
         />,
       )
     }
-  }, [values.social_tariff, values.cups_valid, setContent, t])
+  }, [
+    values.has_social_tariff,
+    values.cups_valid,
+    socialTariffByPass,
+    setContent,
+    t,
+  ])
 
   const options = [
     {
-      id: "light-on",
+      id: SUPPLY_STATUS.ACTIVE,
       icon: <LightbulbIcon />,
       textHeader: t("LIGHT_YES"),
       textBody: t("LIGHT_MARKETER_YES"),
     },
     {
-      id: "light-off",
+      id: SUPPLY_STATUS.INACTIVE,
       icon: <LightbulbIcon on={false} />,
       textHeader: t("LIGHT_NO"),
       textBody: t("LIGHT_MARKETER_NO"),
@@ -92,7 +106,7 @@ const NewContractMemberSupplyPoint = ({ ...props }) => {
         <Chooser
           name="light-question"
           options={options}
-          value={values.has_light}
+          value={values.supply_status}
           handleChange={handleLightQuestion}
         />
       </Grid>

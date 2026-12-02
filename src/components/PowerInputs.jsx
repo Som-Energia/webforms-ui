@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next"
 
 import Grid from "@mui/material/Grid"
 
+import { SUPPLY_STATUS } from "../data/contractConstants"
 import InputField from "./InputField/InputField"
 
 const handleChangePower = (
@@ -30,7 +31,7 @@ const PowerInputs = (props) => {
     touched,
     numInputs = 2,
     setFieldValue,
-    has_light,
+    supply_status,
   } = props
 
   return (
@@ -38,7 +39,8 @@ const PowerInputs = (props) => {
       {Array.from(Array(numInputs).keys()).map((inputNum) => {
         const attr = `power${inputNum + 1}`
         const moreThan15Kw = numInputs !== 2
-        const textPower = has_light === "light-on" ? "CURRENT" : "WHICH"
+        const textPower =
+          supply_status === SUPPLY_STATUS.ACTIVE ? "CURRENT" : "WHICH"
         return (
           <Grid key={attr} item xs={12}>
             <InputField
@@ -62,11 +64,12 @@ const PowerInputs = (props) => {
               numInputs={numInputs}
               handleChange={(event) =>
                 handleChangePower(event, setFieldValue, {
-                  moreThanOneDecimal: has_light === "light-on" || moreThan15Kw,
+                  moreThanOneDecimal:
+                    supply_status === SUPPLY_STATUS.ACTIVE || moreThan15Kw,
                 })
               }
               handleBlur={handleBlur}
-              touched={touched?.power[attr]}
+              touched={touched?.powers_kw_by_period?.[attr]}
               value={values[attr]}
               error={errors?.[attr]}
               //textFieldHelper={

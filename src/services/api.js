@@ -1,5 +1,6 @@
 import dayjs from "dayjs"
 
+import { POWER_BAND } from "../data/contractConstants"
 import postalCode2Ine from "../data/zip-ine.json"
 import axios from "./customAxios"
 
@@ -189,13 +190,13 @@ export const getRates = () => {
 
 export const getNewRates = () => {
   const rates = {
-    "power-lower-15kw": {
+    [POWER_BAND.UP_TO_15_KW]: {
       num_power_periods: 2,
       min_power: { power: 0.1, num_periods_apply: 2 },
       max_power: { power: 15, num_periods_apply: 2 },
       increasing: false,
     },
-    "power-higher-15kw": {
+    [POWER_BAND.ABOVE_15_KW]: {
       num_power_periods: 6,
       min_power: { power: 15.001, num_periods_apply: 1 },
       max_power: { power: 450, num_periods_apply: 6 },

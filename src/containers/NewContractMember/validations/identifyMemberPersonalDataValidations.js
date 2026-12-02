@@ -1,41 +1,59 @@
+import dayjs from "dayjs"
 import * as Yup from "yup"
 
+import { PERSON_TYPE } from "../../../data/contractConstants"
 import { checkVatFormat } from "../../../services/utils"
 import addressValidations from "./addressValidations"
 
 const identifyMemberPersonalDataValidations = Yup.object().shape({
-  new_member: Yup.object().shape({
+  contract_holder: Yup.object().shape({
     nif: Yup.string()
       .required("ERROR_REQUIRED_FIELD")
       .matches(/^[0-9A-Z][0-9]{7}[0-9A-Z]\d*$/, "INVALID_NIF"),
     nif_valid: Yup.boolean()
       .required("ERROR_REQUIRED_FIELD")
       .oneOf([true], "FILL_NIF"),
-    person_type: Yup.string().oneOf(["legal-person", "physic-person"]),
+    person_type: Yup.string().oneOf(Object.values(PERSON_TYPE)),
     name: Yup.string().required("NO_NAME"),
     surname1: Yup.string().when("person_type", {
-      is: "physic-person",
+      is: PERSON_TYPE.PHYSICAL,
       then: Yup.string().required("NO_SURNAME1"),
     }),
     surname2: Yup.string(),
     email: Yup.string().required("NO_EMAIL").email("NO_EMAIL"),
-    email2: Yup.string().test("repeatEmail", "NO_REPEATED_EMAIL", function () {
-      return (
-        this.parent.email?.toLowerCase() === this.parent.email2?.toLowerCase()
-      )
-    }),
+    email_confirmation: Yup.string().test(
+      "repeatEmail",
+      "NO_REPEATED_EMAIL",
+      function () {
+        return (
+          this.parent.email?.toLowerCase() ===
+          this.parent.email_confirmation?.toLowerCase()
+        )
+      },
+    ),
+    birthdate: Yup.mixed()
+      .nullable()
+      .test("valid-date", "ERROR_INVALID_FIELD", function (value) {
+        return (
+          this.parent.person_type === PERSON_TYPE.LEGAL ||
+          value === undefined ||
+          value === null ||
+          value === "" ||
+          dayjs(value).isValid()
+        )
+      }),
     phone: Yup.string().required("NO_PHONE"),
     phone_code: Yup.string().required("NO_PHONE"),
     phone_valid: Yup.bool()
       .required("NO_PHONE")
       .oneOf([true], "INCORRECT_PHONE"),
     language: Yup.string().required("NO_LANGUAGE"),
-    proxyname: Yup.string().when("person_type", {
-      is: "legal-person",
+    legal_representative_name: Yup.string().when("person_type", {
+      is: PERSON_TYPE.LEGAL,
       then: Yup.string().required("NO_PROXY_NAME"),
     }),
-    proxynif: Yup.string().when("person_type", {
-      is: "legal-person",
+    legal_representative_vat: Yup.string().when("person_type", {
+      is: PERSON_TYPE.LEGAL,
       then: Yup.string()
         .required("NO_PROXY_NIF")
         .test("valid-nif", "INVALID_NIF", function (value) {
@@ -47,7 +65,7 @@ const identifyMemberPersonalDataValidations = Yup.object().shape({
     legal_person_accepted: Yup.bool().when(
       "person_type",
       (person_type, schema) => {
-        return person_type === "legal-person"
+        return person_type === PERSON_TYPE.LEGAL
           ? schema
               .required("ACCEPT_LEGAL_PERSON")
               .oneOf([true], "ACCEPT_LEGAL_PERSON")
@@ -55,7 +73,7 @@ const identifyMemberPersonalDataValidations = Yup.object().shape({
       },
     ),
   }),
-  address: addressValidations,
+  holder_address: addressValidations,
 })
 
 export default identifyMemberPersonalDataValidations

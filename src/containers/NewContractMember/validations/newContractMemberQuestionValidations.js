@@ -1,9 +1,11 @@
 import * as Yup from "yup"
 
+import { MEMBERSHIP_MODE } from "../../../data/contractConstants"
+
 const newContractMemberQuestionValidations = Yup.object().shape({
-  has_member: Yup.string()
+  membership_mode: Yup.string()
     .required("REQUIRED_FIELD")
-    .oneOf(["member-on", "member-off", "member-link"]),
+    .oneOf(Object.values(MEMBERSHIP_MODE)),
 })
 
 export default newContractMemberQuestionValidations

@@ -16,7 +16,7 @@ const GurbParticipation = (props) => {
   const [gurbDetails, setGurbDetails] = useState({})
 
   const getAvailablePowers = useCallback(() => {
-    getPowers(gurbCode, values.tariff_name)
+    getPowers(gurbCode, values.detected_access_tariff)
       .then((response) => {
         setGurbDetails({
           ...response.data,
@@ -28,7 +28,7 @@ const GurbParticipation = (props) => {
         setFieldValue("gurb.join_cost", response.data.initial_quota)
       })
       .catch((error) => console.log(error))
-  }, [gurbCode, values.tariff_name])
+  }, [gurbCode, values.detected_access_tariff])
 
   useEffect(() => {
     getAvailablePowers()
@@ -51,7 +51,7 @@ const GurbParticipation = (props) => {
 
   const TWENTY_TD_TARIFF = "2.0TD"
   const informationTextKey =
-    values.tariff_name === TWENTY_TD_TARIFF
+    values.detected_access_tariff === TWENTY_TD_TARIFF
       ? "GURB_PARTICIPATION_TEXT_20"
       : "GURB_PARTICIPATION_TEXT_30"
 

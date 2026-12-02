@@ -37,9 +37,12 @@ const CalendarField = ({
 
   const handleBlur = () => {
     setTouched(true)
-    if (!dayjs(value).isValid()) {
-      setError(true)
-    }
+    setError(
+      value !== undefined &&
+        value !== null &&
+        value !== "" &&
+        !dayjs(value).isValid(),
+    )
   }
 
   return (

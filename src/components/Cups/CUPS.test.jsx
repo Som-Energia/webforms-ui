@@ -1,8 +1,9 @@
-import { useState } from "react"
+import { useCallback, useState } from "react"
 
 import { ThemeProvider } from "@mui/material/styles"
 
 import {
+  act,
   fireEvent,
   queryByAttribute,
   render,
@@ -31,15 +32,19 @@ const renderComponent = async ({
   setFieldTouched = () => {},
   touched = { cups: true },
 } = {}) => {
-  return render(
-    <CupsWrapperComponent
-      cupsNumber={cupsNumber}
-      setValues={setValues}
-      setFieldValue={setFieldValue}
-      setFieldTouched={setFieldTouched}
-      touched={touched}
-    />,
-  )
+  let result
+  await act(async () => {
+    result = render(
+      <CupsWrapperComponent
+        cupsNumber={cupsNumber}
+        setValues={setValues}
+        setFieldValue={setFieldValue}
+        setFieldTouched={setFieldTouched}
+        touched={touched}
+      />,
+    )
+  })
+  return result
 }
 
 const CupsWrapperComponent = ({
@@ -51,9 +56,9 @@ const CupsWrapperComponent = ({
 }) => {
   // Error handling
   const [errors, setError] = useState({ cups: null })
-  const setFieldError = (fieldName, error) => {
+  const setFieldError = useCallback((fieldName, error) => {
     setError({ [fieldName]: error })
-  }
+  }, [])
 
   return (
     <ThemeProvider theme={webFormsTheme}>
@@ -73,6 +78,22 @@ const CupsWrapperComponent = ({
 describe("Cups component", () => {
   beforeEach(() => {
     vi.clearAllMocks()
+  })
+
+  test("keeps verification when sanitization leaves the CUPS unchanged", async () => {
+    vi.mocked(checkCups).mockResolvedValue({ data: { status: "new" } })
+    const setFieldValue = vi.fn()
+    const cups = "ES0021911991898060KS"
+    const { container } = await renderComponent({
+      cupsNumber: cups,
+      setFieldValue,
+    })
+    await waitFor(() => expect(checkCups).toHaveBeenCalled())
+    setFieldValue.mockClear()
+    fireEvent.change(container.querySelector('input[name="cups"]'), {
+      target: { value: `${cups}-` },
+    })
+    expect(setFieldValue).not.toHaveBeenCalled()
   })
 
   test("Cups renders without crashing", async () => {
@@ -103,7 +124,7 @@ describe("Cups component", () => {
       expect.objectContaining({
         existing: true,
         cups_valid: false,
-        social_tariff: false,
+        has_social_tariff: false,
       }),
     )
   })
@@ -132,10 +153,10 @@ describe("Cups component", () => {
     await waitFor(() => {
       expect(updater(currentValues)).toEqual(
         expect.objectContaining({
-          new_contract: true,
-          knowledge_of_distri: true,
-          tariff_name: "2.0TD",
-          social_tariff: false,
+          is_cups_status_eligible: true,
+          is_distributor_known: true,
+          detected_access_tariff: "2.0TD",
+          has_social_tariff: false,
         }),
       )
     })
@@ -165,16 +186,16 @@ describe("Cups component", () => {
     await waitFor(() => {
       expect(updater(currentValues)).toEqual(
         expect.objectContaining({
-          new_contract: true,
-          knowledge_of_distri: true,
-          tariff_name: "2.0TD",
-          social_tariff: false,
+          is_cups_status_eligible: true,
+          is_distributor_known: true,
+          detected_access_tariff: "2.0TD",
+          has_social_tariff: false,
         }),
       )
     })
   })
 
-  test("CheckCups with another status marks new_contract as false and keeps social tariff", async () => {
+  test("CheckCups with another status marks is_cups_status_eligible as false and keeps social tariff", async () => {
     vi.mocked(checkCups).mockResolvedValue({
       data: {
         status: "active",
@@ -195,10 +216,10 @@ describe("Cups component", () => {
 
     expect(updater({})).toEqual(
       expect.objectContaining({
-        new_contract: false,
-        knowledge_of_distri: false,
-        tariff_name: "3.0TD",
-        social_tariff: true,
+        is_cups_status_eligible: false,
+        is_distributor_known: false,
+        detected_access_tariff: "3.0TD",
+        has_social_tariff: true,
       }),
     )
   })
@@ -257,5 +278,86 @@ describe("Cups component", () => {
     await waitFor(() => {
       expect(setFieldValue).toHaveBeenCalledWith("cups_valid", false, false)
     })
+  })
+
+  test("invalidates cups immediately when a previously valid value is shortened", async () => {
+    vi.mocked(checkCups).mockResolvedValue({ data: { status: "active" } })
+    const setValues = vi.fn()
+    const setFieldValue = vi.fn()
+    await renderComponent({
+      cupsNumber: "ES0021911991898060KS",
+      setValues,
+      setFieldValue,
+    })
+    await waitFor(() => expect(setValues).toHaveBeenCalled())
+    setFieldValue.mockClear()
+
+    fireEvent.change(screen.getByRole("textbox"), {
+      target: { value: "ES002" },
+    })
+
+    expect(setFieldValue).toHaveBeenNthCalledWith(1, "cups_valid", false, false)
+    expect(setFieldValue).toHaveBeenNthCalledWith(2, "cups", "ES002")
+  })
+
+  test("ignores an outstanding lookup after the user edits cups", async () => {
+    let resolve
+    vi.mocked(checkCups).mockReturnValue(
+      new Promise((res) => {
+        resolve = res
+      }),
+    )
+    const setValues = vi.fn()
+    await renderComponent({ cupsNumber: "ES0021911991898060KS", setValues })
+    fireEvent.change(screen.getByRole("textbox"), {
+      target: { value: "ES002" },
+    })
+
+    await act(async () => resolve({ data: { status: "active" } }))
+
+    expect(setValues).not.toHaveBeenCalled()
+  })
+
+  test("ignores stale success after cups props change to a short value", async () => {
+    let resolve
+    vi.mocked(checkCups).mockReturnValue(
+      new Promise((res) => {
+        resolve = res
+      }),
+    )
+    const setValues = vi.fn()
+    const setFieldValue = vi.fn()
+    const props = { setValues, setFieldValue, touched: {}, errors: {} }
+    const { rerender } = render(
+      <Cups {...props} values={{ cups: "ES0021911991898060KS" }} />,
+    )
+
+    rerender(<Cups {...props} values={{ cups: "ES002" }} />)
+    await act(async () => resolve({ data: { status: "active" } }))
+
+    expect(setFieldValue).toHaveBeenLastCalledWith("cups_valid", false, false)
+    expect(setValues).not.toHaveBeenCalled()
+    expect(screen.queryByRole("progressbar")).not.toBeInTheDocument()
+  })
+
+  test("ignores stale failures after cups props change", async () => {
+    let reject
+    vi.mocked(checkCups).mockReturnValue(
+      new Promise((_, rej) => {
+        reject = rej
+      }),
+    )
+    const setValues = vi.fn()
+    const setFieldError = vi.fn()
+    const props = { setValues, setFieldError, touched: {}, errors: {} }
+    const { rerender } = render(
+      <Cups {...props} values={{ cups: "ES0021911991898060KS" }} />,
+    )
+
+    rerender(<Cups {...props} values={{ cups: "ES002" }} />)
+    await act(async () => reject(new Error("network")))
+
+    expect(setValues).not.toHaveBeenCalled()
+    expect(setFieldError).not.toHaveBeenCalled()
   })
 })
