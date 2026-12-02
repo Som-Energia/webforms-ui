@@ -8,7 +8,7 @@ const WEBFORMS_API_URL =
   import.meta.env.VITE_WEBFORMS_API_URL ??
   null // For tests
 
-export const validateMgmToken = async (token) => {
+export const validateSponsoredToken = async (token) => {
   return axios({
     method: "POST",
     url: `${WEBFORMS_API_URL}/procedures/sponsored-contract/token/validate`,

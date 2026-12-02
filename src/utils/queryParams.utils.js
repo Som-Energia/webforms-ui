@@ -1,4 +1,4 @@
-import { validateMgmToken } from "../services/api"
+import { validateSponsoredToken } from "../services/api"
 
 export const TOKEN_ERROR = {
   INVALID_PARAMS: "INVALID_PARAMS",
@@ -71,7 +71,7 @@ const validateAndDecodeFeatureFlagToken = async (token) => {
 const validateAndDecodeSponsoredToken = async (token) => {
   let response
   try {
-    response = await validateMgmToken(token)
+    response = await validateSponsoredToken(token)
   } catch (cause) {
     const status = cause.response?.status
     const invalidToken = status === 401 || status === 403
