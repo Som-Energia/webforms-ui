@@ -25,6 +25,7 @@ import SomStepper from "../../components/SomStepper/SomStepper"
 import Result from "../../containers/Result"
 import LoadingContext from "../../context/LoadingContext"
 import SummaryContext from "../../context/SummaryContext"
+import { MEMBERSHIP_MODE } from "../../data/contractConstants"
 import useBackNavigationWarning from "../../hooks/useBackNavigationWarning"
 import { usePixelEvent } from "../../hooks/usePixelEvent"
 import { useSyncLanguage } from "../../hooks/useTranslateOptions"
@@ -72,9 +73,9 @@ import newContractMemberSupplyPointValidations from "./validations/newContractMe
 import newContractMemberVoluntaryDonationValidations from "./validations/newContractMemberVoluntaryDonationValidations"
 
 const ALERT_STEPS = {
-  "member-off": [3, 7],
-  "member-on": [2, 6],
-  "member-link": [2, 6],
+  [MEMBERSHIP_MODE.NEW_MEMBER]: [3, 7],
+  [MEMBERSHIP_MODE.EXISTING_MEMBER]: [2, 6],
+  [MEMBERSHIP_MODE.SPONSORED]: [2, 6],
 }
 
 const holderIdentifierValidations =
@@ -145,7 +146,7 @@ const NewContractMemberForm = (props) => {
   const openPopUp = (values) => {
     try {
       const vat =
-        values.membership_mode === "member-on"
+        values.membership_mode === MEMBERSHIP_MODE.EXISTING_MEMBER
           ? values.existing_member.nif
           : values.contract_holder.nif
       const isCompany = vat ? isCompanyVat(vat) : null
@@ -206,15 +207,15 @@ const NewContractMemberForm = (props) => {
   ]
 
   const setValidationSchemaAndSteps = (membership_mode) => {
-    if (membership_mode === "member-off") {
+    if (membership_mode === MEMBERSHIP_MODE.NEW_MEMBER) {
       setValidationSteps(validationSchemasNewMember)
       setFormSteps(NEW_MEMBER_CONTRACT_FORM_SUBSTEPS)
       setFormStepsName("NEW_MEMBER_CONTRACT_FORM_SUBSTEPS")
       setMAX_STEP_NUMBER(Object.keys(NEW_MEMBER_CONTRACT_FORM_SUBSTEPS).length)
     } else if (
-      membership_mode === "member-on" ||
-      membership_mode === "member-link" ||
-      membership_mode === "campaign-offer"
+      membership_mode === MEMBERSHIP_MODE.EXISTING_MEMBER ||
+      membership_mode === MEMBERSHIP_MODE.SPONSORED ||
+      membership_mode === MEMBERSHIP_MODE.CAMPAIGN
     ) {
       setValidationSteps(validationSchemasLinkMember)
       setFormSteps(NEW_LINK_MEMBER_CONTRACT_FORM_SUBSTEPS)
@@ -245,7 +246,7 @@ const NewContractMemberForm = (props) => {
         next = valueByKey(formSteps, stepValue, formikProps.values)
       } else {
         next = 1
-        if (formikProps.values.membership_mode === "campaign-offer") {
+        if (formikProps.values.membership_mode === MEMBERSHIP_MODE.CAMPAIGN) {
           next = 2
         }
       }
@@ -325,7 +326,8 @@ const NewContractMemberForm = (props) => {
       await newContractMemberQuestionValidations.validate(values)
       // Revalidate the current route, not previously visited or now skipped steps.
       let step =
-        tt === "sponsoredContract" || values.membership_mode === "campaign-offer"
+        tt === "sponsoredContract" ||
+        values.membership_mode === MEMBERSHIP_MODE.CAMPAIGN
           ? 2
           : 1
       while (step <= formSteps["SUMMARY"]) {
@@ -421,7 +423,7 @@ const NewContractMemberForm = (props) => {
 
     const trackProps = { ...formikProps, sendTrackEvent }
 
-    if (values?.membership_mode === "member-off") {
+    if (values?.membership_mode === MEMBERSHIP_MODE.NEW_MEMBER) {
       if (activeStep === 1) {
         return <MemberIdentifier {...formikProps} entity="contract_holder" />
       } else if (activeStep === 2) {
@@ -573,7 +575,7 @@ const NewContractMemberForm = (props) => {
     if (specialCampaign === "NON_MEMBER_CAMPAIGN") {
       return {
         ...initialValues,
-        membership_mode: "campaign-offer",
+        membership_mode: MEMBERSHIP_MODE.CAMPAIGN,
         existing_member: {
           number: CampaignNumMember,
           nif: CampaignVAT,
@@ -585,7 +587,7 @@ const NewContractMemberForm = (props) => {
     if (tt === "sponsoredContract" && initialStep === 2) {
       return {
         ...initialValues,
-        membership_mode: "member-link",
+        membership_mode: MEMBERSHIP_MODE.SPONSORED,
         ...(sendSignaturit ? { send_signature_email: true } : {}),
       }
     }
@@ -612,9 +614,9 @@ const NewContractMemberForm = (props) => {
     tt === "sponsoredContract" && initialStep === 2
   if (Object.keys(formSteps).length === 0) {
     if (specialCampaign === "NON_MEMBER_CAMPAIGN") {
-      setValidationSchemaAndSteps("campaign-offer")
+      setValidationSchemaAndSteps(MEMBERSHIP_MODE.CAMPAIGN)
     } else if (isSponsoredContractByToken) {
-      setValidationSchemaAndSteps("member-link")
+      setValidationSchemaAndSteps(MEMBERSHIP_MODE.SPONSORED)
     }
   }
 
@@ -760,7 +762,7 @@ const NewContractMemberForm = (props) => {
                             dangerouslySetInnerHTML={{
                               __html: !error
                                 ? formikProps.values.membership_mode ===
-                                  "member-off"
+                                  MEMBERSHIP_MODE.NEW_MEMBER
                                   ? t("NEW_MEMBER_CONTRACT_SUCCESS_DESC")
                                   : t("NEW_CONTRACT_SUCCESS_DESC")
                                 : t("NEW_MEMBER_CONTRACT_ERROR_DESC"),

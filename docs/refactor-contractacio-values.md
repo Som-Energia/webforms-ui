@@ -104,8 +104,24 @@ Els valors inicials declaren ara els resultats que abans apareixien despres: `ex
 - `PersonDataPhysical`, `PersonDataJuridical` i `MemberPersonalData` respecten l'entitat configurada; els components personals accepten `addressFieldName`. `PhoneField` llegeix valors, errors i camps visitats des de `name`, sense forcar `new_member`.
 - Els esquemes personals compartits tenen constructors configurables per validar `contract_holder` / `holder_address` o `new_member` / `address`.
 - Gurb s'ha adaptat als nous noms de resposta del component CUPS. La seva pregunta independent `has_light` no s'ha reanomenat.
-- No s'han canviat `contract.phase`, els literals `mono` / `tri`, les claus internes `power1` a `power6` ni la forma del payload del backend. Tampoc s'han introduit constants noves per substituir tots els literals dels selectors.
+- No s'han canviat `contract.phase`, els literals `mono` / `tri`, les claus internes `power1` a `power6` ni la forma del payload del backend. Les opcions de domini ara es referencien amb les constants de l'apartat seguent.
 - S'han adaptat proves unitaries, fixtures, selectors de Cypress i documentacio. Els noms de configuracio d'algunes fixtures i els identificadors DOM estables no son necessàriament noms de `values`.
+
+## 8. Constants de les opcions
+
+[contractConstants.js](../src/data/contractConstants.js) es la font compartida dels valors dels selectors. Cada concepte te un objecte immutable amb `Object.freeze`: `SUPPLY_STATUS`, `MEMBERSHIP_MODE`, `SELF_CONSUMPTION_STATUS`, `CURRENT_HOLDER_CHOICE`, `PRICING_MODE`, `POWER_BAND`, `PAYMENT_METHOD`, `PERSON_TYPE`, `INSTALLATION_SCOPE`, `AUXILIARY_SERVICES_CHOICE` i `PHASE`.
+
+```js
+values.supply_status === SUPPLY_STATUS.INACTIVE
+
+Yup.string().oneOf(Object.values(SUPPLY_STATUS))
+```
+
+Selectors, esquemes, navegacio, resum i normalitzacio comparteixen aquestes definicions. Els consumidors del mateix concepte a l'alta de soci, Gurb i modificacio de contracte tambe les reutilitzen. Es mantenen els literals originals: per exemple, `SUPPLY_STATUS.INACTIVE` continua sent `"light-off"`.
+
+Els estats `new` / `inactive` retornats per la consulta del CUPS son un concepte diferent i no s'han barrejat amb `SUPPLY_STATUS`. Tampoc es converteixen noms de camps, identificadors DOM o valors de resposta de l'API en constants d'un altre concepte nomes perque comparteixin el mateix text.
+
+Les constants no substitueixen la validacio existent ni introdueixen comprovacions noves. Les proves de frontera i les fixtures conserven literals explicits per detectar canvis accidentals dels valors externs. `contractConstants.test.js` comprova els valors originals, la immutabilitat i l'absencia de duplicats dins de cada grup.
 
 ## Referencies de codi
 

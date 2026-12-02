@@ -12,6 +12,7 @@ import { buttonLight } from "../../../components/Buttons/buttonStyles"
 import InputTitle from "../../../components/InputTitle"
 import Loading from "../../../components/Loading"
 import ReviewTable from "../../../components/review/ReviewTable"
+import { PAYMENT_METHOD, PERSON_TYPE } from "../../../data/contractConstants"
 import {
   CreditCardIcon,
   PersonalIcon,
@@ -112,7 +113,7 @@ const MemberSummary = (props) => {
 
   const reviewFields = [
     [
-      values?.new_member?.person_type === "physic-person"
+      values?.new_member?.person_type === PERSON_TYPE.PHYSICAL
         ? physicalReviewFields
         : legalReviewFields,
       {
@@ -161,7 +162,9 @@ const MemberSummary = (props) => {
             step: showReviewLinks
               ? NEW_MEMBER_FORM_SUBSTEPS["PAYMENT_INFO"]
               : null,
-            hide: values?.new_member?.payment_method !== "iban",
+            hide:
+              values?.new_member?.payment_method !==
+              PAYMENT_METHOD.DIRECT_DEBIT,
           },
         ],
       },
@@ -265,7 +268,7 @@ const MemberSummary = (props) => {
         />
       </Grid>
 
-      {values?.new_member?.person_type === "legal-person" && (
+      {values?.new_member?.person_type === PERSON_TYPE.LEGAL && (
         <>
           <Grid item xs={12}>
             <Typography variant="headline4">

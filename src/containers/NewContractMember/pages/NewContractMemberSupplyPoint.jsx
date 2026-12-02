@@ -11,6 +11,7 @@ import ErrorDialog from "../../../components/ErrorDialog/ErrorDialog"
 import InputTitle from "../../../components/InputTitle"
 import TermsDialog from "../../../components/TermsDialog"
 import PopUpContext from "../../../context/PopUpContext"
+import { SUPPLY_STATUS } from "../../../data/contractConstants"
 import { LightbulbIcon } from "../../../data/icons/Icons"
 
 const NewContractMemberSupplyPoint = ({ ...props }) => {
@@ -26,9 +27,11 @@ const NewContractMemberSupplyPoint = ({ ...props }) => {
       ...current,
       supply_status: value,
       self_consumption_status:
-        value === "light-off" ? undefined : current.self_consumption_status,
+        value === SUPPLY_STATUS.INACTIVE
+          ? undefined
+          : current.self_consumption_status,
     }))
-    if (value === "light-off") {
+    if (value === SUPPLY_STATUS.INACTIVE) {
       setOpenLightOffDialog(true)
     }
   }
@@ -61,13 +64,13 @@ const NewContractMemberSupplyPoint = ({ ...props }) => {
 
   const options = [
     {
-      id: "light-on",
+      id: SUPPLY_STATUS.ACTIVE,
       icon: <LightbulbIcon />,
       textHeader: t("LIGHT_YES"),
       textBody: t("LIGHT_MARKETER_YES"),
     },
     {
-      id: "light-off",
+      id: SUPPLY_STATUS.INACTIVE,
       icon: <LightbulbIcon on={false} />,
       textHeader: t("LIGHT_NO"),
       textBody: t("LIGHT_MARKETER_NO"),

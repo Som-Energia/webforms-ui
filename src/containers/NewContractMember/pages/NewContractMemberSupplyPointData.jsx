@@ -12,6 +12,7 @@ import CadastralReference from "../../../components/CadastralReference"
 import CNAE from "../../../components/CNAE"
 import DragDrop from "../../../components/DragDrop"
 import TermsDialog from "../../../components/TermsDialog"
+import { SUPPLY_STATUS } from "../../../data/contractConstants"
 
 const NewContractMemberSupplyPointData = (props) => {
   const trackID = "supply-point-data"
@@ -72,7 +73,7 @@ const NewContractMemberSupplyPointData = (props) => {
       <Grid item xs={12}>
         <DragDrop
           fieldName={
-            values?.supply_status === "light-on"
+            values?.supply_status === SUPPLY_STATUS.ACTIVE
               ? t("ELECTRIC_BILL_UPLOAD")
               : t("MEMBER_DOCUMENTATION_UPLOAD")
           }

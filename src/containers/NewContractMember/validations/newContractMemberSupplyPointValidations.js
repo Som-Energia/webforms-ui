@@ -1,5 +1,7 @@
 import * as Yup from "yup"
 
+import { SUPPLY_STATUS } from "../../../data/contractConstants"
+
 const newContractMemberSupplyPointValidations = (socialTariffByPass) =>
   Yup.object().shape({
     cups: Yup.string()
@@ -18,7 +20,7 @@ const newContractMemberSupplyPointValidations = (socialTariffByPass) =>
       .oneOf([true], "UNKNOWN_DISTRIBUTOR"),
     supply_status: Yup.string()
       .required("REQUIRED_FIELD")
-      .oneOf(["light-on", "light-off"]),
+      .oneOf(Object.values(SUPPLY_STATUS)),
   })
 
 export default newContractMemberSupplyPointValidations

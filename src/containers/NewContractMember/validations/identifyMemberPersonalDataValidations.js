@@ -1,6 +1,7 @@
 import dayjs from "dayjs"
 import * as Yup from "yup"
 
+import { PERSON_TYPE } from "../../../data/contractConstants"
 import { checkVatFormat } from "../../../services/utils"
 import addressValidations from "./addressValidations"
 
@@ -12,10 +13,10 @@ const identifyMemberPersonalDataValidations = Yup.object().shape({
     nif_valid: Yup.boolean()
       .required("ERROR_REQUIRED_FIELD")
       .oneOf([true], "FILL_NIF"),
-    person_type: Yup.string().oneOf(["legal-person", "physic-person"]),
+    person_type: Yup.string().oneOf(Object.values(PERSON_TYPE)),
     name: Yup.string().required("NO_NAME"),
     surname1: Yup.string().when("person_type", {
-      is: "physic-person",
+      is: PERSON_TYPE.PHYSICAL,
       then: Yup.string().required("NO_SURNAME1"),
     }),
     surname2: Yup.string(),
@@ -34,7 +35,7 @@ const identifyMemberPersonalDataValidations = Yup.object().shape({
       .nullable()
       .test("valid-date", "ERROR_INVALID_FIELD", function (value) {
         return (
-          this.parent.person_type === "legal-person" ||
+          this.parent.person_type === PERSON_TYPE.LEGAL ||
           value === undefined ||
           value === null ||
           value === "" ||
@@ -48,11 +49,11 @@ const identifyMemberPersonalDataValidations = Yup.object().shape({
       .oneOf([true], "INCORRECT_PHONE"),
     language: Yup.string().required("NO_LANGUAGE"),
     legal_representative_name: Yup.string().when("person_type", {
-      is: "legal-person",
+      is: PERSON_TYPE.LEGAL,
       then: Yup.string().required("NO_PROXY_NAME"),
     }),
     legal_representative_vat: Yup.string().when("person_type", {
-      is: "legal-person",
+      is: PERSON_TYPE.LEGAL,
       then: Yup.string()
         .required("NO_PROXY_NIF")
         .test("valid-nif", "INVALID_NIF", function (value) {
@@ -64,7 +65,7 @@ const identifyMemberPersonalDataValidations = Yup.object().shape({
     legal_person_accepted: Yup.bool().when(
       "person_type",
       (person_type, schema) => {
-        return person_type === "legal-person"
+        return person_type === PERSON_TYPE.LEGAL
           ? schema
               .required("ACCEPT_LEGAL_PERSON")
               .oneOf([true], "ACCEPT_LEGAL_PERSON")

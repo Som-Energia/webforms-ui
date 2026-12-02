@@ -4,6 +4,7 @@ import Grid from "@mui/material/Grid"
 import { useTheme } from "@mui/material/styles"
 import Typography from "@mui/material/Typography"
 
+import { POWER_BAND, SUPPLY_STATUS } from "../data/contractConstants"
 import { PowerIcon } from "../data/icons/Icons"
 import Chooser from "./Chooser/Chooser"
 import { HelperText } from "./InputField/InputField"
@@ -22,12 +23,12 @@ const Powers = (props) => {
 
   const options = [
     {
-      id: "power-lower-15kw",
+      id: POWER_BAND.UP_TO_15_KW,
       icon: <PowerIcon />,
       textHeader: t("POWER_LOWER_15_HEADER"),
     },
     {
-      id: "power-higher-15kw",
+      id: POWER_BAND.ABOVE_15_KW,
       icon: <PowerIcon />,
       textHeader: t("POWER_HIGHER_15_HEADER"),
     },
@@ -37,7 +38,7 @@ const Powers = (props) => {
     <Grid container spacing={2}>
       <Grid item xs={12}>
         <Typography variant="body.md.medium">
-          {values?.supply_status === "light-on"
+          {values?.supply_status === SUPPLY_STATUS.ACTIVE
             ? t("CURRENT_CONTRACTED_POWER")
             : t("POWER_TO_CONTRACT")}{" "}
           <span
@@ -49,7 +50,7 @@ const Powers = (props) => {
           sx={{ typography: "body.md.regular", color: "secondary.extraDark" }}
           dangerouslySetInnerHTML={{
             __html:
-              values?.supply_status === "light-on"
+              values?.supply_status === SUPPLY_STATUS.ACTIVE
                 ? t("POWER_HELPER")
                 : t("WHICH_POWER_HELPER", {
                     url: t("WHICH_POWER_HELPER_URL"),
@@ -64,7 +65,7 @@ const Powers = (props) => {
           handleChange={handlePowerQuestion}
         />
       </Grid>
-      {values.contract.power_band === "power-lower-15kw" ? (
+      {values.contract.power_band === POWER_BAND.UP_TO_15_KW ? (
         <Grid item xs={12}>
           <Grid container spacing={2}>
             <Grid item>
@@ -93,7 +94,7 @@ const Powers = (props) => {
           </Grid>
         </Grid>
       ) : null}
-      {values.contract.power_band === "power-higher-15kw" ? (
+      {values.contract.power_band === POWER_BAND.ABOVE_15_KW ? (
         <Grid item xs={12}>
           <Grid container spacing={2}>
             <Grid item>

@@ -1,3 +1,9 @@
+import {
+  MEMBERSHIP_MODE,
+  SELF_CONSUMPTION_STATUS,
+  SUPPLY_STATUS,
+} from "../data/contractConstants"
+
 export const keyByValue = (steps, value) => {
   const [key] = Object.entries(steps).find(([, val]) => val === value) || []
   return key || null
@@ -13,23 +19,23 @@ export const NextStep = {
     SUPPLY_POINT: () => "SUPPLY_INFO",
     SUPPLY_INFO: () => "POWER",
     POWER: (values) =>
-      values.membership_mode === "member-on" &&
-      values.supply_status === "light-off"
+      values.membership_mode === MEMBERSHIP_MODE.EXISTING_MEMBER &&
+      values.supply_status === SUPPLY_STATUS.INACTIVE
         ? "DONATION"
-        : (values.membership_mode === "member-link" ||
-              values.membership_mode === "campaign-offer") &&
-            values.supply_status === "light-off"
+        : (values.membership_mode === MEMBERSHIP_MODE.SPONSORED ||
+              values.membership_mode === MEMBERSHIP_MODE.CAMPAIGN) &&
+            values.supply_status === SUPPLY_STATUS.INACTIVE
           ? "MEMBER_INFO"
           : "SELFCONSUMPTION",
     SELFCONSUMPTION: (values) =>
-      values.supply_status === "light-on" &&
-      values.self_consumption_status === "selfconsumption-on"
+      values.supply_status === SUPPLY_STATUS.ACTIVE &&
+      values.self_consumption_status === SELF_CONSUMPTION_STATUS.ACTIVE
         ? "SELFCONSUMPTION_INFO"
         : "HOLDER_INFO",
     SELFCONSUMPTION_INFO: () => "HOLDER_INFO",
     HOLDER_INFO: (values) =>
-      values.membership_mode === "member-on" &&
-      values.supply_status === "light-on"
+      values.membership_mode === MEMBERSHIP_MODE.EXISTING_MEMBER &&
+      values.supply_status === SUPPLY_STATUS.ACTIVE
         ? "DONATION"
         : "MEMBER_INFO",
     MEMBER_INFO: () => "DONATION",
@@ -43,10 +49,12 @@ export const NextStep = {
     SUPPLY_POINT: () => "SUPPLY_INFO",
     SUPPLY_INFO: () => "POWER",
     POWER: (values) =>
-      values.supply_status === "light-off" ? "DONATION" : "SELFCONSUMPTION",
+      values.supply_status === SUPPLY_STATUS.INACTIVE
+        ? "DONATION"
+        : "SELFCONSUMPTION",
     SELFCONSUMPTION: (values) =>
-      values.supply_status === "light-on" &&
-      values.self_consumption_status === "selfconsumption-on"
+      values.supply_status === SUPPLY_STATUS.ACTIVE &&
+      values.self_consumption_status === SELF_CONSUMPTION_STATUS.ACTIVE
         ? "SELFCONSUMPTION_INFO"
         : "HOLDER_INFO",
     SELFCONSUMPTION_INFO: () => "HOLDER_INFO",

@@ -22,6 +22,7 @@ import { AvailabilityContextProvider } from "./context/AvailabilityContext"
 import { LoadingContextProvider } from "./context/LoadingContext"
 import { PopUpContextProvider } from "./context/PopUpContext"
 import { SummaryContextProvider } from "./context/SummaryContext"
+import { PRICING_MODE } from "./data/contractConstants"
 import { addLanguageHeader } from "./services/customAxios"
 import { getUrlOrBrowserSessionLanguage } from "./services/utils"
 import ThemeWrapper from "./themes/ThemeWrapper"
@@ -494,7 +495,10 @@ const AppRoutes = (props) => {
               <PopUpContextProvider>
                 <LoadingContextProvider>
                   <SummaryContextProvider>
-                    <NewContractMemberForm {...props} tariff={"periods"} />
+                    <NewContractMemberForm
+                      {...props}
+                      tariff={PRICING_MODE.PERIODS}
+                    />
                   </SummaryContextProvider>
                 </LoadingContextProvider>
               </PopUpContextProvider>
@@ -520,7 +524,10 @@ const AppRoutes = (props) => {
               <PopUpContextProvider>
                 <LoadingContextProvider>
                   <SummaryContextProvider>
-                    <NewContractMemberForm {...props} tariff={"indexed"} />
+                    <NewContractMemberForm
+                      {...props}
+                      tariff={PRICING_MODE.INDEXED}
+                    />
                   </SummaryContextProvider>
                 </LoadingContextProvider>
               </PopUpContextProvider>
