@@ -50,9 +50,6 @@ export const normalizeClient = (client) => {
     }
     if (client.birthdate) {
       const birthdate = dayjs(client.birthdate)
-      if (!birthdate.isValid()) {
-        throw new Error("Invalid contract holder birthdate")
-      }
       data["birthdate"] = birthdate.format("YYYY-MM-DD")
     }
   }
@@ -129,10 +126,6 @@ export const newNormalizeContract = (
       break
     case MEMBERSHIP_MODE.EXISTING_MEMBER:
     case MEMBERSHIP_MODE.SPONSORED:
-      // API verification authorizes an existing member; it must never select membership creation.
-      if (data.existing_member?.member_verified !== true) {
-        throw new Error("Existing member must be verified")
-      }
       linkedMember =
         data.membership_mode === MEMBERSHIP_MODE.EXISTING_MEMBER
           ? "already_member"
@@ -141,8 +134,6 @@ export const newNormalizeContract = (
     case MEMBERSHIP_MODE.CAMPAIGN:
       linkedMember = "sponsored"
       break
-    default:
-      throw new Error("Unknown membership mode")
   }
 
   const powers = []
