@@ -574,187 +574,198 @@ const NewContractMemberForm = (props) => {
     tt,
   ])
 
-  const isSponsoredContractByToken = tt === "sponsoredContract" && initialStep === 2
-  if (Object.keys(formSteps).length === 0){
-    if ( specialCampaign === "NON_MEMBER_CAMPAIGN" ){
+  const isSponsoredContractByToken =
+    tt === "sponsoredContract" && initialStep === 2
+  if (Object.keys(formSteps).length === 0) {
+    if (specialCampaign === "NON_MEMBER_CAMPAIGN") {
       setValidationSchemaAndSteps("campaign-offer")
+    } else if (isSponsoredContractByToken) {
+      setValidationSchemaAndSteps("member-link")
     }
-    else if (isSponsoredContractByToken){
-    setValidationSchemaAndSteps("member-link")
-  }
 
-  return (
-    <Container
-      ref={formContainer}
-      data-cy="contract-form"
-      aria-label="contract-form"
-      maxWidth="md"
-      disableGutters={true}
-      sx={{
-        padding: "2rem",
-        backgroundColor: "secondary.white",
-        borderRadius: "10px",
-      }}>
-      <Formik
-        innerRef={formikRef}
-        initialValues={customInitialValues}
-        validationSchema={validationSteps[activeStep]}
-        validateOnChange={true}
-        validateOnBlur={false}>
-        {(formikProps) =>
-          sending || (redsysURL !== "" && !completed) ? (
-            <Loading description={t("NEW_CONTRACT_SUBMIT_LOADING")} />
-          ) : (
-            <>
-              {activeStep === 0 ? (
-                <NewContractMemberQuestion
-                  formikProps={formikProps}
-                  sendTrackEvent={sendTrackInitEvent}
-                  nextStep={nextStep}
-                  setValidationSchemaAndSteps={setValidationSchemaAndSteps}
-                />
-              ) : (
-                <>
-                  {!completed && (
-                    <Box sx={{ marginBottom: hasAlert ? "25px" : "65px" }}>
-                      <SomStepper
-                        activeStep={activeStep - 1} // because step 0 does not count
-                        steps={formSteps}
-                      />
-                    </Box>
-                  )}
-
-                  {!completed && getStep(formikProps, sendTrackEvent)}
-
-                  {!completed && (
-                    <Grid
-                      container
-                      direction="row-reverse"
-                      rowSpacing={2}
-                      sx={{
-                        marginTop: "2rem",
-                        justifyContent: redsysURL ? "center" : "space-between",
-                        alignItems: "center",
-                      }}>
-                      {activeStep !== initialStep && (
-                        <Grid item size={{ sm: 2, xs: 12 }}>
-                          <PrevButton
-                            disabled={
-                              summaryField !== undefined ||
-                              activeStep === formSteps["SIGNATURE"]
-                            }
-                            onClick={() => prevStep()}>
-                            {t("PREV")}
-                          </PrevButton>
-                        </Grid>
-                      )}
-                      <Grid item size={{ sm: 2, xs: 12 }} order={-1}>
-                        {activeStep === formSteps["SUMMARY"] ? (
-                          <SubmitButton
-                            disabled={loading || !formikProps.isValid}
-                            onClick={() =>
-                              handleCreateContract(formikProps.values)
-                            }>
-                            {t("NEXT")}
-                          </SubmitButton>
-                        ) : activeStep === formSteps["SIGNATURE"] ? (
-                          <SubmitButton
-                            disabled={loading || !signatureCompleted}
-                            onClick={() => handleSignatureSuccess()}>
-                            {gurbCode ? t("GURB_NEXT_PAYMENT") : t("FINISH")}
-                          </SubmitButton>
-                        ) : (
-                          <NextButton
-                            disabled={
-                              loading ||
-                              !formikProps.isValid ||
-                              activeStep === MAX_STEP_NUMBER
-                            }
-                            onClick={() => nextStep(formikProps)}>
-                            {t("NEXT")}
-                          </NextButton>
-                        )}
-                      </Grid>
-                    </Grid>
-                  )}
-
-                  {showCreateLeadError && (
-                    <>
-                      <ErrorDialog
-                        severity="error"
-                        onClose={() => setShowCreateLeadError(false)}
-                        descriptions={[
-                          t("NEW_MEMBER_CONTRACT_ERROR_TITLE"),
-                          t("NEW_MEMBER_CONTRACT_ERROR_DESC"),
-                        ]}
-                      />
-                    </>
-                  )}
-
-                  {completed && (
-                    <Box sx={{ mt: 2 }}>
-                      {gurbCode && !error && (
-                        <RedirectUrl
-                          title={t("GURB_REDIRECT_WHEN_CONTRACT_SUCCESS_TITLE")}
-                          description={t(
-                            "GURB_REDIRECT_WHEN_CONTRACT_SUCCESS_DESCRIPTION",
-                          )}
-                          url={t(
-                            "GURB_REDIRECT_WHEN_CONTRACT_SUCCESS_BUTTON_URL",
-                            { gurbCode, language: i18n.language },
-                          )}
-                          buttonText={t(
-                            "GURB_REDIRECT_WHEN_CONTRACT_SUCCESS_BUTTON_TEXT",
-                          )}
+    return (
+      <Container
+        ref={formContainer}
+        data-cy="contract-form"
+        aria-label="contract-form"
+        maxWidth="md"
+        disableGutters={true}
+        sx={{
+          padding: "2rem",
+          backgroundColor: "secondary.white",
+          borderRadius: "10px",
+        }}>
+        <Formik
+          innerRef={formikRef}
+          initialValues={customInitialValues}
+          validationSchema={validationSteps[activeStep]}
+          validateOnChange={true}
+          validateOnBlur={false}>
+          {(formikProps) =>
+            sending || (redsysURL !== "" && !completed) ? (
+              <Loading description={t("NEW_CONTRACT_SUBMIT_LOADING")} />
+            ) : (
+              <>
+                {activeStep === 0 ? (
+                  <NewContractMemberQuestion
+                    formikProps={formikProps}
+                    sendTrackEvent={sendTrackInitEvent}
+                    nextStep={nextStep}
+                    setValidationSchemaAndSteps={setValidationSchemaAndSteps}
+                  />
+                ) : (
+                  <>
+                    {!completed && (
+                      <Box sx={{ marginBottom: hasAlert ? "25px" : "65px" }}>
+                        <SomStepper
+                          activeStep={activeStep - 1} // because step 0 does not count
+                          steps={formSteps}
                         />
-                      )}
+                      </Box>
+                    )}
 
-                      {!gurbCode && (
-                        <Result
-                          mode={!error ? "success" : "failure"}
-                          title={
-                            !error
-                              ? t("NEW_MEMBER_CONTRACT_SUCCESS_TITLE")
-                              : t("NEW_MEMBER_CONTRACT_ERROR_TITLE")
-                          }>
-                          <Typography
-                            sx={{
-                              color: "secondary.extraDark",
-                              textAlign: "center",
-                            }}
-                            dangerouslySetInnerHTML={{
-                              __html: !error
-                                ? formikProps.values.has_member === "member-off"
-                                  ? t("NEW_MEMBER_CONTRACT_SUCCESS_DESC")
-                                  : t("NEW_CONTRACT_SUCCESS_DESC")
-                                : t("NEW_MEMBER_CONTRACT_ERROR_DESC"),
-                            }}
+                    {!completed && getStep(formikProps, sendTrackEvent)}
+
+                    {!completed && (
+                      <Grid
+                        container
+                        direction="row-reverse"
+                        rowSpacing={2}
+                        sx={{
+                          marginTop: "2rem",
+                          justifyContent: redsysURL
+                            ? "center"
+                            : "space-between",
+                          alignItems: "center",
+                        }}>
+                        {activeStep !== initialStep && (
+                          <Grid item size={{ sm: 2, xs: 12 }}>
+                            <PrevButton
+                              disabled={
+                                summaryField !== undefined ||
+                                activeStep === formSteps["SIGNATURE"]
+                              }
+                              onClick={() => prevStep()}>
+                              {t("PREV")}
+                            </PrevButton>
+                          </Grid>
+                        )}
+                        <Grid item size={{ sm: 2, xs: 12 }} order={-1}>
+                          {activeStep === formSteps["SUMMARY"] ? (
+                            <SubmitButton
+                              disabled={loading || !formikProps.isValid}
+                              onClick={() =>
+                                handleCreateContract(formikProps.values)
+                              }>
+                              {t("NEXT")}
+                            </SubmitButton>
+                          ) : activeStep === formSteps["SIGNATURE"] ? (
+                            <SubmitButton
+                              disabled={loading || !signatureCompleted}
+                              onClick={() => handleSignatureSuccess()}>
+                              {gurbCode ? t("GURB_NEXT_PAYMENT") : t("FINISH")}
+                            </SubmitButton>
+                          ) : (
+                            <NextButton
+                              disabled={
+                                loading ||
+                                !formikProps.isValid ||
+                                activeStep === MAX_STEP_NUMBER
+                              }
+                              onClick={() => nextStep(formikProps)}>
+                              {t("NEXT")}
+                            </NextButton>
+                          )}
+                        </Grid>
+                      </Grid>
+                    )}
+
+                    {showCreateLeadError && (
+                      <>
+                        <ErrorDialog
+                          severity="error"
+                          onClose={() => setShowCreateLeadError(false)}
+                          descriptions={[
+                            t("NEW_MEMBER_CONTRACT_ERROR_TITLE"),
+                            t("NEW_MEMBER_CONTRACT_ERROR_DESC"),
+                          ]}
+                        />
+                      </>
+                    )}
+
+                    {completed && (
+                      <Box sx={{ mt: 2 }}>
+                        {gurbCode && !error && (
+                          <RedirectUrl
+                            title={t(
+                              "GURB_REDIRECT_WHEN_CONTRACT_SUCCESS_TITLE",
+                            )}
+                            description={t(
+                              "GURB_REDIRECT_WHEN_CONTRACT_SUCCESS_DESCRIPTION",
+                            )}
+                            url={t(
+                              "GURB_REDIRECT_WHEN_CONTRACT_SUCCESS_BUTTON_URL",
+                              { gurbCode, language: i18n.language },
+                            )}
+                            buttonText={t(
+                              "GURB_REDIRECT_WHEN_CONTRACT_SUCCESS_BUTTON_TEXT",
+                            )}
                           />
-                        </Result>
-                      )}
-                    </Box>
-                  )}
-                </>
-              )}
-            </>
-          )
-        }
-      </Formik>
+                        )}
 
-      {redsysData && redsysData.redsys_endpoint && redsysData.payment_data && (
-        <form ref={formTPV} action={redsysData.redsys_endpoint} method="POST">
-          {Object.keys(redsysData.payment_data).map((key) => (
-            <input
-              key={key}
-              type="hidden"
-              name={key}
-              value={redsysData.payment_data[key]}
-            />
-          ))}
-        </form>
-      )}
-    </Container>
-  )
+                        {!gurbCode && (
+                          <Result
+                            mode={!error ? "success" : "failure"}
+                            title={
+                              !error
+                                ? t("NEW_MEMBER_CONTRACT_SUCCESS_TITLE")
+                                : t("NEW_MEMBER_CONTRACT_ERROR_TITLE")
+                            }>
+                            <Typography
+                              sx={{
+                                color: "secondary.extraDark",
+                                textAlign: "center",
+                              }}
+                              dangerouslySetInnerHTML={{
+                                __html: !error
+                                  ? formikProps.values.has_member ===
+                                    "member-off"
+                                    ? t("NEW_MEMBER_CONTRACT_SUCCESS_DESC")
+                                    : t("NEW_CONTRACT_SUCCESS_DESC")
+                                  : t("NEW_MEMBER_CONTRACT_ERROR_DESC"),
+                              }}
+                            />
+                          </Result>
+                        )}
+                      </Box>
+                    )}
+                  </>
+                )}
+              </>
+            )
+          }
+        </Formik>
+
+        {redsysData &&
+          redsysData.redsys_endpoint &&
+          redsysData.payment_data && (
+            <form
+              ref={formTPV}
+              action={redsysData.redsys_endpoint}
+              method="POST">
+              {Object.keys(redsysData.payment_data).map((key) => (
+                <input
+                  key={key}
+                  type="hidden"
+                  name={key}
+                  value={redsysData.payment_data[key]}
+                />
+              ))}
+            </form>
+          )}
+      </Container>
+    )
+  }
 }
 
 export default NewContractMemberForm
