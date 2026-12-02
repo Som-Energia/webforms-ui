@@ -89,7 +89,7 @@ Cypress.Commands.add('choosePower', ({ moreThan15Kw = false, powers }) => {
   cy.get('[data-cy="power_question"]').get(`[data-cy="${optionValue}"]`).click()
 
   powers.forEach((power, index) => {
-    cy.get(`[data-cy="contract.power.power${index + 1}"]`).type(power)
+    cy.get(`[data-cy="contract.powers_kw_by_period.power${index + 1}"]`).type(power)
   })
 
   cy.get('[data-cy=next]').click()
@@ -147,4 +147,3 @@ Cypress.Commands.add('prices', (prices)=> {
     body: prices
   })
 })
-

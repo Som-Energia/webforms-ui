@@ -477,13 +477,14 @@ export const newNormalizeMember = (data) => {
   if (data.new_member.person_type === "physic-person") {
     finalMember.cognom =
       `${data.new_member.surname1} ${data.new_member.surname2}`.trim()
-    finalMember.birthdate = data.new_member.birthdate
-      ? data.new_member.birthdate.toISOString().split("T")[0]
-      : ""
+    finalMember.birthdate =
+      data.new_member.birthdate && dayjs(data.new_member.birthdate).isValid()
+        ? dayjs(data.new_member.birthdate).format("YYYY-MM-DD")
+        : ""
     finalMember.gender = data.new_member.gender
   } else {
-    finalMember.representant_nom = data.new_member.proxyname
-    finalMember.representant_dni = data.new_member.proxynif
+    finalMember.representant_nom = data.new_member.legal_representative_name
+    finalMember.representant_dni = data.new_member.legal_representative_vat
   }
 
   finalMember.referral_source = data.new_member.referral_source

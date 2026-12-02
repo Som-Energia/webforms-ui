@@ -42,8 +42,8 @@ import { openExternalPopup } from "../../utils/app.utils"
 import RedirectUrl from "../Gurb/components/RedirectUrl/RedirectUrl"
 import MemberIdentifier from "../NewMember/pages/MemberIdentifier"
 import MemberPersonalData from "../NewMember/pages/MemberPersonalData"
-import memberIdentifierValidations from "../NewMember/validations/memberIdentifierValidations"
-import memberPersonalDataValidations from "../NewMember/validations/memberPersonalDataValidations"
+import { buildMemberIdentifierValidations } from "../NewMember/validations/memberIdentifierValidations"
+import { buildMemberPersonalDataValidations } from "../NewMember/validations/memberPersonalDataValidations"
 import { buildInitialValues } from "./newContractMember.values"
 import IdentifyMemberPersonalData from "./pages/IdentifyMemberPersonalData"
 import LinkMemberDetails from "./pages/LinkMemberDetails"
@@ -76,6 +76,13 @@ const ALERT_STEPS = {
   "member-on": [2, 6],
   "member-link": [2, 6],
 }
+
+const holderIdentifierValidations =
+  buildMemberIdentifierValidations("contract_holder")
+const holderPersonalDataValidations = buildMemberPersonalDataValidations(
+  "contract_holder",
+  "holder_address",
+)
 
 const NewContractMemberForm = (props) => {
   const { triggerEvent } = usePixelEvent()
@@ -132,9 +139,9 @@ const NewContractMemberForm = (props) => {
   const openPopUp = (values) => {
     try {
       const vat =
-        values.has_member === "member-on"
-          ? values.member.nif
-          : values.new_member.nif
+        values.membership_mode === "member-on"
+          ? values.existing_member.nif
+          : values.contract_holder.nif
       const isCompany = vat ? isCompanyVat(vat) : null
       const param = isCompany === null ? "" : isCompany ? ENTERPRISE : DOMESTIC
       openExternalPopup(param)
@@ -154,7 +161,7 @@ const NewContractMemberForm = (props) => {
   }, [activeStep])
 
   const initialValues = useMemo(
-    () => buildInitialValues(i18n.language, { tariff_mode: tariff }),
+    () => buildInitialValues(i18n.language, { pricing_mode: tariff }),
     [i18n.language, tariff],
   )
 
@@ -175,8 +182,8 @@ const NewContractMemberForm = (props) => {
 
   const validationSchemasNewMember = [
     newContractMemberQuestionValidations,
-    memberIdentifierValidations,
-    memberPersonalDataValidations,
+    holderIdentifierValidations,
+    holderPersonalDataValidations,
     newContractMemberSupplyPointValidations(props.socialTariffByPass),
     newContractMemberSupplyPointDataValidations,
     newContractMemberPowerValidations,
@@ -188,16 +195,16 @@ const NewContractMemberForm = (props) => {
     newContractMemberSummaryValidations,
   ]
 
-  const setValidationSchemaAndSteps = (has_member) => {
-    if (has_member === "member-off") {
+  const setValidationSchemaAndSteps = (membership_mode) => {
+    if (membership_mode === "member-off") {
       setValidationSteps(validationSchemasNewMember)
       setFormSteps(NEW_MEMBER_CONTRACT_FORM_SUBSTEPS)
       setFormStepsName("NEW_MEMBER_CONTRACT_FORM_SUBSTEPS")
       setMAX_STEP_NUMBER(Object.keys(NEW_MEMBER_CONTRACT_FORM_SUBSTEPS).length)
     } else if (
-      has_member === "member-on" ||
-      has_member === "member-link" ||
-      has_member === "campaign-offer"
+      membership_mode === "member-on" ||
+      membership_mode === "member-link" ||
+      membership_mode === "campaign-offer"
     ) {
       setValidationSteps(validationSchemasLinkMember)
       setFormSteps(NEW_LINK_MEMBER_CONTRACT_FORM_SUBSTEPS)
@@ -228,7 +235,7 @@ const NewContractMemberForm = (props) => {
         next = valueByKey(formSteps, stepValue, formikProps.values)
       } else {
         next = 1
-        if (formikProps.values.has_member === "campaign-offer") {
+        if (formikProps.values.membership_mode === "campaign-offer") {
           next = 2
         }
       }
@@ -299,9 +306,18 @@ const NewContractMemberForm = (props) => {
     setSending(true)
     setSignatureCompleted(false)
 
-    const data = newNormalizeContract(values, gurbCode, owner, lead_tag)
-    await createContractLead(data)
-      .then((response) => {
+    try {
+      await newContractMemberQuestionValidations.validate(values)
+      // Revalidate the current route, not previously visited or now skipped steps.
+      let step = values.membership_mode === "campaign-offer" ? 2 : 1
+      while (step <= formSteps["SUMMARY"]) {
+        await validationSteps[step].validate(values)
+        if (step === formSteps["SUMMARY"]) break
+        const stepName = keyByValue(formSteps, step)
+        step = valueByKey(formSteps, NextStep[formStepsName][stepName], values)
+      }
+      const data = newNormalizeContract(values, gurbCode, owner, lead_tag)
+      await createContractLead(data).then((response) => {
         if (response?.state === true) {
           const { redsys_data, lead_id } = response?.data || {}
           const paymentData = redsys_data?.payment_data
@@ -332,19 +348,18 @@ const NewContractMemberForm = (props) => {
           setError(true)
         }
       })
-      .catch((err) => {
-        setError(true)
-        setShowCreateLeadError(true)
-        console.log(err)
-      })
-      .finally(() => {
-        setSending(false)
-      })
+    } catch (err) {
+      setError(true)
+      setShowCreateLeadError(true)
+      console.error(err)
+    } finally {
+      setSending(false)
+    }
   }
 
   useEffect(() => {
-    const has_member = formikRef.current?.values?.has_member
-    const alertSteps = ALERT_STEPS[has_member] ?? []
+    const membership_mode = formikRef.current?.values?.membership_mode
+    const alertSteps = ALERT_STEPS[membership_mode] ?? []
     setHasAlert(alertSteps.includes(activeStep))
   }, [activeStep])
 
@@ -386,11 +401,17 @@ const NewContractMemberForm = (props) => {
 
     const trackProps = { ...formikProps, sendTrackEvent }
 
-    if (values?.has_member === "member-off") {
+    if (values?.membership_mode === "member-off") {
       if (activeStep === 1) {
-        return <MemberIdentifier {...formikProps} />
+        return <MemberIdentifier {...formikProps} entity="contract_holder" />
       } else if (activeStep === 2) {
-        return <MemberPersonalData {...formikProps} />
+        return (
+          <MemberPersonalData
+            {...formikProps}
+            entity="contract_holder"
+            addressFieldName="holder_address"
+          />
+        )
       } else if (activeStep === 3) {
         return (
           <NewContractMemberSupplyPoint
@@ -530,10 +551,11 @@ const NewContractMemberForm = (props) => {
     if (specialCampaign === "NON_MEMBER_CAMPAIGN") {
       return {
         ...initialValues,
-        has_member: "campaign-offer",
-        member: {
+        membership_mode: "campaign-offer",
+        existing_member: {
           number: CampaignNumMember,
           nif: CampaignVAT,
+          member_verified: false,
         },
       }
     }
@@ -541,7 +563,7 @@ const NewContractMemberForm = (props) => {
     if (sendSignaturit) {
       return {
         ...initialValues,
-        send_email: true,
+        send_signature_email: true,
       }
     }
 
@@ -702,7 +724,8 @@ const NewContractMemberForm = (props) => {
                             }}
                             dangerouslySetInnerHTML={{
                               __html: !error
-                                ? formikProps.values.has_member === "member-off"
+                                ? formikProps.values.membership_mode ===
+                                  "member-off"
                                   ? t("NEW_MEMBER_CONTRACT_SUCCESS_DESC")
                                   : t("NEW_CONTRACT_SUCCESS_DESC")
                                 : t("NEW_MEMBER_CONTRACT_ERROR_DESC"),

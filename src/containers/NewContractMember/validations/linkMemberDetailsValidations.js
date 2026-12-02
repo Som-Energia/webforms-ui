@@ -1,7 +1,10 @@
 import * as Yup from "yup"
 
 const linkMemberValidations = Yup.object().shape({
-  member: Yup.object().shape({
+  existing_member: Yup.object().shape({
+    member_verified: Yup.boolean()
+      .required("MEMBER_NOT_FOUND")
+      .oneOf([true], "MEMBER_NOT_FOUND"),
     nif: Yup.string()
       .required("ERROR_REQUIRED_FIELD")
       .matches(/(^[A-GI-Z0-9])/, "CIF_COMMUNITY_OWNERS")

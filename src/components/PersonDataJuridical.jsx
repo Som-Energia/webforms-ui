@@ -16,6 +16,7 @@ import SelectField from "./SelectField/SelectField"
 const PersonDataJuridical = (props) => {
   const {
     entity = "person",
+    addressFieldName = "address",
     title = true,
     values,
     errors,
@@ -29,11 +30,12 @@ const PersonDataJuridical = (props) => {
 
   useEffect(() => {
     if (!didSetInitialLanguage.current) {
-      const newLanguage = `${i18n.language}_ES`
-      setFieldValue(`${entity}.language`, newLanguage)
+      if (!values[entity]?.language) {
+        setFieldValue(`${entity}.language`, `${i18n.language}_ES`)
+      }
       didSetInitialLanguage.current = true
     }
-  }, [i18n.language, setFieldValue])
+  }, [entity, i18n.language, setFieldValue, values])
 
   const handleChange = useHandleChange(setFieldValue)
   const handleBlur = useHandleBlur(setFieldTouched)
@@ -87,31 +89,31 @@ const PersonDataJuridical = (props) => {
           </Grid>
           <Grid item xs={12} sm={4}>
             <InputField
-              name={`${entity}.proxyname`}
+              name={`${entity}.legal_representative_name`}
               textFieldName={t("PROXY_NAME")}
               handleChange={handleChange}
               handleBlur={handleBlur}
-              touched={touched[entity]?.proxyname}
-              value={values[entity]?.proxyname}
-              error={errors[entity]?.proxyname}
+              touched={touched[entity]?.legal_representative_name}
+              value={values[entity]?.legal_representative_name}
+              error={errors[entity]?.legal_representative_name}
               required={true}
             />
           </Grid>
           <Grid item xs={12} sm={4}>
             <InputField
-              name={`${entity}.proxynif`}
+              name={`${entity}.legal_representative_vat`}
               textFieldName={t("PROXY_NIF")}
               handleChange={handleChange}
               handleBlur={handleBlur}
-              touched={touched[entity]?.proxynif}
-              value={values[entity]?.proxynif}
-              error={errors[entity]?.proxynif}
+              touched={touched[entity]?.legal_representative_vat}
+              value={values[entity]?.legal_representative_vat}
+              error={errors[entity]?.legal_representative_vat}
               required={true}
             />
           </Grid>
           <Grid item xs={12} sm={12}>
             <AddressField
-              addressFieldName="address"
+              addressFieldName={addressFieldName}
               addressLabel={t("ADDRESS")}
               {...props}
             />
@@ -130,13 +132,13 @@ const PersonDataJuridical = (props) => {
           </Grid>
           <Grid item xs={12} sm={6}>
             <InputField
-              name={`${entity}.email2`}
+              name={`${entity}.email_confirmation`}
               textFieldName={t("HOLDER_EMAIL_2")}
               handleChange={handleChange}
               handleBlur={handleBlur}
-              touched={touched[entity]?.email2}
-              value={values[entity]?.email2}
-              error={errors[entity]?.email2}
+              touched={touched[entity]?.email_confirmation}
+              value={values[entity]?.email_confirmation}
+              error={errors[entity]?.email_confirmation}
               required={true}
               onPaste={(e) => e.preventDefault()}
             />

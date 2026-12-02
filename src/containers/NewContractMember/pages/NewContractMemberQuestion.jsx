@@ -20,7 +20,7 @@ const NewContractMemberQuestion = ({
   setValidationSchemaAndSteps,
   sendTrackEvent,
 }) => {
-  const { values, setFieldValue, setValues } = formikProps
+  const { values, setValues } = formikProps
   const { t } = useTranslation()
   const trackID = "member-question"
   const [hasMember, setHasMember] = useState(false)
@@ -31,18 +31,15 @@ const NewContractMemberQuestion = ({
   const campaignMemberNumber = import.meta.env.VITE_CAMPAIGN_MEMBER_NUMBER
 
   const handleMemberQuestion = (value) => {
-    if (value === "campaign-offer") {
-      setValues({
-        ...values,
-        has_member: value,
-        member: {
-          number: campaignMemberNumber,
-          nif: campaignVat,
-        },
-      })
-    } else {
-      setFieldValue("has_member", value)
-    }
+    setValues({
+      ...values,
+      membership_mode: value,
+      existing_member: {
+        number: value === "campaign-offer" ? campaignMemberNumber : "",
+        nif: value === "campaign-offer" ? campaignVat : "",
+        member_verified: false,
+      },
+    })
     setHasMember(value)
   }
 
@@ -55,13 +52,6 @@ const NewContractMemberQuestion = ({
 
   useEffect(() => {
     sendTrackEvent(trackID)
-    setValues({
-      ...values,
-      member: {
-        number: "",
-        nif: "",
-      },
-    })
   }, [])
 
   const options = [
@@ -109,7 +99,7 @@ const NewContractMemberQuestion = ({
         <Chooser
           name="member-question"
           options={options}
-          value={values?.has_member}
+          value={values?.membership_mode}
           handleChange={handleMemberQuestion}
           maxWidth="18rem"
         />
@@ -119,7 +109,7 @@ const NewContractMemberQuestion = ({
               <TemporalOption
                 optionId="campaign-offer"
                 icon={<GiftIcon />}
-                isSelected={values?.has_member === "campaign-offer"}
+                isSelected={values?.membership_mode === "campaign-offer"}
                 setSelected={handleMemberQuestion}
                 textHeader={t("NON_MEMBER_CAMPAIGN")}
                 textBody={t("NON_MEMBER_CAMPAIGN_DESCRIPTION")}

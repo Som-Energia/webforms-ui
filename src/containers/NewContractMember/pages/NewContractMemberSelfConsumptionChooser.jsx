@@ -17,7 +17,7 @@ const NewContractMemberSelfConsumptionChooser = (props) => {
     sendTrackEvent(trackID)
   }, [])
   const handleSelfconsumptionQuestion = (value) => {
-    setFieldValue("has_selfconsumption", value)
+    setFieldValue("self_consumption_status", value)
   }
 
   const options = [
@@ -64,12 +64,12 @@ const NewContractMemberSelfConsumptionChooser = (props) => {
         <Chooser
           name="selfconsumption-question"
           options={options}
-          value={values.has_selfconsumption}
+          value={values.self_consumption_status}
           handleChange={handleSelfconsumptionQuestion}
           maxWidth="12rem"
         />
       </Grid>
-      {values.has_selfconsumption === "selfconsumption-on" && (
+      {values.self_consumption_status === "selfconsumption-on" && (
         <Grid item xs={12}>
           <Typography variant="body.md.regular" color="secondary.extraDark">
             {t("SELFCONSUMPTION_WARNING")}

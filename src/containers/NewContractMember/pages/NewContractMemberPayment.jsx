@@ -47,17 +47,17 @@ const PaymentMethod = (props) => {
   }, [])
 
   const handleMethodPaymentQuestion = (value) => {
-    setFieldValue("new_member.payment_method", value)
+    setFieldValue("payment.payment_method", value)
   }
 
   const handleCheckIbanResponse = async () => {
-    const valid = checkIbanFormat(values.new_member.iban)
+    const valid = checkIbanFormat(values.payment.iban)
     if (valid) {
-      await setFieldError("new_member.iban_valid", undefined)
-      setFieldValue("new_member.iban_valid", true)
+      await setFieldError("payment.iban_valid", undefined)
+      setFieldValue("payment.iban_valid", true)
     } else {
-      await setFieldError("new_member.iban_valid", t("INVALID_IBAN"))
-      setFieldValue("new_member.iban_valid", false)
+      await setFieldError("payment.iban_valid", t("INVALID_IBAN"))
+      setFieldValue("payment.iban_valid", false)
     }
   }
 
@@ -69,11 +69,11 @@ const PaymentMethod = (props) => {
       value = value.split(" ").join("")
       value = value.match(/.{1,4}/g).join(" ")
     }
-    setFieldValue("new_member.iban", value)
+    setFieldValue("payment.iban", value)
   }
 
   const handleInputIbanBlur = () => {
-    setFieldTouched("new_member.iban", true)
+    setFieldTouched("payment.iban", true)
   }
 
   const [open, setOpen] = useState(false)
@@ -96,14 +96,14 @@ const PaymentMethod = (props) => {
   }
 
   useEffect(() => {
-    const iban = values?.new_member?.iban
+    const iban = values?.payment?.iban
     if (iban) {
       handleCheckIbanResponse()
     } else {
-      setFieldValue("new_member.iban_valid", false)
-      setFieldError("new_member.iban_valid", t("REQUIRED_FIELD"))
+      setFieldValue("payment.iban_valid", false)
+      setFieldError("payment.iban_valid", t("REQUIRED_FIELD"))
     }
-  }, [values?.new_member?.iban])
+  }, [values?.payment?.iban])
 
   const options = [
     ...(creditCardPaymentEnabled
@@ -113,8 +113,8 @@ const PaymentMethod = (props) => {
             icon: <InvoiceIcon />,
             textHeader: t("IBAN_PAYMENT_QUESTION_OPTION"),
             textBody:
-              values?.has_member !== "member-on" &&
-              values?.has_member !== "member-link"
+              values?.membership_mode !== "member-on" &&
+              values?.membership_mode !== "member-link"
                 ? t("PAYMENT_METHOD_IBAN_DESC")
                 : null,
           },
@@ -123,8 +123,8 @@ const PaymentMethod = (props) => {
             icon: <CreditCardIcon />,
             textHeader: t("PAYMENT_METHOD_CCARD"),
             textBody:
-              values?.has_member !== "member-on" &&
-              values?.has_member !== "member-link"
+              values?.membership_mode !== "member-on" &&
+              values?.membership_mode !== "member-link"
                 ? t("PAYMENT_METHOD_CCARD_DESC")
                 : null,
           },
@@ -140,11 +140,10 @@ const PaymentMethod = (props) => {
   ]
 
   const activePayment = paymentMethods.find(
-    (item) => item.method === values?.new_member?.payment_method,
+    (item) => item.method === values?.payment?.payment_method,
   )
 
-  const paymentAuthorizationValue =
-    values?.new_member?.[activePayment?.fieldName]
+  const paymentAuthorizationValue = values?.payment?.[activePayment?.fieldName]
 
   return (
     <Grid container spacing={4}>
@@ -162,7 +161,7 @@ const PaymentMethod = (props) => {
             <Chooser
               name="method-payment-question"
               options={options}
-              value={values.new_member.payment_method}
+              value={values.payment.payment_method}
               handleChange={handleMethodPaymentQuestion}
             />
           </Grid>
@@ -180,11 +179,9 @@ const PaymentMethod = (props) => {
                   textFieldHelper={t("IBAN_EXAMPLE")}
                   handleChange={handleInputIban}
                   handleBlur={handleInputIbanBlur}
-                  touched={touched?.new_member?.iban}
-                  value={values?.new_member.iban}
-                  error={
-                    errors?.new_member?.iban_valid || errors?.new_member?.iban
-                  }
+                  touched={touched?.payment?.iban}
+                  value={values?.payment.iban}
+                  error={errors?.payment?.iban_valid || errors?.payment?.iban}
                   required={true}
                 />
               </Grid>
@@ -212,8 +209,8 @@ const PaymentMethod = (props) => {
             <TermsDialog
               title={t("SEPA_TITLE")}
               open={open}
-              onAccept={handleAccept(`new_member.${activePayment.fieldName}`)}
-              onClose={handleClose(`new_member.${activePayment.fieldName}`)}
+              onAccept={handleAccept(`payment.${activePayment.fieldName}`)}
+              onClose={handleClose(`payment.${activePayment.fieldName}`)}
               maxWidth="sm">
               <span
                 dangerouslySetInnerHTML={{

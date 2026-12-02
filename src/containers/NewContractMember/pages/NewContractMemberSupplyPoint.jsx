@@ -17,12 +17,17 @@ const NewContractMemberSupplyPoint = ({ ...props }) => {
   const trackID = "supply-point"
   const { setContent } = useContext(PopUpContext)
 
-  const { values, setFieldValue, sendTrackEvent, socialTariffByPass } = props
+  const { values, setValues, sendTrackEvent, socialTariffByPass } = props
   const { t } = useTranslation()
   const [openLightOffDialog, setOpenLightOffDialog] = useState(false)
 
   const handleLightQuestion = (value) => {
-    setFieldValue("has_light", value)
+    setValues((current) => ({
+      ...current,
+      supply_status: value,
+      self_consumption_status:
+        value === "light-off" ? undefined : current.self_consumption_status,
+    }))
     if (value === "light-off") {
       setOpenLightOffDialog(true)
     }
@@ -37,7 +42,7 @@ const NewContractMemberSupplyPoint = ({ ...props }) => {
   }, [])
 
   useEffect(() => {
-    if (values.social_tariff && values.cups_valid && !socialTariffByPass) {
+    if (values.has_social_tariff && values.cups_valid && !socialTariffByPass) {
       setContent(
         <ErrorDialog
           severity="error"
@@ -46,7 +51,13 @@ const NewContractMemberSupplyPoint = ({ ...props }) => {
         />,
       )
     }
-  }, [values.social_tariff, values.cups_valid, setContent, t])
+  }, [
+    values.has_social_tariff,
+    values.cups_valid,
+    socialTariffByPass,
+    setContent,
+    t,
+  ])
 
   const options = [
     {
@@ -92,7 +103,7 @@ const NewContractMemberSupplyPoint = ({ ...props }) => {
         <Chooser
           name="light-question"
           options={options}
-          value={values.has_light}
+          value={values.supply_status}
           handleChange={handleLightQuestion}
         />
       </Grid>

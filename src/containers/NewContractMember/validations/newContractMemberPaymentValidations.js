@@ -3,7 +3,7 @@ import * as Yup from "yup"
 import { creditCardPaymentEnabled } from "../paymentMethods"
 
 const newContractMemberValidations = Yup.object().shape({
-  new_member: Yup.object().shape({
+  payment: Yup.object().shape({
     iban: Yup.string().when("payment_method", {
       is: "iban",
       then: Yup.string().required("REQUIRED_FIELD"),
@@ -13,7 +13,7 @@ const newContractMemberValidations = Yup.object().shape({
       is: (paymentMethod, iban) => {
         return paymentMethod === "iban" && Boolean(iban)
       },
-      then: Yup.bool().oneOf([true], "IBAN_ERROR"),
+      then: Yup.bool().required("IBAN_ERROR").oneOf([true], "IBAN_ERROR"),
       otherwise: Yup.bool().notRequired(),
     }),
     payment_method: Yup.string()

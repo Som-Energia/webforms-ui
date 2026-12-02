@@ -7,11 +7,11 @@ const rates = getNewRates()
 
 const newContractMemberPowerValidations = Yup.object().shape({
   contract: Yup.object().shape({
-    power_type: Yup.string()
+    power_band: Yup.string()
       .required("REQUIRED_FIELD")
       .oneOf(["power-lower-15kw", "power-higher-15kw"]),
-    power: Yup.object()
-      .when("power_type", {
+    powers_kw_by_period: Yup.object()
+      .when("power_band", {
         is: "power-lower-15kw",
         then: Yup.object().shape({
           power1: Yup.number()
@@ -74,7 +74,7 @@ const newContractMemberPowerValidations = Yup.object().shape({
             }),
         }),
       })
-      .when("power_type", {
+      .when("power_band", {
         is: "power-higher-15kw",
         then: Yup.object().shape({
           power1: Yup.number()

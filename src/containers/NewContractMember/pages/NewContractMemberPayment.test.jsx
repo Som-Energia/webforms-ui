@@ -6,8 +6,8 @@ import NewContractMemberPayment from "./NewContractMemberPayment"
 vi.mock("react-i18next", async () => import("../../../tests/__mocks__/i18n.js"))
 
 const defaultValues = {
-  has_member: "member-off",
-  new_member: {
+  membership_mode: "member-off",
+  payment: {
     payment_method: "",
     iban: "",
     iban_valid: undefined,
@@ -22,9 +22,9 @@ const renderNewContractMemberPayment = (overrideValues = {}) => {
       values={{
         ...defaultValues,
         ...overrideValues,
-        new_member: {
-          ...defaultValues.new_member,
-          ...overrideValues.new_member,
+        payment: {
+          ...defaultValues.payment,
+          ...overrideValues.payment,
         },
       }}
       errors={{}}
@@ -41,7 +41,7 @@ describe("NewContractMemberPayment", () => {
   test.each(["member-on", "member-link"])(
     "does not show payment method descriptions for %s cases",
     (hasMember) => {
-      renderNewContractMemberPayment({ has_member: hasMember })
+      renderNewContractMemberPayment({ membership_mode: hasMember })
 
       expect(
         screen.getByText("IBAN_PAYMENT_QUESTION_OPTION"),
