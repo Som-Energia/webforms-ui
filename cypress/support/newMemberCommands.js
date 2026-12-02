@@ -1,3 +1,10 @@
+const personalDataPaths = () =>
+  cy.get('[data-cy="contract-form"], [data-cy="member-form"]').then(($form) =>
+    $form.is('[data-cy="contract-form"]')
+      ? { entity: 'contract_holder', address: 'holder_address' }
+      : { entity: 'new_member', address: 'address' }
+  )
+
 Cypress.Commands.add('identifyNewMember', (nif) => {
   cy.intercept('GET', '/check/vat/exists/*', {
     statusCode: 200,
@@ -13,7 +20,9 @@ Cypress.Commands.add('identifyNewMember', (nif) => {
     }
   }).as('checkVAT')
 
-  cy.get('[data-cy="new_member.nif"]').type(nif)
+  personalDataPaths().then(({ entity }) => {
+    cy.get(`[data-cy="${entity}.nif"]`).type(nif)
+  })
   cy.wait('@checkVAT')
   cy.get('[data-cy=next]').should('not.be.disabled')
   cy.get('[data-cy=next]').click()
@@ -34,95 +43,75 @@ Cypress.Commands.add('acceptTermsAndsubmitNewMember', (status, error = false) =>
 })
 
 Cypress.Commands.add('personalPhysicalDataMember', (personalData, validAddress, optionalData = false) => {
+  personalDataPaths().then(({ entity, address }) => {
+    cy.get(`[data-cy="${entity}.name"]`).type(personalData.name)
+    cy.get(`[data-cy="${entity}.surname1"]`).type(personalData.surname1)
+    cy.get(`[data-cy="${entity}.surname2"]`).type(personalData.surname2)
+    cy.get(`[data-cy="${address}"]`).type(validAddress.input, { delay: 500 })
+    cy.contains(personalData.street).click()
+    cy.get(`[data-cy="${address}.number"]`).clear()
+    cy.get(`[data-cy="${address}.number"]`).type(22, { delay: 500 })
+    cy.get(`[data-cy="${address}.bloc"]`).type('Omega')
+    cy.get(`[data-cy="${address}.stairs"]`).type('B')
+    cy.get(`[data-cy="${address}.floor"]`).type('1')
+    cy.get(`[data-cy="${address}.door"]`).type('3')
+    cy.get(`[data-cy="${entity}.email"]`).type(personalData.email)
+    cy.get(`[data-cy="${entity}.email_confirmation"]`).type(personalData.email2)
+    cy.get(`[data-cy="${entity}.phone"]`).type(personalData.phone)
+    cy.get(`[data-cy="${entity}.phone"]`).focused().blur()
 
-  cy.get('[data-cy="new_member.name"]').type(personalData.name)
-  cy.get('[data-cy="new_member.surname1"]').type(personalData.surname1)
-  cy.get('[data-cy="new_member.surname2"]').type(personalData.surname2)
-  cy.get('[data-cy="address"]').type(validAddress.input, { delay: 500 })
-  cy.contains(personalData.street).click()
-  cy.get('[data-cy="address.number"]').clear()
-  cy.get('[data-cy="address.number"]').type(22, { delay: 500 })
-  cy.get('[data-cy="address.bloc"]').type('Omega')
-  cy.get('[data-cy="address.stairs"]').type('B')
-  cy.get('[data-cy="address.floor"]').type('1')
-  cy.get('[data-cy="address.door"]').type('3')
-  cy.get('[data-cy="new_member.email"]').type(personalData.email)
-  cy.get('[data-cy="new_member.email2"]').type(personalData.email2)
-  cy.get('[data-cy="new_member.phone"]').type(personalData.phone)
-  cy.get('[data-cy="new_member.phone"]').focused().blur()
+    if (optionalData) {
+      cy.get(`[id="${entity}.gender"]`).click()
+      cy.get(`[id="${entity}.gender-female"]`).click()
+      cy.get('[placeholder="DD/MM/YYYY"]').type(personalData.birthdate)
+      cy.get(`[id="${entity}.referral_source"]`).click()
+      cy.get(`[id="${entity}.referral_source-O1_SOM_SERVEIS"]`).click()
+    }
 
-  if (optionalData) {
-    cy.get('[id="new_member.gender"]').click()
-    cy.get('[id="new_member.gender-female"]').click()
-    cy.get('[placeholder="DD/MM/YYYY"').type(personalData.birthdate)
-    cy.get('[id="new_member.referral_source"]').click()
-    cy.get('[id="new_member.referral_source-O1_SOM_SERVEIS"]').click()
-  }
-
-  cy.get('[data-cy=next]').click()
-
+    cy.get('[data-cy=next]').click()
+  })
 })
 
 Cypress.Commands.add(
   'personalLegalDataMember',
   (personalData, validAddress, optionalData = false) => {
-    cy.get('[data-cy="new_member.name"]').type(personalData.name)
-    cy.get('[data-cy="new_member.proxyname"]').type(personalData.proxyname)
-    cy.get('[data-cy="new_member.proxynif"]').type(personalData.proxynif)
-    cy.get('[data-cy="address"]').type(validAddress.input, { delay: 500 })
-    cy.contains(personalData.street).click()
+    personalDataPaths().then(({ entity, address }) => {
+      cy.get(`[data-cy="${entity}.name"]`).type(personalData.name)
+      cy.get(`[data-cy="${entity}.legal_representative_name"]`).type(personalData.proxyname)
+      cy.get(`[data-cy="${entity}.legal_representative_vat"]`).type(personalData.proxynif)
+      cy.get(`[data-cy="${address}"]`).type(validAddress.input, { delay: 500 })
+      cy.contains(personalData.street).click()
 
-    cy.get('[data-cy="address.number"]').clear()
-    cy.get('[data-cy="address.number"]').type(22, { delay: 500 })
-    cy.get('[data-cy="address.bloc"]').type('Omega')
-    cy.get('[data-cy="address.stairs"]').type('B')
-    cy.get('[data-cy="address.floor"]').type('1')
-    cy.get('[data-cy="address.door"]').type('3')
-    cy.get('[data-cy="new_member.email"]').type(personalData.email)
-    cy.get('[data-cy="new_member.email2"]').type(personalData.email2)
-    cy.get('[data-cy="new_member.phone"]').type(personalData.phone)
-    cy.get('[data-cy="new_member.phone"]').focused().blur()
+      cy.get(`[data-cy="${address}.number"]`).clear()
+      cy.get(`[data-cy="${address}.number"]`).type(22, { delay: 500 })
+      cy.get(`[data-cy="${address}.bloc"]`).type('Omega')
+      cy.get(`[data-cy="${address}.stairs"]`).type('B')
+      cy.get(`[data-cy="${address}.floor"]`).type('1')
+      cy.get(`[data-cy="${address}.door"]`).type('3')
+      cy.get(`[data-cy="${entity}.email"]`).type(personalData.email)
+      cy.get(`[data-cy="${entity}.email_confirmation"]`).type(personalData.email2)
+      cy.get(`[data-cy="${entity}.phone"]`).type(personalData.phone)
+      cy.get(`[data-cy="${entity}.phone"]`).focused().blur()
 
-    if (optionalData) {
-      cy.get('[id="new_member.referral_source"]').click()
-      cy.get('[id="new_member.referral_source-O1_SOM_SERVEIS"]').click()
-    }
+      if (optionalData) {
+        cy.get(`[id="${entity}.referral_source"]`).click()
+        cy.get(`[id="${entity}.referral_source-O1_SOM_SERVEIS"]`).click()
+      }
 
-    cy.get('[data-cy="legal_person"]').click()
+      cy.get('[data-cy="legal_person"]').click()
 
-    cy.get('[data-cy=next]').click()
+      cy.get('[data-cy=next]').click()
+    })
   }
 )
 
 Cypress.Commands.add(
   'nifAndPersonalLegalDataMember',
   (nif, personalData, validAddress, optionalData = false) => {
-    cy.get('[data-cy="new_member.nif"]').type(nif)
-    cy.get('[data-cy="new_member.name"]').type(personalData.name)
-    cy.get('[data-cy="new_member.proxyname"]').type(personalData.proxyname)
-    cy.get('[data-cy="new_member.proxynif"]').type(personalData.proxynif)
-    cy.get('[data-cy="address"]').type(validAddress.input, { delay: 500 })
-    cy.contains(personalData.street).click()
-
-    cy.get('[data-cy="address.number"]').clear()
-    cy.get('[data-cy="address.number"]').type(22, { delay: 500 })
-    cy.get('[data-cy="address.bloc"]').type('Omega')
-    cy.get('[data-cy="address.stairs"]').type('B')
-    cy.get('[data-cy="address.floor"]').type('1')
-    cy.get('[data-cy="address.door"]').type('3')
-    cy.get('[data-cy="new_member.email"]').type(personalData.email)
-    cy.get('[data-cy="new_member.email2"]').type(personalData.email2)
-    cy.get('[data-cy="new_member.phone"]').type(personalData.phone)
-    cy.get('[data-cy="new_member.phone"]').focused().blur()
-
-    if (optionalData) {
-      cy.get('[id="new_member.referral_source"]').click()
-      cy.get('[id="new_member.referral_source-O1_SOM_SERVEIS"]').click()
-    }
-
-    cy.get('[data-cy="legal_person"]').click()
-
-    cy.get('[data-cy=next]').click()
+    personalDataPaths().then(({ entity }) => {
+      cy.get(`[data-cy="${entity}.nif"]`).type(nif)
+      cy.personalLegalDataMember(personalData, validAddress, optionalData)
+    })
   }
 )
 

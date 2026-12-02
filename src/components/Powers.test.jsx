@@ -8,27 +8,27 @@ vi.mock("react-i18next", async () => import("../tests/__mocks__/i18n.js"))
 
 const buildProps = (overrides = {}) => ({
   values: {
-    has_light: "light-off",
+    supply_status: "light-off",
     contract: {
-      power_type: "",
-      power: {},
+      power_band: "",
+      powers_kw_by_period: {},
     },
   },
-  errors: { contract: { power: {} } },
-  touched: { contract: { power: {} } },
+  errors: { contract: { powers_kw_by_period: {} } },
+  touched: { contract: { powers_kw_by_period: {} } },
   setFieldValue: vi.fn().mockResolvedValue(undefined),
   handleBlur: vi.fn(),
   ...overrides,
 })
 
 describe("Powers", () => {
-  test("renders the current contracted power title and helper when has_light is light-on", () => {
+  test("renders the current contracted power title and helper when supply_status is light-on", () => {
     render(
       <Powers
         {...buildProps({
           values: {
-            has_light: "light-on",
-            contract: { power_type: "", power: {} },
+            supply_status: "light-on",
+            contract: { power_band: "", powers_kw_by_period: {} },
           },
         })}
       />,
@@ -39,7 +39,7 @@ describe("Powers", () => {
     expect(screen.queryByText(/WHICH_POWER_HELPER/)).not.toBeInTheDocument()
   })
 
-  test("renders the power to contract title, helper, and chooser options when has_light is not light-on", () => {
+  test("renders the power to contract title, helper, and chooser options when supply_status is not light-on", () => {
     render(<Powers {...buildProps()} />)
 
     expect(screen.getByText("POWER_TO_CONTRACT")).toBeInTheDocument()
@@ -52,7 +52,7 @@ describe("Powers", () => {
     expect(screen.getByText("POWER_HIGHER_15_HEADER")).toBeInTheDocument()
   })
 
-  test("selecting the lower-power option updates power_type and resets contract.power", async () => {
+  test("selecting the lower-power option updates power_band and resets powers_kw_by_period", async () => {
     const user = userEvent.setup()
     const setFieldValue = vi.fn().mockResolvedValue(undefined)
 
@@ -67,10 +67,14 @@ describe("Powers", () => {
     await waitFor(() => {
       expect(setFieldValue).toHaveBeenNthCalledWith(
         1,
-        "contract.power_type",
+        "contract.power_band",
         "power-lower-15kw",
       )
-      expect(setFieldValue).toHaveBeenNthCalledWith(2, "contract.power", {})
+      expect(setFieldValue).toHaveBeenNthCalledWith(
+        2,
+        "contract.powers_kw_by_period",
+        {},
+      )
     })
   })
 
@@ -79,8 +83,11 @@ describe("Powers", () => {
       <Powers
         {...buildProps({
           values: {
-            has_light: "light-off",
-            contract: { power_type: "power-lower-15kw", power: {} },
+            supply_status: "light-off",
+            contract: {
+              power_band: "power-lower-15kw",
+              powers_kw_by_period: {},
+            },
           },
         })}
       />,
@@ -102,8 +109,11 @@ describe("Powers", () => {
       <Powers
         {...buildProps({
           values: {
-            has_light: "light-off",
-            contract: { power_type: "power-higher-15kw", power: {} },
+            supply_status: "light-off",
+            contract: {
+              power_band: "power-higher-15kw",
+              powers_kw_by_period: {},
+            },
           },
         })}
       />,

@@ -65,7 +65,7 @@ const MemberSummary = (props) => {
       },
       {
         reviewLabel: t("PROXY"),
-        reviewValue: `${values?.new_member?.proxyname} (${values?.new_member?.proxynif})`,
+        reviewValue: `${values?.new_member?.legal_representative_name} (${values?.new_member?.legal_representative_vat})`,
         step: showReviewLinks ? NEW_MEMBER_FORM_SUBSTEPS["MEMBER_INFO"] : null,
       },
       {

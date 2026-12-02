@@ -42,7 +42,7 @@ const buildProps = (overrides = {}) => ({
     self_consumption: {
       cau: "",
       cau_valid: false,
-      collective_installation: "collective",
+      installation_scope: "collective",
     },
   },
   value: "",
@@ -114,7 +114,7 @@ describe("CAUField", () => {
         self_consumption: {
           cau: "ES12345678901234567890ABCDEF",
           cau_valid: false,
-          collective_installation: "individual",
+          installation_scope: "individual",
         },
       },
       value: "ES12345678901234567890ABCDEF",
@@ -148,7 +148,7 @@ describe("CAUField", () => {
         self_consumption: {
           cau: remoteCAU,
           cau_valid: false,
-          collective_installation: "collective",
+          installation_scope: "collective",
         },
       },
       value: remoteCAU,
@@ -192,7 +192,7 @@ describe("CAUField", () => {
         self_consumption: {
           cau: remoteCAU,
           cau_valid: false,
-          collective_installation: "shared",
+          installation_scope: "shared",
         },
       },
       value: remoteCAU,

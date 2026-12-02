@@ -29,11 +29,11 @@ const NewContractMemberSelfConsumptionData = (props) => {
   const { t } = useTranslation()
 
   const handleCollectiveInstallation = (value) => {
-    setFieldValue("self_consumption.collective_installation", value)
+    setFieldValue("self_consumption.installation_scope", value)
   }
 
   const handleAuxiliaryService = (value) => {
-    setFieldValue("self_consumption.aux_services", value)
+    setFieldValue("self_consumption.auxiliary_services_choice", value)
   }
 
   const handleChangeInstallPower = (event) => {
@@ -50,15 +50,15 @@ const NewContractMemberSelfConsumptionData = (props) => {
   const [technologies, setTechnologies] = useState([])
 
   useEffect(() => {
-    if (values?.self_consumption?.collective_installation === "individual") {
+    if (values?.self_consumption?.installation_scope === "individual") {
       setFieldValue(
-        "self_consumption.installation_type",
+        "self_consumption.installation_situation_code",
         INDIVIDUAL_INSTALLATION,
       )
     } else {
-      setFieldValue("self_consumption.installation_type", "")
+      setFieldValue("self_consumption.installation_situation_code", "")
     }
-  }, [values?.self_consumption?.collective_installation])
+  }, [values?.self_consumption?.installation_scope])
 
   useEffect(() => {
     getSelfConsumptionTechnologies()
@@ -84,7 +84,7 @@ const NewContractMemberSelfConsumptionData = (props) => {
       })
   }, [])
 
-  const installation_type_options = [
+  const installation_scope_options = [
     {
       id: "individual",
       icon: <PersonalIcon />,
@@ -99,7 +99,7 @@ const NewContractMemberSelfConsumptionData = (props) => {
     },
   ]
 
-  const aux_services_options = [
+  const auxiliary_services_options = [
     {
       id: "auxiliary-service-yes",
       icon: <BatteryIcon />,
@@ -167,33 +167,33 @@ const NewContractMemberSelfConsumptionData = (props) => {
       <Grid item xs={12}>
         <Chooser
           name="collective_installation_question"
-          options={installation_type_options}
-          value={values?.self_consumption?.collective_installation}
+          options={installation_scope_options}
+          value={values?.self_consumption?.installation_scope}
           handleChange={handleCollectiveInstallation}
         />
       </Grid>
       <Grid item xs={12}>
         <InputField
           required={true}
-          name={"self_consumption.installation_power"}
+          name={"self_consumption.installation_power_kw"}
           textFieldName={t("SELFCONSUMPTION_INSTALL_POWER_QUESTION")}
           endAdornmentText={"kW"}
           handleChange={handleChangeInstallPower}
           handleBlur={handleBlur}
-          touched={touched?.self_consumption?.installation_power}
-          value={values?.self_consumption?.installation_power}
-          error={errors?.self_consumption?.installation_power}
+          touched={touched?.self_consumption?.installation_power_kw}
+          value={values?.self_consumption?.installation_power_kw}
+          error={errors?.self_consumption?.installation_power_kw}
         />
       </Grid>
       <Grid item xs={12} sm={6}>
         <SelectField
           label={t("SELFCONSUMPTION_INSTALLATION_SITUATION_QUESTION")}
-          value={values?.self_consumption?.installation_type}
-          fieldName="self_consumption.installation_type"
+          value={values?.self_consumption?.installation_situation_code}
+          fieldName="self_consumption.installation_situation_code"
           options={situations}
           required={true}
           disabled={
-            values?.self_consumption?.collective_installation === "individual"
+            values?.self_consumption?.installation_scope === "individual"
           }
           {...props}
         />
@@ -221,8 +221,8 @@ const NewContractMemberSelfConsumptionData = (props) => {
       <Grid item xs={12}>
         <Chooser
           name="aux_services_question"
-          options={aux_services_options}
-          value={values?.self_consumption?.aux_services}
+          options={auxiliary_services_options}
+          value={values?.self_consumption?.auxiliary_services_choice}
           handleChange={handleAuxiliaryService}
         />
         <HelperText

@@ -14,7 +14,7 @@ const newContractMemberSupplyPointDataValidations = Yup.object().shape({
     cnae_valid: Yup.bool()
       .required("INCORRECT_CNAE")
       .oneOf([true], "INCORRECT_CNAE"),
-    supply_point_accepted: Yup.bool()
+    right_to_use_declaration_accepted: Yup.bool()
       .required("UNACCEPTED_FAIR_TITLE")
       .oneOf([true], "UNACCEPTED_FAIR_TITLE"),
   }),

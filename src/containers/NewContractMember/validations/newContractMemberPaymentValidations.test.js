@@ -3,12 +3,12 @@ import newContractMemberPaymentValidations from "./newContractMemberPaymentValid
 
 describe("New contract member payment validation", () => {
   test("defaults to IBAN and accepts a valid direct debit payment", async () => {
-    const values = buildInitialValues("ca", { tariff_mode: "periods" })
+    const values = buildInitialValues("ca", { pricing_mode: "periods" })
 
-    expect(values.new_member.payment_method).toBe(undefined)
+    expect(values.payment.payment_method).toBe(undefined)
     await expect(
       newContractMemberPaymentValidations.validate({
-        new_member: {
+        payment: {
           payment_method: "iban",
           iban: "ES9121000418450200051332",
           iban_valid: true,
@@ -21,7 +21,7 @@ describe("New contract member payment validation", () => {
   test("requires the payment method", async () => {
     await expect(
       newContractMemberPaymentValidations.validate({
-        new_member: {},
+        payment: {},
       }),
     ).rejects.toMatchObject({
       errors: ["REQUIRED_FIELD"],
@@ -32,7 +32,7 @@ describe("New contract member payment validation", () => {
     await expect(
       newContractMemberPaymentValidations.validate(
         {
-          new_member: {
+          payment: {
             payment_method: "iban",
             iban: "ES9121000418450200051332",
             iban_valid: false,
@@ -49,7 +49,7 @@ describe("New contract member payment validation", () => {
   test("rejects credit card payments without authorization acceptance", async () => {
     await expect(
       newContractMemberPaymentValidations.validate({
-        new_member: { payment_method: "credit_card" },
+        payment: { payment_method: "credit_card" },
       }),
     ).rejects.toMatchObject({
       errors: ["REQUIRED_FIELD"],

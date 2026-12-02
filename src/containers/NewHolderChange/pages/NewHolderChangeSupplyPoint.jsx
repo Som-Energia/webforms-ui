@@ -61,7 +61,7 @@ const NewHolderChangeSupplyPoint = ({ ...props }) => {
         </Typography>
       </Grid>
       <Grid item xs={12}>
-        <CUPS {...props} />
+        <CUPS {...props} holderChange />
       </Grid>
       <Grid item xs={12}>
         <InputField

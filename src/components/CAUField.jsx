@@ -39,7 +39,7 @@ export function CAUField({
   useEffect(() => {
     const cleaned_cau = (values?.self_consumption?.cau ?? "").replace(/ /g, "")
 
-    if (values?.self_consumption?.collective_installation === "individual") {
+    if (values?.self_consumption?.installation_scope === "individual") {
       setIsValid(isMatchingCUPSandCAU(cleaned_cau, values?.cups))
     } else if (cleaned_cau.length === 26) {
       setIsLoading(true)
@@ -56,10 +56,7 @@ export function CAUField({
     } else {
       setIsValid(false)
     }
-  }, [
-    values.self_consumption.cau,
-    values.self_consumption.collective_installation,
-  ])
+  }, [values.self_consumption.cau, values.self_consumption.installation_scope])
 
   return (
     <InputField

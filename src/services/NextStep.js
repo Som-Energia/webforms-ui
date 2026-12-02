@@ -13,21 +13,23 @@ export const NextStep = {
     SUPPLY_POINT: () => "SUPPLY_INFO",
     SUPPLY_INFO: () => "POWER",
     POWER: (values) =>
-      values.has_member === "member-on" && values.has_light === "light-off"
+      values.membership_mode === "member-on" &&
+      values.supply_status === "light-off"
         ? "DONATION"
-        : (values.has_member === "member-link" ||
-              values.has_member === "campaign-offer") &&
-            values.has_light === "light-off"
+        : (values.membership_mode === "member-link" ||
+              values.membership_mode === "campaign-offer") &&
+            values.supply_status === "light-off"
           ? "MEMBER_INFO"
           : "SELFCONSUMPTION",
     SELFCONSUMPTION: (values) =>
-      values.has_light === "light-on" &&
-      values.has_selfconsumption === "selfconsumption-on"
+      values.supply_status === "light-on" &&
+      values.self_consumption_status === "selfconsumption-on"
         ? "SELFCONSUMPTION_INFO"
         : "HOLDER_INFO",
     SELFCONSUMPTION_INFO: () => "HOLDER_INFO",
     HOLDER_INFO: (values) =>
-      values.has_member === "member-on" && values.has_light === "light-on"
+      values.membership_mode === "member-on" &&
+      values.supply_status === "light-on"
         ? "DONATION"
         : "MEMBER_INFO",
     MEMBER_INFO: () => "DONATION",
@@ -41,10 +43,10 @@ export const NextStep = {
     SUPPLY_POINT: () => "SUPPLY_INFO",
     SUPPLY_INFO: () => "POWER",
     POWER: (values) =>
-      values.has_light === "light-off" ? "DONATION" : "SELFCONSUMPTION",
+      values.supply_status === "light-off" ? "DONATION" : "SELFCONSUMPTION",
     SELFCONSUMPTION: (values) =>
-      values.has_light === "light-on" &&
-      values.has_selfconsumption === "selfconsumption-on"
+      values.supply_status === "light-on" &&
+      values.self_consumption_status === "selfconsumption-on"
         ? "SELFCONSUMPTION_INFO"
         : "HOLDER_INFO",
     SELFCONSUMPTION_INFO: () => "HOLDER_INFO",

@@ -34,12 +34,12 @@ const NewContractMemberSupplyPointData = (props) => {
 
   const handleAccept = () => {
     setOpen(false)
-    setFieldValue("supply_point.supply_point_accepted", true)
+    setFieldValue("supply_point.right_to_use_declaration_accepted", true)
   }
 
   const handleClose = () => {
     setOpen(false)
-    setFieldValue("supply_point.supply_point_accepted", false)
+    setFieldValue("supply_point.right_to_use_declaration_accepted", false)
   }
 
   return (
@@ -72,7 +72,7 @@ const NewContractMemberSupplyPointData = (props) => {
       <Grid item xs={12}>
         <DragDrop
           fieldName={
-            values?.has_light === "light-on"
+            values?.supply_status === "light-on"
               ? t("ELECTRIC_BILL_UPLOAD")
               : t("MEMBER_DOCUMENTATION_UPLOAD")
           }
@@ -91,7 +91,7 @@ const NewContractMemberSupplyPointData = (props) => {
               data-cy="supply_point_accepted"
               color="primary"
               onClick={handleClick}
-              checked={values?.supply_point?.supply_point_accepted}
+              checked={values?.supply_point?.right_to_use_declaration_accepted}
             />
           }
           label={

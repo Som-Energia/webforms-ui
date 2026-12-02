@@ -58,8 +58,11 @@ const GurbFormJoin = () => {
 
   const initialValues = useMemo(
     () => ({
-      new_contract: undefined,
-      tariff_name: "",
+      is_cups_status_eligible: undefined,
+      detected_access_tariff: "",
+      cups_valid: false,
+      has_social_tariff: false,
+      is_distributor_known: false,
       owner: {
         nif: "",
         nif_valid: false,

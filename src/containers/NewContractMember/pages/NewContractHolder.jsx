@@ -12,7 +12,7 @@ const NewContractHolder = (props) => {
   const { t } = useTranslation()
 
   const handleHolderQuestion = (value) => {
-    setFieldValue("previous_holder", value)
+    setFieldValue("is_current_contract_holder", value)
   }
   const options = [
     {
@@ -44,7 +44,7 @@ const NewContractHolder = (props) => {
           <Chooser
             name="holder-question"
             options={options}
-            value={values.previous_holder}
+            value={values.is_current_contract_holder}
             handleChange={handleHolderQuestion}
           />
         </Grid>

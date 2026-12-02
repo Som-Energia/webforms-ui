@@ -30,7 +30,7 @@ const PowerInputs = (props) => {
     touched,
     numInputs = 2,
     setFieldValue,
-    has_light,
+    supply_status,
   } = props
 
   return (
@@ -38,7 +38,7 @@ const PowerInputs = (props) => {
       {Array.from(Array(numInputs).keys()).map((inputNum) => {
         const attr = `power${inputNum + 1}`
         const moreThan15Kw = numInputs !== 2
-        const textPower = has_light === "light-on" ? "CURRENT" : "WHICH"
+        const textPower = supply_status === "light-on" ? "CURRENT" : "WHICH"
         return (
           <Grid key={attr} item xs={12}>
             <InputField
@@ -62,11 +62,12 @@ const PowerInputs = (props) => {
               numInputs={numInputs}
               handleChange={(event) =>
                 handleChangePower(event, setFieldValue, {
-                  moreThanOneDecimal: has_light === "light-on" || moreThan15Kw,
+                  moreThanOneDecimal:
+                    supply_status === "light-on" || moreThan15Kw,
                 })
               }
               handleBlur={handleBlur}
-              touched={touched?.power[attr]}
+              touched={touched?.powers_kw_by_period?.[attr]}
               value={values[attr]}
               error={errors?.[attr]}
               //textFieldHelper={

@@ -1,10 +1,11 @@
+import dayjs from "dayjs"
 import * as Yup from "yup"
 
 import { checkVatFormat } from "../../../services/utils"
 import addressValidations from "./addressValidations"
 
 const identifyMemberPersonalDataValidations = Yup.object().shape({
-  new_member: Yup.object().shape({
+  contract_holder: Yup.object().shape({
     nif: Yup.string()
       .required("ERROR_REQUIRED_FIELD")
       .matches(/^[0-9A-Z][0-9]{7}[0-9A-Z]\d*$/, "INVALID_NIF"),
@@ -19,22 +20,38 @@ const identifyMemberPersonalDataValidations = Yup.object().shape({
     }),
     surname2: Yup.string(),
     email: Yup.string().required("NO_EMAIL").email("NO_EMAIL"),
-    email2: Yup.string().test("repeatEmail", "NO_REPEATED_EMAIL", function () {
-      return (
-        this.parent.email?.toLowerCase() === this.parent.email2?.toLowerCase()
-      )
-    }),
+    email_confirmation: Yup.string().test(
+      "repeatEmail",
+      "NO_REPEATED_EMAIL",
+      function () {
+        return (
+          this.parent.email?.toLowerCase() ===
+          this.parent.email_confirmation?.toLowerCase()
+        )
+      },
+    ),
+    birthdate: Yup.mixed()
+      .nullable()
+      .test("valid-date", "ERROR_INVALID_FIELD", function (value) {
+        return (
+          this.parent.person_type === "legal-person" ||
+          value === undefined ||
+          value === null ||
+          value === "" ||
+          dayjs(value).isValid()
+        )
+      }),
     phone: Yup.string().required("NO_PHONE"),
     phone_code: Yup.string().required("NO_PHONE"),
     phone_valid: Yup.bool()
       .required("NO_PHONE")
       .oneOf([true], "INCORRECT_PHONE"),
     language: Yup.string().required("NO_LANGUAGE"),
-    proxyname: Yup.string().when("person_type", {
+    legal_representative_name: Yup.string().when("person_type", {
       is: "legal-person",
       then: Yup.string().required("NO_PROXY_NAME"),
     }),
-    proxynif: Yup.string().when("person_type", {
+    legal_representative_vat: Yup.string().when("person_type", {
       is: "legal-person",
       then: Yup.string()
         .required("NO_PROXY_NIF")
@@ -55,7 +72,7 @@ const identifyMemberPersonalDataValidations = Yup.object().shape({
       },
     ),
   }),
-  address: addressValidations,
+  holder_address: addressValidations,
 })
 
 export default identifyMemberPersonalDataValidations

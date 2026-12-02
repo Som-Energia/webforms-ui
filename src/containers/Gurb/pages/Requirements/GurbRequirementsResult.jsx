@@ -8,20 +8,20 @@ import RedirectUrl from "../../components/RedirectUrl/RedirectUrl"
 
 const GurbRequirementsResult = ({ values, gurbCode }) => {
   const { t } = useTranslation()
-  const { new_contract, redirectUrl } = values
+  const { is_cups_status_eligible, redirectUrl } = values
 
-  const resultTitle = new_contract
+  const resultTitle = is_cups_status_eligible
     ? t("GURB_REQUIREMENTS_RESULT_TITLE_NEW_MEMBER")
     : t("GURB_REQUIREMENTS_RESULT_TITLE_EXISTING_MEMBER")
 
-  const resultDescription = new_contract
+  const resultDescription = is_cups_status_eligible
     ? t("GURB_REQUIREMENTS_RESULT_DESCRIPTION_NEW_MEMBER")
     : t("GURB_REQUIREMENTS_RESULT_DESCRIPTION_EXISTING_MEMBER")
 
   const resultRedirectUrl =
     redirectUrl ?? t("GURB_REDIRECT_JOIN_FORM_URL", { gurbCode: gurbCode })
 
-  const resultButtonText = new_contract
+  const resultButtonText = is_cups_status_eligible
     ? t("GURB_REQUIREMENTS_RESULT_BUTTON_TEXT_NEW_MEMBER")
     : t("GURB_REQUIREMENTS_RESULT_BUTTON_TEXT_EXISTING_MEMBER")
 
@@ -45,7 +45,7 @@ const GurbRequirementsResult = ({ values, gurbCode }) => {
 
 GurbRequirementsResult.propTypes = {
   values: PropTypes.shape({
-    new_contract: PropTypes.bool.isRequired,
+    is_cups_status_eligible: PropTypes.bool.isRequired,
     redirectUrl: PropTypes.string,
   }).isRequired,
 }
