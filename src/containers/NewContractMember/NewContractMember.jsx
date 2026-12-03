@@ -296,6 +296,11 @@ const NewContractMemberForm = (props) => {
   }
 
   const handleCreateContract = async (values) => {
+    if (tt === "sponsoredContract" && !values.token) {
+      setShowCreateLeadError(true)
+      return
+    }
+
     trackEvent({
       category: "Send",
       action: "sendNewContractMemberClick",
@@ -309,7 +314,9 @@ const NewContractMemberForm = (props) => {
     setSending(true)
     setSignatureCompleted(false)
 
-    const data = newNormalizeContract(values, gurbCode, owner, lead_tag)
+    const data = newNormalizeContract(values, gurbCode, owner, lead_tag, {
+      tokenType: tt,
+    })
     await createContractLead(data)
       .then((response) => {
         if (response?.state === true) {

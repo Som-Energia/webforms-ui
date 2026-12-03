@@ -65,14 +65,35 @@ describe("Check Attachments (normalize function)", () => {
 })
 
 describe("Check Contract new Form (normalize function)", () => {
-  test("includes the sponsored token from initial values in the payload", () => {
+  test("normalizes a token-sponsored contract with the contract owner", () => {
     const { token } = buildInitialValues("ca", {
       tariff_mode: "periods",
       token: "example-token",
     })
-    const values = { ...newContractCases.sponsored.entryValues, token }
+    const values = {
+      ...newContractCases.sponsored.entryValues,
+      member: { number: "", nif: "" },
+      token,
+    }
+    const result = newNormalizeContract(
+      values,
+      undefined,
+      undefined,
+      undefined,
+      { tokenType: "sponsoredContract" },
+    )
 
-    expect(newNormalizeContract(values).token).toBe("example-token")
+    expect(result).toMatchObject({
+      linked_member: "sponsored",
+      sponsored_member_token: "example-token",
+      contract_owner: {
+        ...normalizeClient(values.new_member),
+        address: normalizeAddress(values.address),
+      },
+    })
+    expect(result).not.toHaveProperty("token")
+    expect(result).not.toHaveProperty("linked_member_info")
+    expect(result).not.toHaveProperty("new_member_info")
   })
 
   test("omits the token when it is not provided", () => {

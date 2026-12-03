@@ -76,7 +76,30 @@ export const normalizeAttachments = (supply_point_attachment, process) => {
   return data
 }
 
-export const newNormalizeContract = (data, gurbCode, owner, lead_tag) => {
+const getLinkedMemberType = (data, isSponsoredContract) => {
+  if (isSponsoredContract) {
+    return "sponsored"
+  }
+
+  if (!data.member.link_member && data.has_member !== "campaign-offer") {
+    return "new_member"
+  }
+
+  if (data.has_member === "member-on") {
+    return "already_member"
+  }
+
+  return "sponsored"
+}
+
+export const newNormalizeContract = (
+  data,
+  gurbCode,
+  owner,
+  lead_tag,
+  { tokenType } = {},
+) => {
+  const isSponsoredContract = tokenType === "sponsoredContract"
   const powers = []
   const powers_max = data.contract.power_type === "power-lower-15kw" ? 2 : 6
   for (var i = 1; i <= powers_max; i++) {
@@ -91,12 +114,7 @@ export const newNormalizeContract = (data, gurbCode, owner, lead_tag) => {
     data.new_member.payment_method === "credit_card" ? "tpv" : "remesa"
 
   const finalContract = {
-    linked_member:
-      data.member.link_member || data.has_member === "campaign-offer"
-        ? data.has_member === "member-on"
-          ? "already_member"
-          : "sponsored"
-        : "new_member",
+    linked_member: getLinkedMemberType(data, isSponsoredContract),
     contract_info: {
       cups: data.cups,
       tariff:
@@ -137,6 +155,7 @@ export const newNormalizeContract = (data, gurbCode, owner, lead_tag) => {
   }
 
   if (
+    isSponsoredContract ||
     (data.has_member !== "member-on" && data.member.link_member) ||
     data.has_member === "campaign-offer"
   ) {
@@ -144,7 +163,9 @@ export const newNormalizeContract = (data, gurbCode, owner, lead_tag) => {
     finalContract["contract_owner"]["address"] = normalizeAddress(data.address)
   }
 
-  if (data.member.link_member || data.has_member === "campaign-offer") {
+  if (isSponsoredContract) {
+    finalContract["sponsored_member_token"] = data.token
+  } else if (data.member.link_member || data.has_member === "campaign-offer") {
     finalContract["linked_member_info"] = {
       vat: data.member.nif,
       code: data.member.number,
@@ -184,9 +205,5 @@ export const newNormalizeContract = (data, gurbCode, owner, lead_tag) => {
   if (lead_tag) {
     finalContract["lead_tag"] = lead_tag
   }
-  if (data.token) {
-    finalContract["token"] = data.token
-  }
-
   return finalContract
 }

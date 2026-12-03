@@ -685,11 +685,7 @@ const AppRoutes = (props) => {
               <PopUpContextProvider>
                 <LoadingContextProvider>
                   <SummaryContextProvider>
-                    <NewContractMemberForm
-                      {...props}
-                      specialCampaign={"NON_MEMBER_CAMPAIGN"}
-                      initStep={2}
-                    />
+                    <NewContractMemberForm {...props} />
                   </SummaryContextProvider>
                 </LoadingContextProvider>
               </PopUpContextProvider>
