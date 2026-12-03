@@ -174,7 +174,8 @@ const Indexada = (props) => {
       })
   }
 
-  const getCommercialName = function (tariff) {
+  // TODO: new-tariff: call the endpoint with all available tariffs!
+  const getCommercialName = (tariff) => {
     let tariff_mapping = {
       "2.0TD_SOM": t("TAR_20TD_SOM"),
       "2.0TD_SOM_INSULAR": t("TAR_20TD_SOM_INSULAR"),
@@ -214,9 +215,9 @@ const Indexada = (props) => {
   const checkCanModifyTariff = async () => {
     try {
       setLoadingTariff(true)
-      let result = await can_modify_tariff(token)
+      let result = await can_modify_tariff(token, result?.data?.target_tariff)
       setLoadingTariff(false)
-      let comercialName = getCommercialName(result?.data?.target_tariff)
+      let comercialName = result?.data?.target_tariff
       setTargetTariff(comercialName)
       setKCoefficient(result?.data?.k_coefficient_eurkwh)
     } catch (error) {
@@ -335,6 +336,7 @@ const Indexada = (props) => {
     />
   )
 
+  // TODO: new-tariff: api gets priceList name. Avoid getCommercialName helper
   const currentTariff = getCommercialName(contractJSON.tariff)
 
   return (

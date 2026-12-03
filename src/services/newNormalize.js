@@ -99,9 +99,13 @@ export const newNormalizeContract = (data, gurbCode, owner, lead_tag) => {
         : "new_member",
     contract_info: {
       cups: data.cups,
+      // TODO: new-tariff: remove tariff
       tariff:
         data.contract.power_type === "power-lower-15kw" ? "2.0TD" : "3.0TD",
+      // TODO: new-tariff: remove is_indexed
       is_indexed: data.contract.tariff_mode === "indexed",
+      // TODO: new-tariff: use pricelist_type naming
+      pricelist_type: data.contract.tariff_mode,
       powers: powers.map((power) => String(Math.round(power * 1000))),
       cups_address: normalizeAddress(data.supply_point_address),
       cnae: data.supply_point.cnae.toString(),

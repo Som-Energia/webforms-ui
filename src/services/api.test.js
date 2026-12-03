@@ -134,7 +134,7 @@ describe("api", () => {
     expect(request.method).toBe("GET")
     expect(request.url).toBe(`${WEBFORMS_API_URL}/data/prices`)
     expect(request.params.toString()).toBe(
-      "tariff=2.0TD&max_power=15&vat=ES123&cnae=9820&city_id=08019&powers=3.45&powers=4.6&pricelist_type=indexed",
+      "tariff=2.0TD&max_power=15&vat=ES123&cnae=9820&city_id=08019&pricelist_type=indexed&powers=3.45&powers=4.6",
     )
   })
 
@@ -152,14 +152,15 @@ describe("api", () => {
       cnae: "9820",
       city_id: "08019",
       powers: [3.45],
+      pricelist_type: "periods",
     })
 
     const request = axios.mock.calls[0][0]
 
     expect(request.params.toString()).toBe(
-      "tariff=2.0TD&max_power=15&vat=ES123&cnae=9820&city_id=08019&powers=3.45",
+      "tariff=2.0TD&max_power=15&vat=ES123&cnae=9820&city_id=08019&pricelist_type=periods&powers=3.45",
     )
-    expect(request.params.has("pricelist_type")).toBe(false)
+    expect(request.params.has("pricelist_type")).toBe(true)
   })
 
   test("API calls fall back to the env-derived base URL when no root dataset is available at import time", async () => {
@@ -882,7 +883,7 @@ describe("api", () => {
     })
     expect(axios).toHaveBeenNthCalledWith(2, {
       method: "POST",
-      url: `${WEBFORMS_API_URL}/procedures/contract_indexed`,
+      url: `${WEBFORMS_API_URL}/procedures/change_contract_price_type`,
       headers: { Authorization: "Bearer indexed-token" },
       data: modifyTariffPayload,
     })
@@ -994,14 +995,17 @@ describe("api", () => {
 
     const { api } = await loadApiModule({ axiosImpl: axios })
 
-    await expect(api.can_modify_tariff("Bearer abc")).resolves.toEqual({
-      allowed: true,
-    })
+    await expect(api.can_modify_tariff("Bearer abc", "3.0TD")).resolves.toEqual(
+      {
+        allowed: true,
+      },
+    )
 
     expect(axios).toHaveBeenCalledWith({
       method: "GET",
-      url: `${WEBFORMS_API_URL}/procedures/can_turn_contract_indexed`,
+      url: `${WEBFORMS_API_URL}/procedures/can_change_contract_price_type`,
       headers: { Authorization: "Bearer abc" },
+      params: { target_tariff_name: "3.0TD" },
     })
   })
 

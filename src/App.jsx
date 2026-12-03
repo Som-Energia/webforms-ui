@@ -543,6 +543,25 @@ const AppRoutes = (props) => {
           }
         />
       ))}
+      {/* TODO: new-tariff: URL suggestion: "/:language/contract/:pricelist_type" */}
+      {["/:language/formulario-contratacion-solar"].map((path) => (
+        <Route
+          key={path}
+          path={path}
+          element={
+            <ThemeWrapper theme={webFormsTheme}>
+              <PopUpContextProvider>
+                <LoadingContextProvider>
+                  <SummaryContextProvider>
+                    <NewContractMemberForm {...props} tariff={"solar"} />
+                  </SummaryContextProvider>
+                </LoadingContextProvider>
+              </PopUpContextProvider>
+            </ThemeWrapper>
+          }
+        />
+      ))}
+
       <Route
         path="/:language/contract/sign/:leadId"
         element={

@@ -225,8 +225,6 @@ export const checkMember = async (number, vat) => {
 }
 
 export const getPrices = async ({
-  tariff,
-  max_power,
   vat,
   cnae,
   city_id,
@@ -235,19 +233,14 @@ export const getPrices = async ({
 }) => {
   const params = new URLSearchParams()
 
-  params.append("tariff", tariff)
-  params.append("max_power", max_power)
   params.append("vat", vat)
   params.append("cnae", cnae)
   params.append("city_id", city_id)
+  params.append("pricelist_type", pricelist_type)
 
   powers?.forEach((power) => {
     params.append("powers", power)
   })
-
-  if (pricelist_type) {
-    params.append("pricelist_type", pricelist_type)
-  }
 
   return axios({
     method: "GET",
@@ -277,7 +270,7 @@ export const getContractSignature = async ({ leadId, cups }) => {
 export const modify_tariff = async (data) => {
   return axios({
     method: "POST",
-    url: `${WEBFORMS_API_URL}/procedures/contract_indexed`,
+    url: `${WEBFORMS_API_URL}/procedures/change_contract_price_type`,
     headers: { Authorization: data.token },
     data: data,
   }).then((response) => {
@@ -285,11 +278,12 @@ export const modify_tariff = async (data) => {
   })
 }
 
-export const can_modify_tariff = async (token) => {
+export const can_modify_tariff = async (token, target_tariff_name) => {
   return axios({
     method: "GET",
-    url: `${WEBFORMS_API_URL}/procedures/can_turn_contract_indexed`,
+    url: `${WEBFORMS_API_URL}/procedures/can_change_contract_price_type`,
     headers: { Authorization: token },
+    params: { target_tariff_name },
   }).then((response) => response?.data)
 }
 
@@ -582,4 +576,27 @@ export const activateLead = async (leadId) => {
     .catch((error) => {
       throw error
     })
+}
+
+/**
+ * Fetches available tariff pricing entries, optionally filtered by region.
+ * Returns the unmodified Axios response; tariff entries are in response.data.data.
+ *
+ * @param {Object} options
+ * @param {string} [options.geoZone] - Region from TariffRegions; sent as geozone.
+ * @param {string} [options.invoice_mode="index"] - Pricing type from TariffTypes.
+ * @returns {Promise<import("axios").AxiosResponse>} API response with tariff entries.
+ */
+export const getAvailableTariffs = ({ geoZone, invoiceMode }) => {
+  const params = new URLSearchParams()
+  // TODO: new-tariff: meet with ERP to determine the correct arg
+  params.append("pricelist_type", invoiceMode ?? "index")
+  if (geoZone) {
+    params.append("geozone", geoZone)
+  }
+
+  return axios({
+    method: "GET",
+    url: `${WEBFORMS_API_URL}/data/tariff_pricing_list?${params.toString()}`,
+  })
 }
