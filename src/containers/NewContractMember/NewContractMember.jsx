@@ -87,13 +87,20 @@ const NewContractMemberForm = (props) => {
   const gurb_id = searchParams.get("gurb_id")
   const owner = searchParams.get("owner")
   const lead_tag = searchParams.get("lead_tag")
+  let token = undefined
+  const tt = searchParams.get("tt")
 
   const [redsysURL, setRedsysURL] = useState("")
   const [redsysData, setRedsysData] = useState()
   const formTPV = useRef(null)
   const formContainer = useRef(null)
-  const { tariff, specialCampaign, initStep, sendSignaturit } = props
+  const { tariff, specialCampaign, sendSignaturit } = props
+  let { initStep } = props
 
+  if (tt === "sponsoredContract") {
+    token = searchParams.get("token")
+    initStep = isNaN(initStep) ? 2 : Number(initStep)
+  }
   const [hasAlert, setHasAlert] = useState(false)
   const [completed, setCompleted] = useState(false)
   const [error, setError] = useState(false)
@@ -105,9 +112,8 @@ const NewContractMemberForm = (props) => {
   const [sending, setSending] = useState(false)
   const [signatureCompleted, setSignatureCompleted] = useState(false)
 
-  const [activeStep, setActiveStep] = useState(
-    initStep ? parseInt(initStep) : 0,
-  )
+  const [initialStep] = useState(initStep ? parseInt(initStep) : 0)
+  const [activeStep, setActiveStep] = useState(initialStep)
   const [validationSteps, setValidationSteps] = useState([
     newContractMemberQuestionValidations,
   ])
@@ -154,8 +160,12 @@ const NewContractMemberForm = (props) => {
   }, [activeStep])
 
   const initialValues = useMemo(
-    () => buildInitialValues(i18n.language, { tariff_mode: tariff }),
-    [i18n.language, tariff],
+    () =>
+      buildInitialValues(i18n.language, {
+        tariff_mode: tariff,
+        token: token,
+      }),
+    [i18n.language, tariff, token],
   )
 
   const validationSchemasLinkMember = [
@@ -286,6 +296,11 @@ const NewContractMemberForm = (props) => {
   }
 
   const handleCreateContract = async (values) => {
+    if (tt === "sponsoredContract" && !values.token) {
+      setShowCreateLeadError(true)
+      return
+    }
+
     trackEvent({
       category: "Send",
       action: "sendNewContractMemberClick",
@@ -299,7 +314,9 @@ const NewContractMemberForm = (props) => {
     setSending(true)
     setSignatureCompleted(false)
 
-    const data = newNormalizeContract(values, gurbCode, owner, lead_tag)
+    const data = newNormalizeContract(values, gurbCode, owner, lead_tag, {
+      tokenType: tt,
+    })
     await createContractLead(data)
       .then((response) => {
         if (response?.state === true) {
@@ -538,6 +555,14 @@ const NewContractMemberForm = (props) => {
       }
     }
 
+    if (tt === "sponsoredContract" && initialStep === 2) {
+      return {
+        ...initialValues,
+        has_member: "member-link",
+        ...(sendSignaturit ? { send_email: true } : {}),
+      }
+    }
+
     if (sendSignaturit) {
       return {
         ...initialValues,
@@ -550,15 +575,20 @@ const NewContractMemberForm = (props) => {
     CampaignNumMember,
     CampaignVAT,
     initialValues,
+    initialStep,
     specialCampaign,
     sendSignaturit,
+    tt,
   ])
 
-  if (
-    Object.keys(formSteps).length === 0 &&
-    specialCampaign === "NON_MEMBER_CAMPAIGN"
-  ) {
-    setValidationSchemaAndSteps("campaign-offer")
+  const isSponsoredContractByToken =
+    tt === "sponsoredContract" && initialStep === 2
+  if (Object.keys(formSteps).length === 0) {
+    if (specialCampaign === "NON_MEMBER_CAMPAIGN") {
+      setValidationSchemaAndSteps("campaign-offer")
+    } else if (isSponsoredContractByToken) {
+      setValidationSchemaAndSteps("member-link")
+    }
   }
 
   return (
@@ -614,7 +644,7 @@ const NewContractMemberForm = (props) => {
                         justifyContent: redsysURL ? "center" : "space-between",
                         alignItems: "center",
                       }}>
-                      {activeStep !== initStep && (
+                      {activeStep !== initialStep && (
                         <Grid item size={{ sm: 2, xs: 12 }}>
                           <PrevButton
                             disabled={
