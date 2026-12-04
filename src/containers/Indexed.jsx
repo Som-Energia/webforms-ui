@@ -175,6 +175,8 @@ const Indexada = (props) => {
   }
 
   // TODO: new-tariff: call the endpoint with all available tariffs!
+  // More context: OV give us tariff and only show old tariff with this method, new tariff give us webforms backend
+  // Parlar-ho amb Eli, el nom ha de ser traduible? Fins a quin punt? Si només traduim el "nom simplificat --> indexada, periodes" seria igual que en la contractació
   const getCommercialName = (tariff) => {
     let tariff_mapping = {
       "2.0TD_SOM": t("TAR_20TD_SOM"),

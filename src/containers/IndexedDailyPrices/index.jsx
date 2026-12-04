@@ -148,6 +148,7 @@ const IndexedDailyPrices = () => {
       return
     }
     // TODO: new-tariff: trackEvent value is correct?
+    // Parlar amb Anna Solà: Com es volen visualitzar les dades de quines tarifes miren la indexada al Plausible, si no ho utilitzem, ho podem treure
     plausible.trackEvent(`IndexedTariffSelectorButton-${selectedTariff.name}`)
     getPrices(selectedTariff)
   }
