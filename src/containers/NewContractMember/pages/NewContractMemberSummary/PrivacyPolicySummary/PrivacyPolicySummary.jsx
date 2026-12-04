@@ -40,7 +40,7 @@ export function PrivacyPolicySummary(props) {
     }
   }
 
-  const isTariffIndexed = false // FIXME: new-tariff: remove when refactorize!
+  const isTariffIndexed = values?.contract?.pricelist_type === "indexed"
   const isMember = values?.has_member !== "member-off"
 
   return (
@@ -144,6 +144,7 @@ export function PrivacyPolicySummary(props) {
           {/*
               TODO: new-tariff: use language and pricelist_type to determine folder
                                 ex. {language}/{pricelist_type} => [ca/indexed]/contract-terms.pdf
+              Parlar-ho amb Eli per veure si es pot estructurar aixi, sino proposar que vagi tot per weblate
           */}
           <PDFLoader
             folder={isTariffIndexed ? "CCGG_indexada" : "CCGG"}
