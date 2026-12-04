@@ -41,6 +41,7 @@ gurbPersonaldata.json
 
 # Environment variables
 .env
+.env.development.local
 
 # bun
 bun*
