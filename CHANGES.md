@@ -1,5 +1,11 @@
 # Change Log
 
+## 8.7.0 2026-12-09
+
+- ADD: Check token in main.jsx
+- ADD: queryParams utils
+- ADD: sponsoredContract conditon in contract form
+
 ## 8.6.7 2026-11-25
 
 - FIX: Normalize email addresses to lowercase before submission new forms while preserving the original input
