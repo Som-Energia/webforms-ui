@@ -673,6 +673,26 @@ const AppRoutes = (props) => {
           />
         ),
       )}
+      {[
+        "/:language/landing/una-mes-aqui",
+        "/:language/landing/una-mas-aqui",
+      ].map((path) => (
+        <Route
+          key={path}
+          path={path}
+          element={
+            <ThemeWrapper theme={webFormsTheme}>
+              <PopUpContextProvider>
+                <LoadingContextProvider>
+                  <SummaryContextProvider>
+                    <NewContractMemberForm {...props} />
+                  </SummaryContextProvider>
+                </LoadingContextProvider>
+              </PopUpContextProvider>
+            </ThemeWrapper>
+          }
+        />
+      ))}
     </Routes>
   )
 }

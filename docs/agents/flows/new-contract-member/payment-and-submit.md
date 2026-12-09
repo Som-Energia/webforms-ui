@@ -23,6 +23,7 @@ El submit final no només envia el formulari: pot acabar en resultat local o en 
 
 - `linked_member` pot acabar sent `already_member`, `sponsored` o `new_member`.
 - `campaign-offer` es normalitza com a cas patrocinat.
+- Amb `tt=sponsoredContract`, el payload envia `linked_member: sponsored`, `sponsored_member_token` i les dades personals a `contract_owner`; no envia `linked_member_info` ni `new_member_info`. Sense token no s'envia el contracte.
 - `has_light` i `previous_holder` determinen el `process` (`A3`, `C1`, `C2`).
 - `has_selfconsumption` decideix si s'envia `self_consumption`.
 - si hi ha adjunts al punt de subministrament, es converteixen a `attachments` amb categoria dependent del procés.
