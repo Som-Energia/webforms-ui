@@ -7,7 +7,6 @@ import {
   checkIbanFormat,
   checkIsTariff20,
   checkIsTariff30,
-  checkIsTariffIndexed,
   checkPhisicalVAT,
   checkVatFormat,
   getNextNBussinesDays,
@@ -104,14 +103,6 @@ describe("Check the utils functions", () => {
 
   test("Should return false with tariff20td for tariff30 checker", () => {
     expect(checkIsTariff30(tariff20td)).toBeFalsy()
-  })
-
-  test("Should return truthy when tariff is indexed", () => {
-    expect(checkIsTariffIndexed(tariff20tdIndexada)).toBeTruthy()
-  })
-
-  test("Should return falsy when tariff is not indexed", () => {
-    expect(checkIsTariffIndexed(tariff20td)).toBeFalsy()
   })
 })
 
@@ -718,6 +709,22 @@ describe("Check Contract Form (normalize function)", () => {
     )
   })
 
+  test.each(["indexed", "periods", "solar"])(
+    "Normalize Contract data preserves pricelist_type %s",
+    (pricelist_type) => {
+      const values = clone(contractCases.with20.entryValues)
+      values.contract.pricelist_type = pricelist_type
+      const normalized = normalizeContract(values)
+      expect(normalized.pricelist_type).toBe(pricelist_type)
+      expect(normalized).not.toHaveProperty("is_indexed")
+      if (pricelist_type === "indexed") {
+        expect(normalized.indexed_specific_terms_accepted).toBe(true)
+      } else {
+        expect(normalized).not.toHaveProperty("indexed_specific_terms_accepted")
+      }
+    },
+  )
+
   test("Normalize Contract data builds a juridic contract owner and includes indexed terms acceptance", () => {
     const values = clone(contractCases.with20.entryValues)
 
@@ -737,12 +744,12 @@ describe("Check Contract Form (normalize function)", () => {
     values.holder.phone1 = "933000000"
     values.holder.phone2 = "934000000"
     values.holder.language = "es_ES"
-    values.contract.isIndexed = true
+    values.contract.pricelist_type = "indexed"
     values.contract.has_service = true
     values.holder.previous_holder = false
 
     expect(normalizeContract(values)).toMatchObject({
-      is_indexed: true,
+      pricelist_type: "indexed",
       process: "C2",
       indexed_specific_terms_accepted: true,
       owner_is_member: false,

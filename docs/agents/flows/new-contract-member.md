@@ -90,6 +90,11 @@ submit `newContract()`
 ## Riscos reals
 
 - La prop `pricelist_type` inicialitza `values.contract.pricelist_type` i alimenta el resum, la consulta de preus i el payload final. La tarifa d'acces (`2.0TD` o `3.0TD`) es calcula al resum segons `power_type`; el payload ja no envia `tariff` ni `is_indexed`.
+- Les rutes de contractacio es declaren per modalitat a `newContractRoutes` (`App.jsx`), amb aliases antics i `/:language/contract/new/{modalitat}`. Les landings compartides mantenen periodes, que era la primera ruta coincident; ja no es dupliquen sota indexada.
+- `UnifiedContractForm` adapta `data-contract-tariff` a `pricelist_type`, conservant el valor per defecte indexat de les landings existents. Les props `pricelist_type` o `pricelistType` (injectada des de `data-pricelist-type`) tenen prioritat, en aquest ordre.
+- Els documents legals de contractacio, canvi de titular i canvi de tarifa comparteixen `getPricelistTerms()`. Solar manté el document general existent, pendent de confirmar-ne els requisits especifics; no s'ha d'interpretar com a modalitat periodes.
+- Una resposta de preus buida nomes mostra l'explicacio d'indexada si la modalitat es `indexed`; un error API es mostra com a error, no com a absencia de preus.
+- El normalitzador antic `normalizeContract()` tambe consumeix i emet `pricelist_type`, sense `isIndexed`/`is_indexed`. Ja no hi ha cap inferencia de modalitat a partir del nom comercial amb `checkIsTariffIndexed()`.
 - Desalinear `activeStep`, noms de passos i schemas.
 - Canviar `initialValues` sense tocar resum o payload final.
 - Trencar branques de soci vinculat o autoconsum.

@@ -318,7 +318,7 @@ export const normalizeContract = (contract) => {
   finalContract.member_number = contract?.member?.number
   finalContract.member_vat = contract?.member?.vat
   finalContract.cups = contract?.supply_point?.cups
-  finalContract.is_indexed = contract?.contract?.isIndexed
+  finalContract.pricelist_type = contract?.contract?.pricelist_type
   finalContract.tariff = contract?.contract?.rate
 
   const rates = getRates()
@@ -411,7 +411,7 @@ export const normalizeContract = (contract) => {
 
   finalContract.attachments = contract?.supply_point?.attachments
   finalContract.general_contract_terms_accepted = contract?.terms_accepted
-  if (contract?.contract?.isIndexed) {
+  if (contract?.contract?.pricelist_type === "indexed") {
     finalContract.indexed_specific_terms_accepted = contract?.terms_accepted
   }
   finalContract.particular_contract_terms_accepted =
@@ -686,10 +686,6 @@ export const checkIsTariff30 = (tariff) => {
   const regex = new RegExp(/^[\w\s]*(3\.0)\w*/g)
   return regex.test(tariff)
 }
-export const checkIsTariffIndexed = (tariff) => {
-  return tariff.toLowerCase().match(/ndex/)
-}
-
 export const isHomeOwnerCommunityNif = (nif) => {
   return /^H/.test(nif)
 }

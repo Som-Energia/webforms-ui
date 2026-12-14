@@ -134,9 +134,8 @@ Cypress.Commands.add('powerChoice', (choice) => {
   cy.get('[data-cy=next]').click()
 })
 
-Cypress.Commands.add('chooseTariff', (isIndexed = true) => {
-  const optionValue = isIndexed ? 'indexed' : 'periods'
-  cy.get('[data-cy="tariffMode"]').get(`[data-cy="${optionValue}"]`).click()
+Cypress.Commands.add('chooseTariff', (pricelistType = 'indexed') => {
+  cy.get('[data-cy="tariffMode"]').get(`[data-cy="${pricelistType}"]`).click()
 
   cy.get('[data-cy=next]').click()
 })
@@ -147,4 +146,3 @@ Cypress.Commands.add('prices', (prices)=> {
     body: prices
   })
 })
-

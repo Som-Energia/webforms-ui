@@ -70,7 +70,7 @@ const base = {
             "phases": "",
             "fare": "",
             "moreThan15Kw": false,
-            "isIndexed": ""
+            "pricelist_type": ""
         },
         "member": {
             "number": "",
@@ -178,7 +178,7 @@ const withSelfConsumption = {
             "phases": "",
             "moreThan15Kw": false,
             "has_service": true,
-            "isIndexed": false
+            "pricelist_type": "periods"
         },
         "member": {
             "number": "38434",
@@ -219,7 +219,7 @@ const withSelfConsumption = {
         "member_number": "38434",
         "member_vat": "40323835M",
         "cups": "ES0396498453925524CM",
-        "is_indexed": false,
+        "pricelist_type": "periods",
         "tariff": "2.0TD",
         "power_p1": "4400",
         "power_p2": "8000",
@@ -315,7 +315,7 @@ const withCUPSNoService = {
             "phases": "mono",
             "moreThan15Kw": false,
             "has_service": false,
-            "isIndexed": false
+            "pricelist_type": "periods"
         },
         "member": {
             "number": "38434",
@@ -356,7 +356,7 @@ const withCUPSNoService = {
         "member_number": "38434",
         "member_vat": "40323835M",
         "cups": "ES0396498453925524CM",
-        "is_indexed": false,
+        "pricelist_type": "periods",
         "tariff": "2.0TD",
         "power_p1": "4400",
         "power_p2": "8000",
@@ -447,7 +447,7 @@ const with30TD = {
             "power4": "12",
             "power5": "14",
             "power6": "16",
-            "isIndexed": false
+            "pricelist_type": "periods"
         },
         "member": {
             "number": "38434",
@@ -488,7 +488,7 @@ const with30TD = {
         "member_number": "38434",
         "member_vat": "40323835M",
         "cups": "ES0396498453925524CM",
-        "is_indexed": false,
+        "pricelist_type": "periods",
         "tariff": "3.0TD",
         "power_p1": "4400",
         "power_p2": "8000",
@@ -580,7 +580,7 @@ const with20 = {
             "phases": "",
             "moreThan15Kw": false,
             "has_service": true,
-            "isIndexed": false
+            "pricelist_type": "periods"
         },
         "member": {
             "number": "38434",
@@ -621,7 +621,7 @@ const with20 = {
         "member_number": "38434",
         "member_vat": "40323835M",
         "cups": "ES0396498453925524CM",
-        "is_indexed": false,
+        "pricelist_type": "periods",
         "tariff": "2.0TD",
         "power_p1": "4400",
         "power_p2": "8000",

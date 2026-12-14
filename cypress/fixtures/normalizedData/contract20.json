@@ -7,7 +7,7 @@
   "cups_state_id": 20,
   "donation": true,
   "general_contract_terms_accepted": true,
-  "is_indexed": false,
+  "pricelist_type": "periods",
   "member_number": "38434",
   "member_vat": "40323835M",
   "owner_is_member": true,
