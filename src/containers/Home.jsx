@@ -38,6 +38,10 @@ const options = [
     href: `${language}/cooperativa/formulario-asociarse`,
   },
   {
+    title: "Holder Change",
+    href: `${language}/tramits/canvi-titular`,
+  },
+  {
     title: "Preus indexats diaris",
     href: `${language}/servicios/tendencia-de-los-precios`,
   },
@@ -48,7 +52,6 @@ const options = [
   },
   { title: "Baixa punt de suministrament", href: "/cancellation" },
   { title: "Confirmament de baixa", href: "/cancellation/confirm" },
-  { title: "Canvi de titular", href: "/holder-change" },
   { title: "Modificació contractual", href: "/modify-contract" },
   { title: "Modificació Tarifa Indexada", href: "/contract/indexed" },
   { title: "Generation kwh", href: "/investments/investments-kwh" },

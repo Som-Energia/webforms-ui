@@ -36,7 +36,6 @@ const CancellationConfirm = lazy(
   () => import("./containers/CancellationConfirm"),
 )
 const D1Detail = lazy(() => import("./containers/D1Detail"))
-const HolderChange = lazy(() => import("./containers/HolderChange"))
 const Failure = lazy(() => import("./containers/Failure"))
 const Success = lazy(() => import("./containers/Success"))
 const ModifyContract = lazy(() => import("./containers/ModifyContract"))
@@ -61,6 +60,9 @@ const NewContractMemberSignatureStandalone = lazy(
 const NewMemberForm = lazy(() => import("./containers/NewMember/NewMember"))
 const GurbContractPaymentSuccessful = lazy(
   () => import("./containers/Gurb/pages/Gurb/GurbContractPaymentSuccessful"),
+)
+const NewHolderChangeForm = lazy(
+  () => import("./containers/NewHolderChange/NewHolderChange"),
 )
 
 const AppRoutes = (props) => {
@@ -165,23 +167,6 @@ const AppRoutes = (props) => {
           </ThemeWrapper>
         }
       />
-      <Route
-        path="/holder-change"
-        element={
-          <ThemeWrapper theme={oldWebFormsTheme}>
-            <HolderChange {...props} />
-          </ThemeWrapper>
-        }
-      />
-      <Route
-        path="/:language/change-ownership/"
-        element={
-          <ThemeWrapper theme={oldWebFormsTheme}>
-            <HolderChange {...props} />
-          </ThemeWrapper>
-        }
-      />
-
       {[
         "/:language/serveis/tendencia-dels-preus",
         "/:language/servicios/tendencia-de-los-precios",
@@ -686,6 +671,27 @@ const AppRoutes = (props) => {
                 <LoadingContextProvider>
                   <SummaryContextProvider>
                     <NewContractMemberForm {...props} />
+                  </SummaryContextProvider>
+                </LoadingContextProvider>
+              </PopUpContextProvider>
+            </ThemeWrapper>
+          }
+        />
+      ))}
+      {[
+        "/:language/tramits/canvi-titular",
+        "/:language/tramites/cambio-titular",
+        "/:language/tramiteak/titularra-aldatzea",
+      ].map((path) => (
+        <Route
+          key={path}
+          path={path}
+          element={
+            <ThemeWrapper theme={webFormsTheme}>
+              <PopUpContextProvider>
+                <LoadingContextProvider>
+                  <SummaryContextProvider>
+                    <NewHolderChangeForm {...props} />
                   </SummaryContextProvider>
                 </LoadingContextProvider>
               </PopUpContextProvider>
