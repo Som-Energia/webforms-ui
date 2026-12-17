@@ -1,7 +1,8 @@
 # Change Log
 
-## Unreleased
+## 9.0.0 2026-12-17
 
+- NEW: holder change form
 - REF: clean all old and unused files about holder change
 
 ## 8.7.0 2026-12-09
