@@ -274,6 +274,7 @@ const NewHolderChangeForm = () => {
 
   return (
     <Container
+      ref={formContainer}
       data-cy="holder-change-form"
       aria-label="holder-change-form"
       maxWidth="md"

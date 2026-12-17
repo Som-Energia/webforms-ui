@@ -23,16 +23,13 @@ const NewHolderChangeEspecialCases = ({ ...props }) => {
     setValues((previousValues) => ({
       ...previousValues,
       especial_cases: value,
-      supply_point:
-        value !== "reason_holder_change"
-          ? {
-              ...previousValues.supply_point,
-              attachments_reason_merge: [],
-              attachments_reason_death: [],
-              attachments_reason_electrodep: [],
-              attachments_reason_electrodep_census: [],
-            }
-          : previousValues.supply_point,
+      supply_point: {
+        ...previousValues.supply_point,
+        attachments_reason_merge: [],
+        attachments_reason_death: [],
+        attachments_reason_electrodep: [],
+        attachments_reason_electrodep_census: [],
+      },
       new_member: {
         ...previousValues.new_member,
         payment_method:
