@@ -30,7 +30,11 @@ vi.mock("../../../../components/Chooser/Chooser", () => ({
           {id}
         </button>
       ))}
-      <button onClick={() => handleChange("solar-tariff")}>Invalid</button>
+      {["solar-tariff", "future-tariff", ""].map((id) => (
+        <button key={id} onClick={() => handleChange(id)}>
+          Invalid {id || "empty"}
+        </button>
+      ))}
     </div>
   )),
 }))
@@ -39,7 +43,7 @@ describe("GURB tariff referrals", () => {
   beforeEach(() => vi.clearAllMocks())
 
   test.each(["periods", "indexed"])(
-    "selects the configured %s link",
+    "selects the original %s link and preserves the GURB code",
     (type) => {
       const setFieldValue = vi.fn()
       render(<GurbRequirementsTariffSelection setFieldValue={setFieldValue} />)
@@ -54,22 +58,29 @@ describe("GURB tariff referrals", () => {
     },
   )
 
-  test("offers only verified tariffs and ignores invalid selections", () => {
-    const setFieldValue = vi.fn()
-    render(<GurbRequirementsTariffSelection setFieldValue={setFieldValue} />)
-    expect(Chooser.mock.calls.at(-1)[0].options.map(({ id }) => id)).toEqual([
-      "periods-tariff",
-      "indexed-tariff",
-    ])
+  test.each(["solar-tariff", "future-tariff", ""])(
+    "offers only periods and indexed, ignoring selection %s",
+    (optionId) => {
+      const setFieldValue = vi.fn()
+      render(<GurbRequirementsTariffSelection setFieldValue={setFieldValue} />)
+      expect(Chooser.mock.calls.at(-1)[0].options.map(({ id }) => id)).toEqual([
+        "periods-tariff",
+        "indexed-tariff",
+      ])
 
-    fireEvent.click(screen.getByRole("button", { name: "Invalid" }))
-    expect(setFieldValue).not.toHaveBeenCalled()
-    expect(Chooser.mock.calls.at(-1)[0].value).toBeNull()
+      fireEvent.click(
+        screen.getByRole("button", { name: `Invalid ${optionId || "empty"}` }),
+      )
+      expect(setFieldValue).not.toHaveBeenCalled()
+      expect(Chooser.mock.calls.at(-1)[0].value).toBeNull()
 
-    fireEvent.click(screen.getByRole("button", { name: "periods-tariff" }))
-    setFieldValue.mockClear()
-    fireEvent.click(screen.getByRole("button", { name: "Invalid" }))
-    expect(setFieldValue).not.toHaveBeenCalled()
-    expect(Chooser.mock.calls.at(-1)[0].value).toBe("periods-tariff")
-  })
+      fireEvent.click(screen.getByRole("button", { name: "periods-tariff" }))
+      setFieldValue.mockClear()
+      fireEvent.click(
+        screen.getByRole("button", { name: `Invalid ${optionId || "empty"}` }),
+      )
+      expect(setFieldValue).not.toHaveBeenCalled()
+      expect(Chooser.mock.calls.at(-1)[0].value).toBe("periods-tariff")
+    },
+  )
 })

@@ -19,7 +19,6 @@ const GurbRequirementsTariffSelection = (props) => {
   const options = [
     {
       id: "periods-tariff",
-      linkKey: "GURB_REQUIREMENTS_RESULT_BUTTON_LINK_PERIODS_TARIFF",
       icon: <HandshakeIcon />,
       textHeader: t(
         "GURB_REQUIREMENTS_FORM_FINISH_WITHOUT_CONTRACT_PERIODS_TARIFF",
@@ -30,7 +29,6 @@ const GurbRequirementsTariffSelection = (props) => {
     },
     {
       id: "indexed-tariff",
-      linkKey: "GURB_REQUIREMENTS_RESULT_BUTTON_LINK_INDEXED_TARIFF",
       icon: <CommunityIcon />,
       textHeader: t(
         "GURB_REQUIREMENTS_FORM_FINISH_WITHOUT_CONTRACT_INDEXED_TARIFF",
@@ -44,13 +42,19 @@ const GurbRequirementsTariffSelection = (props) => {
   useSyncLanguage(language)
 
   const handleTariffQuestion = (optionId) => {
-    const option = options.find(({ id }) => id === optionId)
-    if (!option) return
+    if (optionId !== "periods-tariff" && optionId !== "indexed-tariff") return
 
     setSelectedOption(optionId)
 
     const baseUrl = t("SOMENERGIA_BASE_URL")
-    const redirectUrl = baseUrl + t(option.linkKey, { gurbCode })
+    const redirectUrl =
+      baseUrl +
+      t(
+        optionId === "periods-tariff"
+          ? "GURB_REQUIREMENTS_RESULT_BUTTON_LINK_PERIODS_TARIFF"
+          : "GURB_REQUIREMENTS_RESULT_BUTTON_LINK_INDEXED_TARIFF",
+        { gurbCode },
+      )
     setFieldValue("redirectUrl", redirectUrl)
   }
 

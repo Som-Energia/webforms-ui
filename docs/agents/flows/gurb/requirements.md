@@ -24,7 +24,7 @@ Els índexs de la navegació estan centralitzats a `GURB_REQUIREMENTS_FORM_SUBST
 
 El camí important no és només "no compleix". Si el flux determina `new_contract === true`, el resultat no envia a `join` directament, sinó a la contractació (`periods` o `indexed`) amb el `gurb-code` incrustat a la URL.
 
-Les opcions i les seves claus d'enllac es resolen per configuracio explicita, sense considerar qualsevol opcio desconeguda com a indexada. L'oferta de Gurb continua limitada a les modalitats verificades (`periods` i `indexed`); afegir solar requereix confirmar-ne l'elegibilitat.
+Gurb nomes ofereix les dues modalitats originals: periodes (`periods-tariff`) i indexada (`indexed-tariff`). Cada seleccio resol directament el seu enllac de contractacio i conserva `gurb-code`; qualsevol altra seleccio s'ignora, sense modificar la URL ni l'opcio anterior. No participa en la generalitzacio de noves modalitats de contractacio. El helper Cypress `chooseTariffGURB(isIndexed)` torna a seleccionar entre aquestes dues opcions.
 
 Des d'aquí la persona surt temporalment de Gurb, però no perd el context perquè després la contractació el reutilitza.
 
