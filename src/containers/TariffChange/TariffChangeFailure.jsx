@@ -9,7 +9,7 @@ import Box from "@mui/material/Box"
 import StepHeader from "../../components/OldComponents/StepHeader"
 import { useSyncLanguage } from "../../hooks/useTranslateOptions"
 import Result from "../Result"
-import indexedErrorText from "./IndexedError"
+import tariffChangeErrorText from "./tariffChangeError"
 
 function Failure(props) {
   const { language } = useParams()
@@ -44,7 +44,7 @@ function Failure(props) {
           mode={"failure"}
           {...props}
           title={t("FAILURE_TEXT")}
-          description={indexedErrorText(t, error.code, error.data)}
+          description={tariffChangeErrorText(t, error.code, error.data)}
         />
       </Box>
     </>

@@ -1,6 +1,7 @@
 /// <reference types="cypress" />
 
 const SUCCESS_TITLE = "Has sol·licitat la tarifa:"
+const TARGET_TARIFF_NAME = "2.0TD_SOM"
 
 
 describe('Modify Tariff', () => {
@@ -10,7 +11,6 @@ describe('Modify Tariff', () => {
   })
   beforeEach(() => {
 
-    cy.visit('/ca/contract/indexed')
     cy.intercept('GET', '/ping', {
       statusCode: 200,
       body: {
@@ -19,24 +19,26 @@ describe('Modify Tariff', () => {
       }
     })
 
-    cy.intercept('GET', '/procedures/can_turn_contract_indexed', {
+    cy.intercept('GET', '/procedures/can_change_contract_price_type*', {
       statusCode: 200,
       body: {
         data: {
           k_coefficient_eurkwh: null,
-          target_tariff: "2.0TD_SOM"
+          target_tariff: TARGET_TARIFF_NAME
         }
       },
-    });
+    }).as('canChangeTariff')
 
-    cy.intercept('POST', '/procedures/contract_indexed', {
+    cy.intercept('POST', '/procedures/change_contract_price_type', {
       statusCode: 200,
       body: {
         data: {
           status: "OK"
         }
       }
-    })
+    }).as('changeTariff')
+
+    cy.visit(`/ca/contract/tariff/indexed/${TARGET_TARIFF_NAME}`)
 
   })
 
@@ -52,6 +54,10 @@ describe('Modify Tariff', () => {
 
       cy.get('[data-cy="next"]').click()
 
+      cy.wait('@canChangeTariff')
+        .its('request.query.target_tariff_name')
+        .should('eq', TARGET_TARIFF_NAME)
+
       cy.get('[data-cy="next"]').click()
 
       cy.get('[id=change-tarif-terms-check]').click()
@@ -61,9 +67,19 @@ describe('Modify Tariff', () => {
 
       cy.get('[id=terms-dialog-accept-btn]').click()
 
-      cy.get('[id=change-tariff-indexada-terms-check]').click()
+      cy.get('[id=change-tariff-particular-terms-check]').click()
+
+      cy.get('body').then(($body) => {
+        if ($body.find('#change-tariff-pilot-terms-check').length) {
+          cy.get('[id=change-tariff-pilot-terms-check]').click()
+        }
+      })
 
       cy.get('[id=tariff-change-submit]').click()
+
+      cy.wait('@changeTariff')
+        .its('request.body.target_tariff_name')
+        .should('eq', TARGET_TARIFF_NAME)
 
       cy.get('[id=success-page-title]').should(
         'contain',

@@ -120,8 +120,6 @@ describe("api", () => {
     const { api } = await loadApiModule({ axiosImpl: axios })
 
     await api.getPrices({
-      tariff: "2.0TD",
-      max_power: 15,
       vat: "ES123",
       cnae: "9820",
       city_id: "08019",
@@ -134,34 +132,35 @@ describe("api", () => {
     expect(request.method).toBe("GET")
     expect(request.url).toBe(`${WEBFORMS_API_URL}/data/prices`)
     expect(request.params.toString()).toBe(
-      "tariff=2.0TD&max_power=15&vat=ES123&cnae=9820&city_id=08019&pricelist_type=indexed&powers=3.45&powers=4.6",
+      "vat=ES123&cnae=9820&city_id=08019&pricelist_type=indexed&powers=3.45&powers=4.6",
     )
   })
 
-  test("getPrices omits pricelist_type when it is not provided", async () => {
-    const axios = vi.fn().mockResolvedValue({ data: { ok: true } })
-    axios.CancelToken = { source: vi.fn() }
-    axios.all = vi.fn()
+  test.each(["periods", "solar"])(
+    "getPrices forwards pricelist_type %s",
+    async (pricelist_type) => {
+      const axios = vi.fn().mockResolvedValue({ data: { ok: true } })
+      axios.CancelToken = { source: vi.fn() }
+      axios.all = vi.fn()
 
-    const { api } = await loadApiModule({ axiosImpl: axios })
+      const { api } = await loadApiModule({ axiosImpl: axios })
 
-    await api.getPrices({
-      tariff: "2.0TD",
-      max_power: 15,
-      vat: "ES123",
-      cnae: "9820",
-      city_id: "08019",
-      powers: [3.45],
-      pricelist_type: "periods",
-    })
+      await api.getPrices({
+        vat: "ES123",
+        cnae: "9820",
+        city_id: "08019",
+        powers: [3.45],
+        pricelist_type,
+      })
 
-    const request = axios.mock.calls[0][0]
+      const request = axios.mock.calls[0][0]
 
-    expect(request.params.toString()).toBe(
-      "tariff=2.0TD&max_power=15&vat=ES123&cnae=9820&city_id=08019&pricelist_type=periods&powers=3.45",
-    )
-    expect(request.params.has("pricelist_type")).toBe(true)
-  })
+      expect(request.params.toString()).toBe(
+        `vat=ES123&cnae=9820&city_id=08019&pricelist_type=${pricelist_type}&powers=3.45`,
+      )
+      expect(request.params.has("pricelist_type")).toBe(true)
+    },
+  )
 
   test("API calls fall back to the env-derived base URL when no root dataset is available at import time", async () => {
     const axios = vi.fn().mockResolvedValue({ data: { ok: true } })
@@ -858,26 +857,28 @@ describe("api", () => {
     })
   })
 
-  test("holderChange and modify_tariff POST their payloads while preserving the current auth shape", async () => {
+  test("holderChange and changeContractTariff POST their payloads while preserving the current auth shape", async () => {
     const axios = vi
       .fn()
       .mockResolvedValueOnce({ data: { changed: true } })
-      .mockResolvedValueOnce({ data: { indexed: true } })
+      .mockResolvedValueOnce({ data: { changed: true } })
     axios.CancelToken = { source: vi.fn() }
     axios.all = vi.fn()
 
     const { api } = await loadApiModule({ axiosImpl: axios })
     const holderChangePayload = { contract_id: 10, holder_name: "Ada Lovelace" }
     const modifyTariffPayload = {
-      token: "Bearer indexed-token",
-      tariff: "2.0TD",
+      token: "Bearer tariff-token",
+      target_tariff_name: "Solar 2.0TD",
     }
 
     await expect(api.holderChange(holderChangePayload)).resolves.toEqual({
       changed: true,
     })
-    await expect(api.modify_tariff(modifyTariffPayload)).resolves.toEqual({
-      indexed: true,
+    await expect(
+      api.changeContractTariff(modifyTariffPayload),
+    ).resolves.toEqual({
+      changed: true,
     })
 
     expect(axios).toHaveBeenNthCalledWith(1, {
@@ -888,7 +889,7 @@ describe("api", () => {
     expect(axios).toHaveBeenNthCalledWith(2, {
       method: "POST",
       url: `${WEBFORMS_API_URL}/procedures/change_contract_price_type`,
-      headers: { Authorization: "Bearer indexed-token" },
+      headers: { Authorization: "Bearer tariff-token" },
       data: modifyTariffPayload,
     })
   })
@@ -992,18 +993,18 @@ describe("api", () => {
     ).rejects.toBe(error)
   })
 
-  test("can_modify_tariff sends the authorization header on the indexed eligibility endpoint", async () => {
+  test("canChangeContractTariff sends the authorization header and explicit destination", async () => {
     const axios = vi.fn().mockResolvedValue({ data: { allowed: true } })
     axios.CancelToken = { source: vi.fn() }
     axios.all = vi.fn()
 
     const { api } = await loadApiModule({ axiosImpl: axios })
 
-    await expect(api.can_modify_tariff("Bearer abc", "3.0TD")).resolves.toEqual(
-      {
-        allowed: true,
-      },
-    )
+    await expect(
+      api.canChangeContractTariff("Bearer abc", "3.0TD"),
+    ).resolves.toEqual({
+      allowed: true,
+    })
 
     expect(axios).toHaveBeenCalledWith({
       method: "GET",

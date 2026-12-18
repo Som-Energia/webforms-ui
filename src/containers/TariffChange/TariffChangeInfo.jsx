@@ -5,7 +5,7 @@ import Box from "@mui/material/Box"
 import Card from "../../components/oficinavirtual/Card"
 import Header from "../../components/oficinavirtual/Header"
 
-const IndexedInfo = ({ title, desc }) => {
+const TariffChangeInfo = ({ title, desc }) => {
   return (
     <Box
       sx={{
@@ -19,4 +19,4 @@ const IndexedInfo = ({ title, desc }) => {
   )
 }
 
-export default IndexedInfo
+export default TariffChangeInfo

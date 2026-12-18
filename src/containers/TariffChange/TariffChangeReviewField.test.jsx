@@ -1,13 +1,13 @@
 import { render, screen } from "@testing-library/react"
 
-import IndexedReviewField from "./IndexedReviewField"
+import TariffChangeReviewField from "./TariffChangeReviewField"
 
 describe("Test that it correctly renders", () => {
   const mockLabel = "MOCK LABEL"
   const mockValue = "MOCK VALUE"
 
   test("The component render properly all texts", () => {
-    render(<IndexedReviewField label={mockLabel} value={mockValue} />)
+    render(<TariffChangeReviewField label={mockLabel} value={mockValue} />)
     const labelElement = screen.getByText(mockLabel)
     const valueElement = screen.getByText(mockValue)
     expect(labelElement).toBeInTheDocument()
@@ -15,7 +15,7 @@ describe("Test that it correctly renders", () => {
   })
 
   test("The component render properly without label", () => {
-    render(<IndexedReviewField value={mockValue} />)
+    render(<TariffChangeReviewField value={mockValue} />)
     const labelElement = screen.queryByText(mockLabel)
     const valueElement = screen.getByText(mockValue)
     expect(labelElement).toBeNull()
@@ -23,7 +23,7 @@ describe("Test that it correctly renders", () => {
   })
 
   test("The component render properly without value", () => {
-    render(<IndexedReviewField label={mockLabel} />)
+    render(<TariffChangeReviewField label={mockLabel} />)
     const labelElement = screen.getByText(mockLabel)
     const valueElement = screen.queryByText(mockValue)
     expect(labelElement).toBeInTheDocument()

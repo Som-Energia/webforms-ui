@@ -11,7 +11,9 @@ import Typography from "@mui/material/Typography"
 import Header from "../../components/oficinavirtual/Header"
 import PDFLoader from "../../components/PDFLoader/PDFLoader"
 import TermsDialog from "../../components/TermsDialog"
-import IndexedReviewField from "./IndexedReviewField"
+import { getPricelistTerms } from "../../utils/pricelistTerms"
+import { tariffChangeConfig } from "./tariffChange.config"
+import TariffChangeReviewField from "./TariffChangeReviewField"
 
 const customStyles = {
   root: {
@@ -50,25 +52,25 @@ const customStyles = {
   },
 }
 
-const IndexedReviewData = (props) => {
+const TariffChangeReviewData = (props) => {
   const { t } = useTranslation()
 
   let {
     contractValues,
     values,
     open,
-    indexadaTermsAccepted,
-    handleIndexadaLegalTermsAccepted,
-    indexadaLegalTermsAccepted,
+    handlePilotTermsAccepted,
     handleClick,
     handleAccept,
     handleClose,
-    handleIndexadaTermsAccepted,
+    handleParticularTermsAccepted,
     targetTariff,
     isTariff20,
-    isTariffIndexed,
-    isIndexedPilotOngoing,
+    pricelistType,
+    requiresPilotTerms,
   } = props
+  const config = tariffChangeConfig[pricelistType]
+  const terms = getPricelistTerms(pricelistType)
   const powers = JSON.parse(contractValues.powers)
 
   return (
@@ -85,17 +87,17 @@ const IndexedReviewData = (props) => {
           <Typography sx={customStyles.sectionTitle} variant="h6">
             {t("SUMMARY_GROUP_PROCESS")}
           </Typography>
-          <IndexedReviewField value={t("PROCESS_TYPE_TARIFF_CHANGE")} />
+          <TariffChangeReviewField value={t("PROCESS_TYPE_TARIFF_CHANGE")} />
         </Grid>
         <Grid item xs={12} sm={6}>
           <Typography sx={customStyles.sectionTitle} variant="h6">
             {t("SUPPLYPOINT")}
           </Typography>
-          <IndexedReviewField
+          <TariffChangeReviewField
             label={t("CUPS_LABEL")}
             value={contractValues?.cups}
           />
-          <IndexedReviewField
+          <TariffChangeReviewField
             label={t("ADDRESS")}
             value={contractValues?.address}
           />
@@ -106,8 +108,11 @@ const IndexedReviewData = (props) => {
           <Typography sx={customStyles.sectionTitle} variant="h6">
             {t("HOLDER")}
           </Typography>
-          <IndexedReviewField label={"NIF"} value={contractValues?.owner_vat} />
-          <IndexedReviewField
+          <TariffChangeReviewField
+            label={"NIF"}
+            value={contractValues?.owner_vat}
+          />
+          <TariffChangeReviewField
             label={t("NAME")}
             value={contractValues?.owner_name}
           />
@@ -121,15 +126,15 @@ const IndexedReviewData = (props) => {
           </Typography>
 
           <>
-            <IndexedReviewField
+            <TariffChangeReviewField
               label={t("PHONE")}
               value={contractValues?.owner_phone}
             />
-            <IndexedReviewField
+            <TariffChangeReviewField
               label={t("EMAIL")}
               value={contractValues?.owner_email}
             />
-            <IndexedReviewField
+            <TariffChangeReviewField
               label={t("LANGUAGE")}
               value={contractValues?.language}
             />
@@ -140,15 +145,15 @@ const IndexedReviewData = (props) => {
           <Typography sx={customStyles.sectionTitle} variant="h6">
             {t("SUMMARY_GROUP_TECHNICAL")}
           </Typography>
-          <IndexedReviewField label={t("FARE")} value={targetTariff} />
+          <TariffChangeReviewField label={t("FARE")} value={targetTariff} />
           <Box id="tarif_powers">
             {isTariff20 ? (
               <>
-                <IndexedReviewField
+                <TariffChangeReviewField
                   label={t("PEAK")}
                   value={powers[0].power.replaceAll('"', "")}
                 />
-                <IndexedReviewField
+                <TariffChangeReviewField
                   label={t("VALLEY")}
                   value={powers[1].power.replaceAll('"', "")}
                 />
@@ -157,7 +162,7 @@ const IndexedReviewData = (props) => {
               <>
                 {powers.map((element) => {
                   return (
-                    <IndexedReviewField
+                    <TariffChangeReviewField
                       key={element.value}
                       label={element.value}
                       value={element.power.replaceAll('"', "")}
@@ -175,8 +180,11 @@ const IndexedReviewData = (props) => {
           <Typography sx={customStyles.sectionTitle} variant="h6">
             {t("SUMMARY_GROUP_PAYMENT")}
           </Typography>
-          <IndexedReviewField label={t("IBAN")} value={contractValues?.iban} />
-          <IndexedReviewField
+          <TariffChangeReviewField
+            label={t("IBAN")}
+            value={contractValues?.iban}
+          />
+          <TariffChangeReviewField
             label={t("VOLUNTARY_CENT")}
             value={contractValues?.donation ? "Sí" : "No"}
           />
@@ -200,12 +208,8 @@ const IndexedReviewData = (props) => {
           maxWidth="lg"
           sx={{ height: "100dvh", overflowY: "hidden", padding: 0 }}>
           <PDFLoader
-            folder={isTariffIndexed ? "CCGG" : "CCGG_indexada"}
-            documentName={
-              isTariffIndexed
-                ? t("general-contract-terms")
-                : t("general-and-indexed-specific-terms")
-            }
+            folder={terms.folder}
+            documentName={t(terms.documentKey)}
           />
         </TermsDialog>
 
@@ -224,9 +228,10 @@ const IndexedReviewData = (props) => {
               <Typography
                 variant="body2"
                 dangerouslySetInnerHTML={{
-                  __html: isTariffIndexed
-                    ? t("PERIODS_ACCEPT_CONDITIONS")
-                    : t("INDEXED_ACCEPT_CONDITIONS"),
+                  __html: t(`${config.translationPrefix}_ACCEPT_CONDITIONS`, {
+                    tariff: targetTariff,
+                    interpolation: { escapeValue: true },
+                  }),
                 }}
               />
             }
@@ -237,11 +242,9 @@ const IndexedReviewData = (props) => {
           <FormControlLabel
             control={
               <Checkbox
-                id="change-tariff-indexada-terms-check"
+                id="change-tariff-particular-terms-check"
                 name="particular_contract_terms_accepted"
-                onClick={() =>
-                  handleIndexadaTermsAccepted(!indexadaTermsAccepted)
-                }
+                onClick={handleParticularTermsAccepted}
                 checked={values.particular_contract_terms_accepted}
                 color="primary"
               />
@@ -250,28 +253,25 @@ const IndexedReviewData = (props) => {
               <Typography
                 variant="body2"
                 dangerouslySetInnerHTML={{
-                  __html: isTariffIndexed
-                    ? t("PERIODS_ACCEPT_TERMS")
-                    : t("INDEXED_ACCEPT_TERMS"),
+                  __html: t(`${config.translationPrefix}_ACCEPT_TERMS`, {
+                    tariff: targetTariff,
+                    interpolation: { escapeValue: true },
+                  }),
                 }}
               />
             }
           />
           <Divider variant="middle" sx={customStyles.dividerBottom} />
         </Grid>
-        {!isTariffIndexed && isIndexedPilotOngoing && (
+        {requiresPilotTerms && (
           <Grid item xs={12}>
             <FormControlLabel
               control={
                 <Checkbox
-                  id="change-tariff-indexada-legal-terms-check"
-                  name="legal_terms_accepted"
-                  onClick={() =>
-                    handleIndexadaLegalTermsAccepted(
-                      !indexadaLegalTermsAccepted,
-                    )
-                  }
-                  checked={values.indexed_legal_terms_accepted}
+                  id="change-tariff-pilot-terms-check"
+                  name="pilot_terms_accepted"
+                  onClick={handlePilotTermsAccepted}
+                  checked={values.pilot_terms_accepted}
                   color="primary"
                 />
               }
@@ -295,4 +295,4 @@ const IndexedReviewData = (props) => {
   )
 }
 
-export default IndexedReviewData
+export default TariffChangeReviewData

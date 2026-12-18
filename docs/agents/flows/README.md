@@ -11,7 +11,7 @@ Carrega només el document del flux que tocaràs. Aquests fitxers complementen e
 | Gurb requisits i adhesió           | `gurb.md`                |
 | Aportacions generació kWh          | `generation.md`          |
 | Canvi de titular                   | `holder-change.md`       |
-| Tarifa indexada                    | `indexed.md`             |
+| Canvi de tarifa                    | `tariff-change.md`       |
 | Aportació genèrica                 | `contribution.md`        |
 
 ## Fluxos amb tercer nivell

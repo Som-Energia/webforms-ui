@@ -15,7 +15,7 @@ Molts fluxos usen `Formik` al container arrel i renderitzen un pas diferent sego
 
 - `NewMember` i `NewContractMember`: patró bastant net de `pages/*` + array de schemas.
 - `Gurb`: patró semblant, però separat en dos subfluxos.
-- `NewHolderChange`, `Contribution`, `Generation`, `Indexed`: els containers d'aquests fluxos governen els passos; `NewHolderChange` manté els schemas separats per pas.
+- `HolderChange`, `Contribution`, `Generation`, `TariffChange`: molta lògica i `Yup` embeguda directament al container.
 - Alguns fluxos tenen `SomStepper`; d'altres no, o usen botons/components antics.
 
 ## Lectura Recomanada Si Es Un Formulari Nou
@@ -59,4 +59,4 @@ I abans d'assumir el patró, comprova dues coses més:
 - `src/containers/NewHolderChange/NewHolderChange.jsx`
 - `src/containers/Contribution.jsx`
 - `src/containers/Generation/GenerationForm/GenerationForm.jsx`
-- `src/containers/Indexed.jsx`
+- `src/containers/TariffChange.jsx`

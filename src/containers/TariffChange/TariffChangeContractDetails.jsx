@@ -5,7 +5,7 @@ import Box from "@mui/material/Box"
 
 import LabelFieldRow from "../../components/oficinavirtual/LabelFieldRow"
 
-const IndexedContractDetails = (props) => {
+const TariffChangeContractDetails = (props) => {
   const { t } = useTranslation()
   const { contract, currentTariff, targetTariff } = props
 
@@ -22,4 +22,4 @@ const IndexedContractDetails = (props) => {
   )
 }
 
-export default IndexedContractDetails
+export default TariffChangeContractDetails

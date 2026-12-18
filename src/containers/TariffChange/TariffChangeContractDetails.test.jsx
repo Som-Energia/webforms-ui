@@ -1,7 +1,7 @@
 import { render } from "@testing-library/react"
 import { vi } from "vitest"
 
-import IndexedContractDetails from "./IndexedContractDetails"
+import TariffChangeContractDetails from "./TariffChangeContractDetails"
 
 vi.mock("react-i18next", async () => import("../../tests/__mocks__/i18n.js"))
 
@@ -14,7 +14,7 @@ describe("Test the correctly render", () => {
 
   test("The component render properly all texts", () => {
     render(
-      <IndexedContractDetails
+      <TariffChangeContractDetails
         data={mockData}
         targetTariff={mockTargetTariff}
       />,

@@ -3,7 +3,7 @@ import React from "react"
 import Box from "@mui/material/Box"
 import Typography from "@mui/material/Typography"
 
-const ReviewField = ({ label, value }) => {
+const TariffChangeReviewField = ({ label, value }) => {
   return (
     <Box
       sx={{
@@ -38,4 +38,4 @@ const ReviewField = ({ label, value }) => {
   )
 }
 
-export default ReviewField
+export default TariffChangeReviewField

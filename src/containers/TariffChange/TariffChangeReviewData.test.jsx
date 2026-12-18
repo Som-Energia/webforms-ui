@@ -7,7 +7,7 @@ import {
 } from "@testing-library/react"
 import { vi } from "vitest"
 
-import IndexedReviewData from "./IndexedReviewData"
+import TariffChangeReviewData from "./TariffChangeReviewData"
 
 vi.mock("react-i18next", async () => import("../../tests/__mocks__/i18n.js"))
 
@@ -46,16 +46,17 @@ describe("Test that it correctly renders", () => {
   const mockInitialValues = {
     terms_accepted: false,
     particular_contract_terms_accepted: false,
-    indexed_legal_terms_accepted: false,
+    pilot_terms_accepted: false,
   }
 
   const mockHandleClick = vi.fn()
-  const mockHandleIndexadaTermsAccepted = vi.fn()
-  const mockHandleIndexadaLegalTermsAccepted = vi.fn()
+  const mockHandleParticularTermsAccepted = vi.fn()
+  const mockHandlePilotTermsAccepted = vi.fn()
 
   test("The component render properly all texts", () => {
     const dom = render(
-      <IndexedReviewData
+      <TariffChangeReviewData
+        pricelistType="indexed"
         open={false}
         contractValues={mockContractValues}
         setFieldValues={mockSetFieldValues}
@@ -84,7 +85,8 @@ describe("Test that it correctly renders", () => {
     )
     mockContractValuesWithoutDonation.donation = false
     const dom = render(
-      <IndexedReviewData
+      <TariffChangeReviewData
+        pricelistType="indexed"
         open={false}
         contractValues={mockContractValuesWithoutDonation}
         setFieldValues={mockSetFieldValues}
@@ -108,7 +110,8 @@ describe("Test that it correctly renders", () => {
 
   test("Should call the handleClick function", () => {
     const dom = render(
-      <IndexedReviewData
+      <TariffChangeReviewData
+        pricelistType="indexed"
         open={false}
         contractValues={mockContractValues}
         setFieldValues={mockSetFieldValues}
@@ -121,55 +124,57 @@ describe("Test that it correctly renders", () => {
     expect(mockHandleClick).toBeCalledTimes(1)
   })
 
-  test("Should call the handleIndexadaTermsAccepted function", () => {
+  test("Should call the particular terms handler", () => {
     const dom = render(
-      <IndexedReviewData
+      <TariffChangeReviewData
+        pricelistType="indexed"
         open={false}
         contractValues={mockContractValues}
         setFieldValues={mockSetFieldValues}
         values={mockInitialValues}
-        handleIndexadaTermsAccepted={mockHandleIndexadaTermsAccepted}
+        handleParticularTermsAccepted={mockHandleParticularTermsAccepted}
       />,
     )
-    const indexadaTermsCheck = getById(
+    const particularTermsCheck = getById(
       dom.container,
-      "change-tariff-indexada-terms-check",
+      "change-tariff-particular-terms-check",
     )
-    fireEvent.click(indexadaTermsCheck)
-    expect(mockHandleIndexadaTermsAccepted).toBeCalledTimes(1)
+    fireEvent.click(particularTermsCheck)
+    expect(mockHandleParticularTermsAccepted).toBeCalledTimes(1)
   })
 
-  test("Should call the handleIndexadaLegalTermsAccepted function", () => {
+  test("Should call the pilot terms handler", () => {
     const dom = render(
-      <IndexedReviewData
+      <TariffChangeReviewData
+        pricelistType="indexed"
         open={false}
         contractValues={mockContractValues}
         setFieldValues={mockSetFieldValues}
         values={mockInitialValues}
-        isIndexedPilotOngoing={true}
-        handleIndexadaLegalTermsAccepted={mockHandleIndexadaLegalTermsAccepted}
+        requiresPilotTerms={true}
+        handlePilotTermsAccepted={mockHandlePilotTermsAccepted}
       />,
     )
     const legalTermsCheck = getById(
       dom.container,
-      "change-tariff-indexada-legal-terms-check",
+      "change-tariff-pilot-terms-check",
     )
     fireEvent.click(legalTermsCheck)
-    expect(mockHandleIndexadaLegalTermsAccepted).toBeCalledTimes(1)
+    expect(mockHandlePilotTermsAccepted).toBeCalledTimes(1)
   })
 
   test("Should show the 6 powers of a 3.0 contract", () => {
     let mock30ContractValues = JSON.parse(JSON.stringify(mockContractValues))
     mock30ContractValues.powers = mock30ContractPowers
     render(
-      <IndexedReviewData
+      <TariffChangeReviewData
+        pricelistType="solar"
         open={false}
         contractValues={mock30ContractValues}
         setFieldValues={mockSetFieldValues}
         isTariff20={false}
-        isTariffIndexed={false}
         values={mockInitialValues}
-        handleIndexadaLegalTermsAccepted={mockHandleIndexadaLegalTermsAccepted}
+        handlePilotTermsAccepted={mockHandlePilotTermsAccepted}
       />,
     )
 
@@ -185,14 +190,14 @@ describe("Test that it correctly renders", () => {
 
   test("Should show the 2 powers of a 2.0 contract", () => {
     render(
-      <IndexedReviewData
+      <TariffChangeReviewData
+        pricelistType="periods"
         open={false}
         contractValues={mockContractValues}
         setFieldValues={mockSetFieldValues}
         isTariff20={true}
-        isTariffIndexed={true}
         values={mockInitialValues}
-        handleIndexadaLegalTermsAccepted={mockHandleIndexadaLegalTermsAccepted}
+        handlePilotTermsAccepted={mockHandlePilotTermsAccepted}
       />,
     )
 

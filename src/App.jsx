@@ -40,7 +40,7 @@ const Failure = lazy(() => import("./containers/Failure"))
 const Success = lazy(() => import("./containers/Success"))
 const ModifyContract = lazy(() => import("./containers/ModifyContract"))
 const MailSubscriptions = lazy(() => import("./containers/MailSubscriptions"))
-const Indexed = lazy(() => import("./containers/Indexed"))
+const TariffChange = lazy(() => import("./containers/TariffChange"))
 const IndexedDailyPrices = lazy(() => import("./containers/IndexedDailyPrices"))
 const Generation = lazy(() => import("./containers/Generation"))
 const GenerationContribution = lazy(
@@ -65,6 +65,26 @@ const NewHolderChangeForm = lazy(
   () => import("./containers/NewHolderChange/NewHolderChange"),
 )
 
+const newContractRoutes = {
+  periods: [
+    "/:language/formulario-contratacion-periodos",
+    "/:language/formulari-contractacio-periodes",
+    "/:language/formulario-contrato-periodos",
+    "/:language/kontratazio-formularioa-ordutarteak",
+    "/:language/landing/totquisquicanvia",
+    "/:language/landing/todoquisquicambia",
+    "/:language/landing/todalapenya",
+    "/:language/landing/totalapenya",
+  ],
+  indexed: [
+    "/:language/formulario-contratacion-indexada",
+    "/:language/formulari-contractacio-indexada",
+    "/:language/formulario-contrato-indexada",
+    "/:language/kontratazio-formularioa-indexatua",
+  ],
+  solar: ["/:language/formulario-contratacion-solar"],
+}
+
 const AppRoutes = (props) => {
   const { t } = useTranslation()
 
@@ -75,6 +95,11 @@ const AppRoutes = (props) => {
     isIndexedPilotOngoing,
     token,
   } = props
+
+  const indexedPilotEnabled =
+    isIndexedPilotOngoing !== undefined &&
+    isIndexedPilotOngoing !== false &&
+    isIndexedPilotOngoing !== "false"
 
   const loadContractData = () => {
     const contractData =
@@ -310,26 +335,52 @@ const AppRoutes = (props) => {
         }
       />
       <Route
-        path="/:language/contract/indexed"
+        path="/:language/contract/tariff-modification"
         element={
           <ThemeWrapper theme={oldWebFormsTheme}>
-            <Indexed
+            <TariffChange
               {...props}
               contract={loadContractData()}
-              isIndexedPilotOngoing={isIndexedPilotOngoing !== undefined}
+              isIndexedPilotOngoing={indexedPilotEnabled}
             />
           </ThemeWrapper>
         }
       />
       <Route
-        path="/contract/indexed"
+        path="/contract/tariff-modification"
         element={
           <ThemeWrapper theme={oldWebFormsTheme}>
-            <Indexed
+            <TariffChange
               {...props}
               contract={loadContractData()}
-              isIndexedPilotOngoing={isIndexedPilotOngoing !== undefined}
+              isIndexedPilotOngoing={indexedPilotEnabled}
               checkEnabled={false}
+            />
+          </ThemeWrapper>
+        }
+      />
+      <Route
+        path="/:language/contract/tariff/:pricelistType/:targetTariffName"
+        element={
+          <ThemeWrapper theme={oldWebFormsTheme}>
+            <TariffChange
+              {...props}
+              checkEnabled
+              contract={loadContractData()}
+              isIndexedPilotOngoing={indexedPilotEnabled}
+            />
+          </ThemeWrapper>
+        }
+      />
+      <Route
+        path="/contract/tariff/:pricelistType/:targetTariffName"
+        element={
+          <ThemeWrapper theme={oldWebFormsTheme}>
+            <TariffChange
+              {...props}
+              checkEnabled
+              contract={loadContractData()}
+              isIndexedPilotOngoing={indexedPilotEnabled}
             />
           </ThemeWrapper>
         }
@@ -476,85 +527,29 @@ const AppRoutes = (props) => {
           }
         />
       ))}
-      {[
-        "/:language/formulario-contratacion-periodos",
-        "/:language/formulari-contractacio-periodes",
-        "/:language/formulario-contrato-periodos",
-        "/:language/kontratazio-formularioa-ordutarteak",
-        "/:language/landing/totquisquicanvia",
-        "/:language/landing/todoquisquicambia",
-        "/:language/landing/todalapenya",
-        "/:language/landing/totalapenya",
-      ].map((path) => (
-        <Route
-          key={path}
-          path={path}
-          element={
-            <ThemeWrapper theme={webFormsTheme}>
-              <PopUpContextProvider>
-                <LoadingContextProvider>
-                  <SummaryContextProvider>
-                    <NewContractMemberForm
-                      {...props}
-                      pricelist_type={"periods"}
-                    />
-                  </SummaryContextProvider>
-                </LoadingContextProvider>
-              </PopUpContextProvider>
-            </ThemeWrapper>
-          }
-        />
-      ))}
-      {[
-        "/:language/formulario-contratacion-indexada",
-        "/:language/formulari-contractacio-indexada",
-        "/:language/formulario-contrato-indexada",
-        "/:language/kontratazio-formularioa-indexatua",
-        "/:language/landing/totquisquicanvia",
-        "/:language/landing/todoquisquicambia",
-        "/:language/landing/todalapenya",
-        "/:language/landing/totalapenya",
-      ].map((path) => (
-        <Route
-          key={path}
-          path={path}
-          element={
-            <ThemeWrapper theme={webFormsTheme}>
-              <PopUpContextProvider>
-                <LoadingContextProvider>
-                  <SummaryContextProvider>
-                    <NewContractMemberForm
-                      {...props}
-                      pricelist_type={"indexed"}
-                    />
-                  </SummaryContextProvider>
-                </LoadingContextProvider>
-              </PopUpContextProvider>
-            </ThemeWrapper>
-          }
-        />
-      ))}
-      {/* TODO: new-tariff: URL suggestion: "/:language/contract/:pricelist_type" */}
-      {["/:language/formulario-contratacion-solar"].map((path) => (
-        <Route
-          key={path}
-          path={path}
-          element={
-            <ThemeWrapper theme={webFormsTheme}>
-              <PopUpContextProvider>
-                <LoadingContextProvider>
-                  <SummaryContextProvider>
-                    <NewContractMemberForm
-                      {...props}
-                      pricelist_type={"solar"}
-                    />
-                  </SummaryContextProvider>
-                </LoadingContextProvider>
-              </PopUpContextProvider>
-            </ThemeWrapper>
-          }
-        />
-      ))}
+
+      {Object.entries(newContractRoutes).flatMap(([pricelistType, paths]) =>
+        [...paths, `/:language/contract/new/${pricelistType}`].map((path) => (
+          <Route
+            key={path}
+            path={path}
+            element={
+              <ThemeWrapper theme={webFormsTheme}>
+                <PopUpContextProvider>
+                  <LoadingContextProvider>
+                    <SummaryContextProvider>
+                      <NewContractMemberForm
+                        {...props}
+                        pricelist_type={pricelistType}
+                      />
+                    </SummaryContextProvider>
+                  </LoadingContextProvider>
+                </PopUpContextProvider>
+              </ThemeWrapper>
+            }
+          />
+        )),
+      )}
 
       <Route
         path="/:language/contract/sign/:leadId"

@@ -28,7 +28,7 @@ Quan toques `Gurb` o `NewContractMember`, assumeix primer que ets dins dels form
 
 ## Què evitar quan hi entres
 
-- No copiïs per defecte patrons d'`OldComponents` o de fluxos antics com `HolderChange`, `Contribution` o parts d'`Indexed`.
+- No copiïs per defecte patrons d'`OldComponents` o de fluxos antics com `HolderChange`, `Contribution` o parts de `TariffChange`.
 - No barregis botons nous i antics al mateix flux sense una raó clara.
 - No moguis lògica al vell patró només perquè existeix en altres zones del repo.
 

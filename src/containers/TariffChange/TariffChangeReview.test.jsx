@@ -10,7 +10,7 @@ import {
 import { vi } from "vitest"
 
 import Loading from "../../components/Loading"
-import IndexedReview from "./IndexedReview"
+import TariffChangeReview from "./TariffChangeReview"
 
 vi.mock("react-i18next", async () => import("../../tests/__mocks__/i18n.js"))
 
@@ -44,12 +44,13 @@ describe("Test that it correctly renders", () => {
   const mockInitialValues = {
     terms_accepted: false,
     particular_contract_terms_accepted: false,
-    indexed_legal_terms_accepted: false,
+    pilot_terms_accepted: false,
   }
 
-  test("Should call the setFieldValues function to change indexed terms", () => {
+  test("Should call the setFieldValues function to change particular terms", () => {
     const dom = render(
-      <IndexedReview
+      <TariffChangeReview
+        pricelistType="indexed"
         contractValues={mockContractValues}
         setFieldValue={mockSetFieldValue}
         values={mockInitialValues}
@@ -57,7 +58,7 @@ describe("Test that it correctly renders", () => {
     )
     const indexedTermsCheck = getById(
       dom.container,
-      "change-tariff-indexada-terms-check",
+      "change-tariff-particular-terms-check",
     )
     fireEvent.click(indexedTermsCheck)
     expect(mockSetFieldValue).toBeCalledWith(
@@ -68,28 +69,27 @@ describe("Test that it correctly renders", () => {
 
   test("Should call the setFieldValues function to change legal terms", () => {
     const dom = render(
-      <IndexedReview
+      <TariffChangeReview
+        pricelistType="indexed"
         contractValues={mockContractValues}
         setFieldValue={mockSetFieldValue}
         values={mockInitialValues}
-        isIndexedPilotOngoing={true}
+        requiresPilotTerms={true}
       />,
     )
     const legalTermsCheck = getById(
       dom.container,
-      "change-tariff-indexada-legal-terms-check",
+      "change-tariff-pilot-terms-check",
     )
     fireEvent.click(legalTermsCheck)
-    expect(mockSetFieldValue).toBeCalledWith(
-      "indexed_legal_terms_accepted",
-      true,
-    )
+    expect(mockSetFieldValue).toBeCalledWith("pilot_terms_accepted", true)
   })
 
   test("Should call the setFieldValues function to decline general terms", async () => {
     const dom = render(
       <Suspense fallback={<Loading />}>
-        <IndexedReview
+        <TariffChangeReview
+          pricelistType="indexed"
           contractValues={mockContractValues}
           setFieldValue={mockSetFieldValue}
           values={mockInitialValues}
@@ -112,7 +112,8 @@ describe("Test that it correctly renders", () => {
   test("Should call the setFieldValues function to accept general terms", async () => {
     const dom = render(
       <Suspense fallback={<Loading />}>
-        <IndexedReview
+        <TariffChangeReview
+          pricelistType="indexed"
           contractValues={mockContractValues}
           setFieldValue={mockSetFieldValue}
           values={mockInitialValues}

@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react"
 import { vi } from "vitest"
 
-import IndexedInfo from "./IndexedInfo"
+import TariffChangeInfo from "./TariffChangeInfo"
 
 vi.mock("react-i18next", async () => import("../../tests/__mocks__/i18n.js"))
 
@@ -10,7 +10,7 @@ describe("Test the correctly render", () => {
   const mockDescription = "MOCK DESCRIPTION"
 
   test("The component render properly all texts", () => {
-    render(<IndexedInfo title={mockTitle} desc={mockDescription} />)
+    render(<TariffChangeInfo title={mockTitle} desc={mockDescription} />)
     const titleElement = screen.getByText(mockTitle)
     const descElement = screen.getByText(mockDescription)
     expect(descElement).toBeInTheDocument()
@@ -18,7 +18,7 @@ describe("Test the correctly render", () => {
   })
 
   test("The component render properly without title", () => {
-    render(<IndexedInfo desc={mockDescription} />)
+    render(<TariffChangeInfo desc={mockDescription} />)
     const descElement = screen.getByText(mockDescription)
     const titleElement = screen.queryByText(mockTitle)
     expect(descElement).toBeInTheDocument()
@@ -26,7 +26,7 @@ describe("Test the correctly render", () => {
   })
 
   test("The component render properly without desc", () => {
-    render(<IndexedInfo title={mockTitle} />)
+    render(<TariffChangeInfo title={mockTitle} />)
     const descElement = screen.queryByText(mockDescription)
     const titleElement = screen.getByText(mockTitle)
     expect(descElement).toBeNull()

@@ -359,14 +359,11 @@ const ModifyParams = ({ nextStep, prevStep, handleStepChanges, params }) => {
                   <Box my={2}>
                     <FormHelperText
                       dangerouslySetInnerHTML={{
-                        __html: t("POWER_PERIODS_MORE_INFO", {
+                        __html: t("POWER_PRICELIST_MORE_INFO", {
                           tariff: values?.tariff,
-                          periods_url: values?.moreThan15Kw
+                          url: values?.moreThan15Kw
                             ? t("POWER_PERIODS_30TD_MORE_INFO_URL")
                             : t("POWER_PERIODS_20TD_MORE_INFO_URL"),
-                          indexed_url: values?.moreThan15Kw
-                            ? t("POWER_INDEXED_30TD_MORE_INFO_URL")
-                            : t("POWER_INDEXED_20TD_MORE_INFO_URL"),
                         }),
                       }}></FormHelperText>
                   </Box>

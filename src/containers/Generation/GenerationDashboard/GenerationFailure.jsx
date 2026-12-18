@@ -62,7 +62,7 @@ function GenerationFailure(props) {
           mode={"failure"}
           {...props}
           title={t("FAILURE_TEXT")}
-          description={t("INDEXED_UNEXPECTED_ERROR_TXT")}
+          description={t("UNEXPECTED_ERROR")}
         />
       </Box>
     </>

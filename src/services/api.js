@@ -298,7 +298,7 @@ export const getContractSignature = async ({ leadId, cups, service }) => {
   }).then(({ data }) => data)
 }
 
-export const modify_tariff = async (data) => {
+export const changeContractTariff = async (data) => {
   return axios({
     method: "POST",
     url: `${WEBFORMS_API_URL}/procedures/change_contract_price_type`,
@@ -309,7 +309,7 @@ export const modify_tariff = async (data) => {
   })
 }
 
-export const can_modify_tariff = async (token, target_tariff_name) => {
+export const canChangeContractTariff = async (token, target_tariff_name) => {
   return axios({
     method: "GET",
     url: `${WEBFORMS_API_URL}/procedures/can_change_contract_price_type`,

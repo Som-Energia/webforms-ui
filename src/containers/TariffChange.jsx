@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { GlobalHotKeys } from "react-hotkeys"
-import { useParams } from "react-router-dom"
+import { useParams, useSearchParams } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 
 import SendIcon from "@mui/icons-material/Send"
@@ -27,19 +27,15 @@ import {
   useSyncDayjsLanguage,
   useSyncLanguage,
 } from "../hooks/useTranslateOptions"
-import { can_modify_tariff, modify_tariff } from "../services/api"
+import { canChangeContractTariff, changeContractTariff } from "../services/api"
 import { checkIsTariff20, checkIsTariff30 } from "../services/utils"
-import { checkIsTariffIndexed } from "../services/utils"
-import IndexedContractDetails from "./Indexed/IndexedContractDetails"
-import indexedErrorText from "./Indexed/IndexedError"
-import Failure from "./Indexed/IndexedFailure"
-import IndexedInfo from "./Indexed/IndexedInfo"
-import IndexedReview from "./Indexed/IndexedReview"
 import Success from "./Success"
-
-const contractJSON = JSON.parse(
-  document.getElementById("contract-data").textContent,
-)
+import { tariffChangeConfig } from "./TariffChange/tariffChange.config"
+import TariffChangeContractDetails from "./TariffChange/TariffChangeContractDetails"
+import tariffChangeErrorText from "./TariffChange/tariffChangeError"
+import Failure from "./TariffChange/TariffChangeFailure"
+import TariffChangeInfo from "./TariffChange/TariffChangeInfo"
+import TariffChangeReview from "./TariffChange/TariffChangeReview"
 
 const MAX_STEP_NUMBER = 3
 
@@ -48,11 +44,38 @@ const keyMap = {
   SHOW_INSPECTOR: "ctrl+shift+d",
 }
 
-const Indexada = (props) => {
+const TariffChange = (props) => {
   const { t, i18n } = useTranslation()
 
   const { token, checkEnabled = true, isIndexedPilotOngoing = false } = props
-  const { language } = useParams()
+  const {
+    language,
+    pricelistType: routePricelistType,
+    targetTariffName: routeTargetTariffName,
+  } = useParams()
+  const [searchParams] = useSearchParams()
+  const pricelistType =
+    routePricelistType ??
+    props.pricelist_type ??
+    props.pricelistType ??
+    searchParams.get("pricelist_type")
+  const targetTariffName =
+    routeTargetTariffName ??
+    props.targetTariffName ??
+    searchParams.get("target_tariff_name")
+  const config = Object.hasOwn(tariffChangeConfig, pricelistType)
+    ? tariffChangeConfig[pricelistType]
+    : null
+  const hasTarget = Boolean(config && targetTariffName?.trim())
+  const requiresPilotTerms = Boolean(
+    config?.pilotTermsField && isIndexedPilotOngoing,
+  )
+  const contractJSON = useMemo(() => {
+    if (props.contract?.name) return props.contract
+    return JSON.parse(
+      document.getElementById("contract-data")?.textContent || "{}",
+    )
+  }, [props.contract])
 
   const [showInspector, setShowInspector] = useState(false)
   const [activeStep, setActiveStep] = useState(0)
@@ -60,12 +83,12 @@ const Indexada = (props) => {
   const [completed, setCompleted] = useState(false)
   const [error, setError] = useState(false)
   const [result, setResult] = useState(false)
-  const [targetTariff, setTargetTariff] = useState("2.0")
-  const [loadingTariff, setLoadingTariff] = useState(checkEnabled)
-  const [isTariff20] = useState(checkIsTariff20(contractJSON.tariff))
-  const [isTariff30] = useState(checkIsTariff30(contractJSON.tariff))
-  const [isTariffIndexed] = useState(checkIsTariffIndexed(contractJSON.tariff))
+  const [targetTariff, setTargetTariff] = useState(null)
+  const [loadingTariff, setLoadingTariff] = useState(checkEnabled && hasTarget)
+  const isTariff20 = checkIsTariff20(contractJSON.tariff)
+  const isTariff30 = checkIsTariff30(contractJSON.tariff)
   const [kCoefficient, setKCoefficient] = useState("")
+  const submissionVersion = useRef(0)
 
   const handlers = {
     SHOW_INSPECTOR: () => {
@@ -81,7 +104,7 @@ const Indexada = (props) => {
       },
     ]
 
-    if (!isTariffIndexed) {
+    if (config?.specificTermsField) {
       sectionsJson.push(
         {
           title: t("INDEXED_SPECIFIC_CONDITIONS"),
@@ -97,7 +120,10 @@ const Indexada = (props) => {
     sectionsJson.push(
       {
         title: t("CONTRACT_DURATION"),
-        text: t("CONTRACT_DURATION_TEXT", { tariff: targetTariff }),
+        text: t("CONTRACT_DURATION_TEXT", {
+          tariff: targetTariff,
+          interpolation: { escapeValue: true },
+        }),
       },
       { title: t("DISMISSAL"), text: t("DISMISSAL_TEXT") },
       {
@@ -107,20 +133,20 @@ const Indexada = (props) => {
     )
 
     return sectionsJson
-  }, [isTariffIndexed, t, kCoefficient, targetTariff])
+  }, [config, t, kCoefficient, targetTariff])
 
   const initialValues = {
     terms_accepted: false,
     particular_contract_terms_accepted: false,
+    pilot_terms_accepted: false,
   }
 
   const nextStep = (props) => {
     const next = activeStep + 1
     const last = MAX_STEP_NUMBER
-    props.submitForm().then(() => {
-      if (props.isValid) {
+    props.validateForm().then((errors) => {
+      if (Object.keys(errors).length === 0) {
         setActiveStep(Math.min(next, last))
-        props.validateForm()
         props.setTouched({})
       }
     })
@@ -141,30 +167,32 @@ const Indexada = (props) => {
   }
 
   const handlePost = (data) => {
+    const version = ++submissionVersion.current
     let params = {
       token: token,
+      target_tariff_name: targetTariffName,
       general_contract_terms_accepted: data.terms_accepted,
       particular_contract_terms_accepted:
         data.particular_contract_terms_accepted,
     }
 
-    if (!isTariffIndexed) {
-      // Not indexed, moving to an indexed, requiring those checks
-      params.indexed_specific_terms_accepted = data.terms_accepted
-      if (isIndexedPilotOngoing) {
-        params.indexed_pilot_legal_terms_accepted =
-          data.indexed_legal_terms_accepted
-      }
+    if (config.specificTermsField) {
+      params[config.specificTermsField] = data.terms_accepted
+    }
+    if (requiresPilotTerms) {
+      params[config.pilotTermsField] = data.pilot_terms_accepted
     }
 
     setLoading(true)
-    modify_tariff(params)
+    changeContractTariff(params)
       .then((response) => {
+        if (version !== submissionVersion.current) return
         setLoading(false)
         setCompleted(true)
         setResult(response)
       })
       .catch((error) => {
+        if (version !== submissionVersion.current) return
         setLoading(false)
         setCompleted(true)
         const errorResp = error?.response?.data?.error
@@ -214,23 +242,53 @@ const Indexada = (props) => {
     return tariff_mapping[tariff] || tariff
   }
 
-  const checkCanModifyTariff = async () => {
-    try {
-      setLoadingTariff(true)
-      let result = await can_modify_tariff(token, result?.data?.target_tariff)
-      setLoadingTariff(false)
-      let comercialName = result?.data?.target_tariff
-      setTargetTariff(comercialName)
-      setKCoefficient(result?.data?.k_coefficient_eurkwh)
-    } catch (error) {
-      setLoadingTariff(false)
-      setError(error?.response?.data?.error)
-    }
-  }
-
   useEffect(() => {
-    checkEnabled && checkCanModifyTariff()
-  }, [])
+    let active = true
+    submissionVersion.current += 1
+    setLoading(false)
+    setError(false)
+    setTargetTariff(null)
+    setActiveStep(0)
+    setCompleted(false)
+    setResult(false)
+    setKCoefficient("")
+    if (!hasTarget || !checkEnabled) {
+      setLoadingTariff(false)
+      return () => {
+        active = false
+        submissionVersion.current += 1
+      }
+    }
+    setLoadingTariff(true)
+    canChangeContractTariff(token, targetTariffName)
+      .then((response) => {
+        if (!active) return
+        if (!response?.data?.target_tariff) {
+          setError({ code: "UNEXPECTED_ERROR" })
+          return
+        }
+        setTargetTariff(response.data.target_tariff)
+        setKCoefficient(response.data.k_coefficient_eurkwh)
+      })
+      .catch((error) => {
+        if (active)
+          setError(error?.response?.data?.error || { code: "UNEXPECTED_ERROR" })
+      })
+      .finally(() => {
+        if (active) setLoadingTariff(false)
+      })
+    return () => {
+      active = false
+      submissionVersion.current += 1
+    }
+  }, [
+    checkEnabled,
+    contractJSON.name,
+    hasTarget,
+    pricelistType,
+    targetTariffName,
+    token,
+  ])
 
   useSyncLanguage(language)
 
@@ -246,13 +304,11 @@ const Indexada = (props) => {
       particular_contract_terms_accepted: Yup.bool()
         .required(t("UNACCEPTED_TERMS"))
         .oneOf([true], t("UNACCEPTED_TERMS")),
-      indexed_legal_terms_accepted: Yup.bool().when([], {
-        is: () => !isTariffIndexed,
-        then:
-          Yup.bool().required(t("UNACCEPTED_TERMS")) &&
-          Yup.bool().oneOf([true], t("UNACCEPTED_TERMS")),
-        otherwise: Yup.bool().notRequired(),
-      }),
+      pilot_terms_accepted: requiresPilotTerms
+        ? Yup.bool()
+            .required(t("UNACCEPTED_TERMS"))
+            .oneOf([true], t("UNACCEPTED_TERMS"))
+        : Yup.bool().notRequired(),
     }),
   ]
 
@@ -268,6 +324,17 @@ const Indexada = (props) => {
       </Alert>
     )
   }
+
+  if (!hasTarget)
+    return (
+      <Alert severity="error">
+        {t(
+          pricelistType && !config
+            ? "TARIFF_CHANGE_UNSUPPORTED_TYPE"
+            : "TARIFF_CHANGE_TARGET_REQUIRED",
+        )}
+      </Alert>
+    )
 
   if (loadingTariff) return <Loading />
 
@@ -310,15 +377,16 @@ const Indexada = (props) => {
   const importantInfoBody = (
     <Box
       dangerouslySetInnerHTML={{
-        __html: isTariffIndexed
-          ? isTariff20
-            ? t("PERIODS_IMPORTANT_INFO_BODY", translatedUrls)
-            : isTariff30
-              ? t("PERIODS_IMPORTANT_INFO_BODY_30", translatedUrls)
-              : t("PERIODS_IMPORTANT_INFO_BODY_6", translatedUrls)
-          : isTariff20
-            ? t("INDEXED_IMPORTANT_INFO_BODY", translatedUrls)
-            : t("INDEXED_IMPORTANT_INFO_BODY_30", translatedUrls),
+        __html: t(
+          config.importantInfo[
+            isTariff20 ? "2.0TD" : isTariff30 ? "3.0TD" : "6.1TD"
+          ],
+          {
+            ...translatedUrls,
+            tariff: targetTariff || targetTariffName,
+            interpolation: { escapeValue: true },
+          },
+        ),
       }}
     />
   )
@@ -326,14 +394,16 @@ const Indexada = (props) => {
   const introBody = error ? (
     <Alert severity="error">
       {" "}
-      {indexedErrorText(t, error?.code, error?.data)}{" "}
+      {tariffChangeErrorText(t, error?.code, error?.data)}{" "}
     </Alert>
   ) : (
     <Box
       dangerouslySetInnerHTML={{
-        __html: isTariffIndexed
-          ? t("PERIODS_INTRO_BODY", translatedUrls)
-          : t("INDEXED_INTRO_BODY", translatedUrls),
+        __html: t(`${config.translationPrefix}_INTRO_BODY`, {
+          ...translatedUrls,
+          tariff: targetTariff || targetTariffName,
+          interpolation: { escapeValue: true },
+        }),
       }}
     />
   )
@@ -350,6 +420,7 @@ const Indexada = (props) => {
           <Grid container display="flex" justifyContent="space-between">
             <Grid item xs={8}>
               <Formik
+                key={`${contractJSON.name}:${pricelistType}:${targetTariffName}`}
                 onSubmit={() => {}}
                 enableReinitialize
                 initialValues={initialValues}
@@ -358,7 +429,7 @@ const Indexada = (props) => {
                 {(formikProps) => (
                   <>
                     <Form
-                      id="indexedForm"
+                      id="tariffChangeForm"
                       method="POST"
                       noValidate
                       autoComplete="off">
@@ -372,41 +443,36 @@ const Indexada = (props) => {
                         {!completed && (
                           <>
                             {activeStep !== 2 ? (
-                              <IndexedContractDetails
+                              <TariffChangeContractDetails
                                 {...formikProps.values}
                                 contract={contractJSON.name}
                                 currentTariff={currentTariff}
-                                targetTariff={targetTariff}
-                                isTariff20={isTariff20}
-                                isTariffIndexed={isTariffIndexed}
+                                targetTariff={
+                                  targetTariff ||
+                                  (!checkEnabled ? targetTariffName : null)
+                                }
                               />
                             ) : null}
 
                             {activeStep === 0 ? (
-                              <IndexedInfo
-                                isTariff20={isTariff20}
-                                isTariff30={isTariff30}
-                                isTariffIndexed={isTariffIndexed}
+                              <TariffChangeInfo
                                 desc={introBody}
                                 {...formikProps}
                               />
                             ) : null}
                             {activeStep === 1 ? (
-                              <IndexedInfo
-                                isTariff20={isTariff20}
-                                isTariff30={isTariff30}
-                                isTariffIndexed={isTariffIndexed}
-                                title={t("INDEXED_INTRO_TITLE")}
+                              <TariffChangeInfo
+                                title={t("TARIFF_CHANGE_INTRO_TITLE")}
                                 desc={importantInfoBody}
                                 {...formikProps}
                               />
                             ) : null}
                             {activeStep === 2 ? (
-                              <IndexedReview
+                              <TariffChangeReview
                                 isTariff20={isTariff20}
-                                isTariffIndexed={isTariffIndexed}
-                                isIndexedPilotOngoing={isIndexedPilotOngoing}
-                                targetTariff={targetTariff}
+                                pricelistType={pricelistType}
+                                requiresPilotTerms={requiresPilotTerms}
+                                targetTariff={targetTariff || targetTariffName}
                                 contractValues={contractJSON}
                                 {...formikProps}
                               />
@@ -435,7 +501,8 @@ const Indexada = (props) => {
                                   !completed && (
                                     <Button
                                       data-cy="submit"
-                                      disableElevation="true"
+                                      disableElevation
+                                      type="button"
                                       sx={{
                                         backgroundColor: "primary.extraLight",
                                         color: "primary.main",
@@ -453,11 +520,23 @@ const Indexada = (props) => {
                                           <SendIcon />
                                         )
                                       }
-                                      disabled={loading || !formikProps.isValid}
-                                      onClick={() =>
-                                        handlePost(formikProps.values)
-                                      }>
-                                      {t("INDEXED_SUBMIT_BUTTON_TEXT")}
+                                      disabled={
+                                        loading ||
+                                        !formikProps.isValid ||
+                                        !formikProps.values.terms_accepted ||
+                                        !formikProps.values
+                                          .particular_contract_terms_accepted ||
+                                        (requiresPilotTerms &&
+                                          !formikProps.values
+                                            .pilot_terms_accepted)
+                                      }
+                                      onClick={async () => {
+                                        const errors =
+                                          await formikProps.validateForm()
+                                        if (Object.keys(errors).length === 0)
+                                          handlePost(formikProps.values)
+                                      }}>
+                                      {t("TARIFF_CHANGE_SUBMIT_BUTTON_TEXT")}
                                     </Button>
                                   )
                                 )}
@@ -481,17 +560,15 @@ const Indexada = (props) => {
                             {result ? (
                               <Success
                                 showHeader={false}
-                                title={
-                                  isTariffIndexed
-                                    ? t("PERIODS_SUCCESS_PAGE_TITLE")
-                                    : t("INDEXED_SUCCESS_PAGE_TITLE")
-                                }
-                                subtitle={targetTariff}
-                                description={
-                                  isTariffIndexed
-                                    ? t("PERIODS_SUCCESS_PAGE_DESC")
-                                    : t("INDEXED_SUCCESS_PAGE_DESC")
-                                }
+                                title={t("TARIFF_CHANGE_SUCCESS_PAGE_TITLE")}
+                                subtitle={targetTariff || targetTariffName}
+                                description={t(
+                                  `${config.translationPrefix}_SUCCESS_PAGE_DESC`,
+                                  {
+                                    tariff: targetTariff || targetTariffName,
+                                    interpolation: { escapeValue: true },
+                                  },
+                                )}
                               />
                             ) : (
                               <Failure error={error} showHeader={false} />
@@ -507,7 +584,7 @@ const Indexada = (props) => {
             </Grid>
             <Grid item xs={3}>
               <DropDownMenu
-                title={t("INDEXED_CONTRACT_CHARACTERISTICS")}
+                title={t("TARIFF_CHANGE_CONTRACT_CHARACTERISTICS")}
                 sections={sectionsJson}
               />
             </Grid>
@@ -518,4 +595,4 @@ const Indexada = (props) => {
   )
 }
 
-export default Indexada
+export default TariffChange

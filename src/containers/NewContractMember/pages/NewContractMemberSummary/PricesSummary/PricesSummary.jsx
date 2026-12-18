@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 
+import Alert from "@mui/material/Alert"
 import Box from "@mui/material/Box"
 import Divider from "@mui/material/Divider"
 import Grid from "@mui/material/Grid"
@@ -18,6 +19,7 @@ export function PricesSummary(props) {
 
   const { t } = useTranslation()
   const [loading, setLoading] = useState(true)
+  const [hasError, setHasError] = useState(false)
   const [prices, setPrices] = useState(null)
   const [estimatedMonthlykWh, setEstimatedMonthlykWh] = useState(null)
   const [estimatedMonthlyTotalEur, setEstimatedMonthlyTotalEur] = useState(null)
@@ -38,7 +40,12 @@ export function PricesSummary(props) {
   ]
 
   useEffect(() => {
+    let active = true
     setLoading(true)
+    setHasError(false)
+    setPrices(null)
+    setEstimatedMonthlykWh(null)
+    setEstimatedMonthlyTotalEur(null)
     const cityId = values?.supply_point_address?.city?.id || null
     const powerFields = Object.values(
       Object.fromEntries(
@@ -60,8 +67,12 @@ export function PricesSummary(props) {
       pricelist_type: values.contract.pricelist_type,
     })
       .then((response) => {
-        console.log("getPrices", response)
-        const tariffPrices = response?.data["current"]
+        if (!active) return
+        const tariffPrices = response?.data?.current
+        if (!tariffPrices || typeof tariffPrices !== "object") {
+          setHasError(true)
+          return
+        }
         const estimatedMonthlykWh = response?.data["estimated_monthly_kwh"]
         const estimatedMonthlyTotalEur =
           response?.data["estimated_monthly_total_eur"]
@@ -71,11 +82,17 @@ export function PricesSummary(props) {
         setEstimatedMonthlyTotalEur(estimatedMonthlyTotalEur)
       })
       .catch((error) => {
+        if (!active) return
         console.error(error)
+        setHasError(true)
       })
       .finally(() => {
-        setLoading(false)
+        if (active) setLoading(false)
       })
+
+    return () => {
+      active = false
+    }
   }, [
     values.contract.power,
     values.contract.power_type,
@@ -88,9 +105,11 @@ export function PricesSummary(props) {
 
   return loading ? (
     <Loading />
+  ) : hasError ? (
+    <Alert severity="error">{t("API_ERROR_FETCHING_DATA")}</Alert>
   ) : (
     <>
-      {Object.keys(prices).length > 0 ? (
+      {Object.keys(prices ?? {}).length > 0 ? (
         <Grid item xs={12}>
           <ReviewPricesTable reviewPrices={reviewPrices} prices={prices} />
         </Grid>
@@ -103,16 +122,19 @@ export function PricesSummary(props) {
             <Grid container spacing={3}>
               <Grid item xs={12}>
                 <Typography variant="body.md.bold">
-                  {t("REVIEW_PRICES_POWER_TITLE")}
+                  {t("REVIEW_PRICES_TITLE")}
                 </Typography>
               </Grid>
               <Grid item xs={12}>
                 <Typography
                   variant="body.sm"
                   dangerouslySetInnerHTML={{
-                    __html: t("REVIEW_PRICES_NOTICE_INDEXED", {
-                      url: t("REVIEW_PRICES_NOTICE_INDEXED_URL"),
-                    }),
+                    __html:
+                      values.contract.pricelist_type === "indexed"
+                        ? t("REVIEW_PRICES_NOTICE_INDEXED", {
+                            url: t("REVIEW_PRICES_NOTICE_INDEXED_URL"),
+                          })
+                        : t("REVIEW_PRICES_NOTICE_GENERIC"),
                   }}></Typography>
               </Grid>
             </Grid>

@@ -34,6 +34,10 @@ const options = [
     href: `${language}/formulario-contratacion-indexada`,
   },
   {
+    title: "New Contract - Solar",
+    href: `${language}/formulario-contratacion-solar`,
+  },
+  {
     title: "New Member - Form",
     href: `${language}/cooperativa/formulario-asociarse`,
   },
@@ -53,7 +57,10 @@ const options = [
   { title: "Baixa punt de suministrament", href: "/cancellation" },
   { title: "Confirmament de baixa", href: "/cancellation/confirm" },
   { title: "Modificació contractual", href: "/modify-contract" },
-  { title: "Modificació Tarifa Indexada", href: "/contract/indexed" },
+  {
+    title: "Modificació de tarifa (destinació explícita)",
+    href: "/contract/tariff-modification",
+  },
   { title: "Generation kwh", href: "/investments/investments-kwh" },
   {
     title: "Generation kwh - Form",
