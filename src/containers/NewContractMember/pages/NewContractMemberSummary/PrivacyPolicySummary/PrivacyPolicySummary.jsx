@@ -9,6 +9,7 @@ import Typography from "@mui/material/Typography"
 
 import PDFLoader from "../../../../../components/PDFLoader/PDFLoader"
 import TermsDialog from "../../../../../components/TermsDialog"
+import { getPricelistTerms } from "../../../../../utils/pricelistTerms"
 
 export function PrivacyPolicySummary(props) {
   const { values, onChange } = props
@@ -40,7 +41,7 @@ export function PrivacyPolicySummary(props) {
     }
   }
 
-  const isTariffIndexed = values?.contract?.pricelist_type === "indexed"
+  const termsDocument = getPricelistTerms(values?.contract?.pricelist_type)
   const isMember = values?.has_member !== "member-off"
 
   return (
@@ -141,18 +142,9 @@ export function PrivacyPolicySummary(props) {
           onClose={handleCloseGeneralTerms}
           maxWidth="lg"
           sx={{ height: "100dvh", overflowY: "hidden", padding: 0 }}>
-          {/*
-              TODO: new-tariff: use language and pricelist_type to determine folder
-                                ex. {language}/{pricelist_type} => [ca/indexed]/contract-terms.pdf
-              Parlar-ho amb Eli per veure si es pot estructurar aixi, sino proposar que vagi tot per weblate
-          */}
           <PDFLoader
-            folder={isTariffIndexed ? "CCGG_indexada" : "CCGG"}
-            documentName={
-              isTariffIndexed
-                ? t("general-and-indexed-specific-terms")
-                : t("general-contract-terms")
-            }
+            folder={termsDocument.folder}
+            documentName={t(termsDocument.documentKey)}
           />
         </TermsDialog>
       </Grid>

@@ -13,6 +13,7 @@ import StepHeader from "../../components/OldComponents/StepHeader"
 import PDFLoader from "../../components/PDFLoader/PDFLoader"
 import TermsDialog from "../../components/TermsDialog"
 import { languages } from "../../services/utils"
+import { getPricelistTerms } from "../../utils/pricelistTerms"
 
 const sectionTitleStyles = {
   fontSize: "18px",
@@ -25,6 +26,7 @@ const sectionTitleStyles = {
 const Review = (props) => {
   const { t } = useTranslation()
   const { values, setFieldValue } = props
+  const terms = getPricelistTerms(values?.supply_point?.tariff_type)
 
   const [open, setOpen] = useState(false)
 
@@ -218,16 +220,8 @@ const Review = (props) => {
           sx={{ height: "100dvh", overflowY: "hidden", padding: 0 }}>
           <PDFLoader
             language={values?.holder?.language}
-            folder={
-              values?.supply_point?.tariff_type === "index"
-                ? "CCGG_indexada"
-                : "CCGG"
-            }
-            documentName={
-              values?.supply_point?.tariff_type === "index"
-                ? t("general-and-indexed-specific-terms")
-                : t("general-contract-terms")
-            }
+            folder={terms.folder}
+            documentName={t(terms.documentKey)}
           />
         </TermsDialog>
 
@@ -240,11 +234,7 @@ const Review = (props) => {
                 color="primary"
               />
             }
-            label={
-              values?.supply_point?.tariff_type === "index"
-                ? t("INDEXED_ACCEPT_CONDITIONS")
-                : t("PERIODS_ACCEPT_CONDITIONS")
-            }
+            label={t(terms.acceptanceKey, { url: t("GENERAL_TERMS_URL") })}
           />
         </Box>
       </Box>

@@ -96,6 +96,7 @@ const NewContractMemberForm = (props) => {
   const formContainer = useRef(null)
   const { specialCampaign, sendSignaturit, pricelist_type } = props
   let { initStep } = props
+  const pricelistType = props.pricelist_type ?? props.pricelistType
 
   if (tt === "sponsoredContract") {
     token = searchParams.get("token")
@@ -162,10 +163,10 @@ const NewContractMemberForm = (props) => {
   const initialValues = useMemo(
     () =>
       buildInitialValues(i18n.language, {
-        pricelist_type: pricelist_type,
+        pricelist_type: pricelistType,
         token,
       }),
-    [i18n.language, pricelist_type, token],
+    [i18n.language, pricelistType, token],
   )
 
   const validationSchemasLinkMember = [

@@ -25,6 +25,9 @@ describe("PrivacyPolicySummary contract terms", () => {
     ["indexed", "CCGG_indexada", "general-and-indexed-specific-terms"],
     ["periods", "CCGG", "general-contract-terms"],
     ["solar", "CCGG", "general-contract-terms"],
+    ["unknown", "CCGG", "general-contract-terms"],
+    ["constructor", "CCGG", "general-contract-terms"],
+    [null, "CCGG", "general-contract-terms"],
     [undefined, "CCGG", "general-contract-terms"],
   ])(
     "selects the terms document for pricelist_type %s",

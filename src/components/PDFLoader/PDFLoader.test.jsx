@@ -31,6 +31,28 @@ afterEach(() => {
 })
 
 describe("PDFLoader", () => {
+  test("updates the PDF when only its legal folder changes", async () => {
+    const { rerender } = renderPDFLoader({ folder: "CCGG" })
+
+    expect(await screen.findByTitle("PDF")).toHaveAttribute(
+      "data",
+      `${BACKOFFICE_URL}/storage/app/media/DOCS/legal/ca/CCGG/terms.pdf`,
+    )
+
+    rerender(
+      <I18nextProvider i18n={i18n}>
+        <PDFLoader folder="CCGG_indexada" documentName="terms" />
+      </I18nextProvider>,
+    )
+
+    await waitFor(() => {
+      expect(screen.getByTitle("PDF")).toHaveAttribute(
+        "data",
+        `${BACKOFFICE_URL}/storage/app/media/DOCS/legal/ca/CCGG_indexada/terms.pdf`,
+      )
+    })
+  })
+
   test("uses the i18n language when the language prop is absent", async () => {
     renderPDFLoader()
 

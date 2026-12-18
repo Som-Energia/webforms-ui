@@ -12,7 +12,7 @@ const PDFLoader = (props) => {
   React.useEffect(() => {
     const pdfUrl = `${import.meta.env.VITE_BACKOFFICE_URL}/storage/app/media/DOCS/legal/${language.slice(0, 2)}/${folder}/${documentName}.pdf`
     setUrl(pdfUrl)
-  }, [documentName, language])
+  }, [documentName, language, folder])
 
   return url === undefined ? (
     <Loading />

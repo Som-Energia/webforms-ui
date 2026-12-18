@@ -24,6 +24,8 @@ Els índexs de la navegació estan centralitzats a `GURB_REQUIREMENTS_FORM_SUBST
 
 El camí important no és només "no compleix". Si el flux determina `new_contract === true`, el resultat no envia a `join` directament, sinó a la contractació (`periods` o `indexed`) amb el `gurb-code` incrustat a la URL.
 
+Les opcions i les seves claus d'enllac es resolen per configuracio explicita, sense considerar qualsevol opcio desconeguda com a indexada. L'oferta de Gurb continua limitada a les modalitats verificades (`periods` i `indexed`); afegir solar requereix confirmar-ne l'elegibilitat.
+
 Des d'aquí la persona surt temporalment de Gurb, però no perd el context perquè després la contractació el reutilitza.
 
 ## Checklist
