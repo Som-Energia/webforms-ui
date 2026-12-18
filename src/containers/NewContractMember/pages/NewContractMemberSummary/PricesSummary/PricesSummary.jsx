@@ -57,8 +57,7 @@ export function PricesSummary(props) {
       cnae: values.supply_point.cnae,
       city_id: cityId,
       powers: powers,
-      // TODO: new-tariff: change to values.contract.pricelist_type
-      pricelist_type: values.contract.tariff_mode, // index | atr | solar | other
+      pricelist_type: values.contract.pricelist_type,
     })
       .then((response) => {
         console.log("getPrices", response)
@@ -84,7 +83,7 @@ export function PricesSummary(props) {
     values.member?.nif,
     values.supply_point.cnae,
     values.supply_point_address?.city?.id,
-    values.contract.tariff_mode,
+    values.contract.pricelist_type,
   ])
 
   return loading ? (

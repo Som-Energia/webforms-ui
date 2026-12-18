@@ -94,7 +94,7 @@ const NewContractMemberForm = (props) => {
   const [redsysData, setRedsysData] = useState()
   const formTPV = useRef(null)
   const formContainer = useRef(null)
-  const { tariff, specialCampaign, sendSignaturit } = props
+  const { specialCampaign, sendSignaturit, pricelist_type } = props
   let { initStep } = props
 
   if (tt === "sponsoredContract") {
@@ -162,10 +162,10 @@ const NewContractMemberForm = (props) => {
   const initialValues = useMemo(
     () =>
       buildInitialValues(i18n.language, {
-        tariff_mode: tariff,
-        token: token,
+        pricelist_type: pricelist_type,
+        token,
       }),
-    [i18n.language, tariff, token],
+    [i18n.language, pricelist_type, token],
   )
 
   const validationSchemasLinkMember = [

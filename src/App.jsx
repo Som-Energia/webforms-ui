@@ -494,7 +494,10 @@ const AppRoutes = (props) => {
               <PopUpContextProvider>
                 <LoadingContextProvider>
                   <SummaryContextProvider>
-                    <NewContractMemberForm {...props} tariff={"periods"} />
+                    <NewContractMemberForm
+                      {...props}
+                      pricelist_type={"periods"}
+                    />
                   </SummaryContextProvider>
                 </LoadingContextProvider>
               </PopUpContextProvider>
@@ -520,7 +523,10 @@ const AppRoutes = (props) => {
               <PopUpContextProvider>
                 <LoadingContextProvider>
                   <SummaryContextProvider>
-                    <NewContractMemberForm {...props} tariff={"indexed"} />
+                    <NewContractMemberForm
+                      {...props}
+                      pricelist_type={"indexed"}
+                    />
                   </SummaryContextProvider>
                 </LoadingContextProvider>
               </PopUpContextProvider>
@@ -538,7 +544,10 @@ const AppRoutes = (props) => {
               <PopUpContextProvider>
                 <LoadingContextProvider>
                   <SummaryContextProvider>
-                    <NewContractMemberForm {...props} tariff={"solar"} />
+                    <NewContractMemberForm
+                      {...props}
+                      pricelist_type={"solar"}
+                    />
                   </SummaryContextProvider>
                 </LoadingContextProvider>
               </PopUpContextProvider>

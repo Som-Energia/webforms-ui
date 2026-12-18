@@ -15,7 +15,7 @@
 | Container arrel | `src/containers/NewContractMember/NewContractMember.jsx`                          |
 | Variants        | flux diferent per `member-on`, `member-off` i `member-link`                       |
 | Pasos           | lògica repartida entre `pages/*` i arrays de `validationSchemas`                  |
-| Branques        | depèn de `gurb-code`, `mtm_*`, `initStep`, `tariff` i flags injectats             |
+| Branques        | depèn de `gurb-code`, `mtm_*`, `initStep`, `pricelist_type` i flags injectats     |
 | Submit          | normalitza amb `newNormalizeContract(values, gurbCode)` i envia a `newContract()` |
 | Tracking        | molts events Matomo i pixel al llarg del flux                                     |
 | UI              | `data-cy='contract-form'`, `SomStepper`, resum i passos condicionals              |
@@ -89,6 +89,7 @@ submit `newContract()`
 
 ## Riscos reals
 
+- La prop `pricelist_type` inicialitza `values.contract.pricelist_type` i alimenta el resum, la consulta de preus i el payload final. La tarifa d'acces (`2.0TD` o `3.0TD`) es calcula al resum segons `power_type`; el payload ja no envia `tariff` ni `is_indexed`.
 - Desalinear `activeStep`, noms de passos i schemas.
 - Canviar `initialValues` sense tocar resum o payload final.
 - Trencar branques de soci vinculat o autoconsum.

@@ -15,20 +15,16 @@ const contract_info_c1_20TD = {
   cnae: '9820',
   cups: random_cups,
   cups_address: address.normalizedData,
-  is_indexed: false,
   powers: ['2000', '2000'],
-  process: 'C1',
-  tariff: '2.0TD'
+  process: 'C1'
 }
 
 const contract_info_a3_indexed = {
   cnae: '9820',
   cups: random_cups,
   cups_address: address.normalizedData,
-  is_indexed: true,
   powers: ['2100', '2500'],
   process: 'A3',
-  tariff: '2.0TD',
   phase: "230"
 }
 
@@ -36,10 +32,8 @@ const contract_info_a3_periods = {
   cnae: '9820',
   cups: random_cups,
   cups_address: address.normalizedData,
-  is_indexed: false,
   powers: ['2100', '2500'],
   process: 'A3',
-  tariff: '2.0TD',
   phase: "230"
 }
 
@@ -47,10 +41,8 @@ const contract_info_c2_30TD = {
   cnae: '9820',
   cups: random_cups,
   cups_address: address.normalizedData,
-  is_indexed: false,
   powers: ['10000', '12000', '13000', '14000', '14000', '16000'],
-  process: 'C2',
-  tariff: '3.0TD'
+  process: 'C2'
 }
 
 // newContract member cases
@@ -77,7 +69,7 @@ const alreadyMember = {
       payment_method: 'iban'
     },
     contract: {
-      tariff_mode: '',
+      pricelist_type: '',
       power_type: 'power-lower-15kw',
       power: {
         power1: '2',
@@ -98,7 +90,7 @@ const alreadyMember = {
       code: random_number,
       vat: random_nif
     },
-    contract_info: contract_info_c1_20TD,
+    contract_info: { ...contract_info_c1_20TD, pricelist_type: '' },
     donation: false,
     iban: random_iban,
     payment_type: 'remesa',
@@ -133,7 +125,7 @@ const sponsored = {
     },
     new_member: client.physical.entryValues,
     contract: {
-      tariff_mode: '',
+      pricelist_type: '',
       power_type: 'power-lower-15kw',
       power: {
         power1: '2',
@@ -154,7 +146,7 @@ const sponsored = {
       code: random_number,
       vat: random_nif
     },
-    contract_info: contract_info_c1_20TD,
+    contract_info: { ...contract_info_c1_20TD, pricelist_type: '' },
     contract_owner: {
       ...client.physical.normalizedData,
       address: address.normalizedData
@@ -187,7 +179,7 @@ const newMember = {
     },
     new_member: client.physical.entryValues,
     contract: {
-      tariff_mode: 'periods',
+      pricelist_type: 'periods',
       power_type: 'power-lower-15kw',
       power: {
         power1: '2',
@@ -204,7 +196,7 @@ const newMember = {
   },
   normalizedData: {
     linked_member: 'new_member',
-    contract_info: contract_info_c1_20TD,
+    contract_info: { ...contract_info_c1_20TD, pricelist_type: 'periods' },
     new_member_info: {
       ...client.physical.normalizedData,
       address: address.normalizedData
@@ -244,7 +236,7 @@ const A3_indexed = {
       payment_method: 'iban'
     },
     contract: {
-      tariff_mode: 'indexed',
+      pricelist_type: 'indexed',
       power_type: 'power-lower-15kw',
       power: {
         power1: '2.1',
@@ -261,7 +253,7 @@ const A3_indexed = {
     is_client: false
   },
   normalizedData: {
-    contract_info: contract_info_a3_indexed,
+    contract_info: { ...contract_info_a3_indexed, pricelist_type: 'indexed' },
     donation: true,
     general_contract_terms_accepted: true,
     iban: random_iban,
@@ -300,7 +292,7 @@ const A3_periods_has_light = {
       payment_method: 'iban'
     },
     contract: {
-      tariff_mode: 'atr',
+      pricelist_type: 'atr',
       power_type: 'power-lower-15kw',
       power: {
         power1: '2.1',
@@ -317,7 +309,7 @@ const A3_periods_has_light = {
     is_client: false
   },
   normalizedData: {
-    contract_info: contract_info_a3_periods,
+    contract_info: { ...contract_info_a3_periods, pricelist_type: 'atr' },
     donation: true,
     general_contract_terms_accepted: true,
     iban: random_iban,
@@ -356,7 +348,7 @@ const C2_30TD = {
       payment_method: 'iban'
     },
     contract: {
-      tariff_mode: 'periods',
+      pricelist_type: 'periods',
       power_type: 'power-higher-15kw',
       power: {
         power1: '10',
@@ -377,7 +369,7 @@ const C2_30TD = {
   },
   normalizedData: {
     linked_member: 'already_member',
-    contract_info: contract_info_c2_30TD,
+    contract_info: { ...contract_info_c2_30TD, pricelist_type: 'periods' },
     iban: random_iban,
     sepa_accepted: true,
     send_email: false,
@@ -415,7 +407,7 @@ const withSelfconsumption = {
       payment_method: 'iban'
     },
     contract: {
-      tariff_mode: 'periods',
+      pricelist_type: 'periods',
       power_type: 'power-lower-15kw',
       power: {
         power1: '2',
@@ -432,7 +424,7 @@ const withSelfconsumption = {
   },
   normalizedData: {
     linked_member: 'already_member',
-    contract_info: contract_info_c1_20TD,
+    contract_info: { ...contract_info_c1_20TD, pricelist_type: 'periods' },
     donation: true,
     payment_type: 'remesa',
     iban: random_iban,
@@ -473,7 +465,7 @@ const cadastralReference = {
       payment_method: 'iban'
     },
     contract: {
-      tariff_mode: 'periods',
+      pricelist_type: 'periods',
       power_type: 'power-lower-15kw',
       power: {
         power1: '2',
@@ -492,6 +484,7 @@ const cadastralReference = {
     linked_member: 'already_member',
     contract_info: {
       ...contract_info_c1_20TD,
+      pricelist_type: 'periods',
       cups_cadastral_reference: '8277124YR8968U5098BP'
     },
     iban: random_iban,
@@ -531,7 +524,7 @@ const paymentTPV = {
       payment_authorization_accepted: true
     },
     contract: {
-      tariff_mode: 'periods',
+      pricelist_type: 'periods',
       power_type: 'power-lower-15kw',
       power: {
         power1: '2',
@@ -548,7 +541,7 @@ const paymentTPV = {
   },
   normalizedData: {
     linked_member: 'already_member',
-    contract_info: contract_info_c1_20TD,
+    contract_info: { ...contract_info_c1_20TD, pricelist_type: 'periods' },
     payment_type: 'tpv',
     payment_authorization_accepted: true,
     donation: false,

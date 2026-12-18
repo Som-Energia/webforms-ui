@@ -1,4 +1,5 @@
 import { ConfigIcon } from "../../../../../data/icons/Icons"
+import { calculateTariff } from "../../../../../services/utils"
 
 export const technicalDataField = ({ values, t }) => {
   const powersDetailHigher = Object.values(values?.contract?.power).map(
@@ -27,9 +28,12 @@ export const technicalDataField = ({ values, t }) => {
   const technicalData = initialTechnicalData.concat([
     {
       reviewLabel: t("FARE"),
-      // TODO: new-tariff: t(FARE_${pricelist_type}, acces_tariff) // => "Indexada (3.0TD)"
-      reviewValue: values?.contract?.tariff_mode
-        ? t(`FARE_${values.contract?.tariff_mode.toUpperCase()}`)
+      reviewValue: values?.contract?.pricelist_type
+        ? t(`FARE_${values.contract.pricelist_type.toUpperCase()}`, {
+            access_tariff: calculateTariff({
+              moreThan15Kw: values.contract.power_type === "power-higher-15kw",
+            }),
+          })
         : "",
     },
     {

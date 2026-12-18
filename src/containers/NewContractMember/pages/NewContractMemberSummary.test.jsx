@@ -31,7 +31,7 @@ const sendEmailLabel =
   "Enviar al correo electrónico del cliente la firma de la documentación del contrato."
 
 const createValues = () => ({
-  ...buildInitialValues("es", { tariff_mode: "periods" }),
+  ...buildInitialValues("es", { pricelist_type: "periods" }),
   has_member: "member-off",
   has_light: "light-on",
   previous_holder: "previous-holder-yes",
@@ -43,13 +43,13 @@ const createValues = () => ({
     city: { id: "1", name: "Barcelona" },
   },
   new_member: {
-    ...buildInitialValues("es", { tariff_mode: "periods" }).new_member,
+    ...buildInitialValues("es", { pricelist_type: "periods" }).new_member,
     nif: "12345678Z",
     person_type: "physical-person",
     payment_method: "iban",
   },
   contract: {
-    tariff_mode: "periods",
+    pricelist_type: "periods",
     power_type: "power-lower-15kw",
     power: {
       power1: "2",
@@ -86,6 +86,19 @@ describe("NewContractMemberSummary", () => {
   beforeEach(() => {
     vi.clearAllMocks()
     vi.mocked(getPrices).mockResolvedValue({ data: { current: {} } })
+  })
+
+  test("requests prices using the contract pricelist type", async () => {
+    renderSummary()
+
+    await waitForSummary()
+
+    expect(getPrices).toHaveBeenCalledWith(
+      expect.objectContaining({ pricelist_type: "periods" }),
+    )
+    expect(
+      screen.getByText(i18n.t("FARE_PERIODS", { access_tariff: "2.0TD" })),
+    ).toBeInTheDocument()
   })
 
   test("does not show the send email checkbox when the feature is disabled", async () => {

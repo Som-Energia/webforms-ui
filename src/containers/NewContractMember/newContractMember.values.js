@@ -1,6 +1,6 @@
 import { creditCardPaymentEnabled } from "./paymentMethods"
 
-export const buildInitialValues = (language, { tariff_mode, token }) => ({
+export const buildInitialValues = (language, { pricelist_type, token }) => ({
   ...(token ? { token } : {}),
   cups: "",
   cups_valid: false,
@@ -69,7 +69,7 @@ export const buildInitialValues = (language, { tariff_mode, token }) => ({
     legal_person_accepted: false,
   },
   contract: {
-    tariff_mode,
+    pricelist_type,
     power_type: "",
     power: {
       power1: "",
