@@ -58,7 +58,7 @@ const options = [
   { title: "Confirmament de baixa", href: "/cancellation/confirm" },
   { title: "Modificació contractual", href: "/modify-contract" },
   {
-    title: "Modificació de tarifa (destinació explícita)",
+    title: "Modificació de tarifa",
     href: "/contract/tariff-modification",
   },
   { title: "Generation kwh", href: "/investments/investments-kwh" },

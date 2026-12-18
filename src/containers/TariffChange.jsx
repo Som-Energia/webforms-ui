@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { GlobalHotKeys } from "react-hotkeys"
-import { useParams, useSearchParams } from "react-router-dom"
+import { useParams } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 
 import SendIcon from "@mui/icons-material/Send"
@@ -30,7 +30,10 @@ import {
 import { canChangeContractTariff, changeContractTariff } from "../services/api"
 import { checkIsTariff20, checkIsTariff30 } from "../services/utils"
 import Success from "./Success"
-import { tariffChangeConfig } from "./TariffChange/tariffChange.config"
+import {
+  getTargetPricelistType,
+  tariffChangeConfig,
+} from "./TariffChange/tariffChange.config"
 import TariffChangeContractDetails from "./TariffChange/TariffChangeContractDetails"
 import tariffChangeErrorText from "./TariffChange/tariffChangeError"
 import Failure from "./TariffChange/TariffChangeFailure"
@@ -48,34 +51,18 @@ const TariffChange = (props) => {
   const { t, i18n } = useTranslation()
 
   const { token, checkEnabled = true, isIndexedPilotOngoing = false } = props
-  const {
-    language,
-    pricelistType: routePricelistType,
-    targetTariffName: routeTargetTariffName,
-  } = useParams()
-  const [searchParams] = useSearchParams()
-  const pricelistType =
-    routePricelistType ??
-    props.pricelist_type ??
-    props.pricelistType ??
-    searchParams.get("pricelist_type")
-  const targetTariffName =
-    routeTargetTariffName ??
-    props.targetTariffName ??
-    searchParams.get("target_tariff_name")
-  const config = Object.hasOwn(tariffChangeConfig, pricelistType)
-    ? tariffChangeConfig[pricelistType]
-    : null
-  const hasTarget = Boolean(config && targetTariffName?.trim())
-  const requiresPilotTerms = Boolean(
-    config?.pilotTermsField && isIndexedPilotOngoing,
-  )
+  const { language } = useParams()
   const contractJSON = useMemo(() => {
     if (props.contract?.name) return props.contract
     return JSON.parse(
       document.getElementById("contract-data")?.textContent || "{}",
     )
   }, [props.contract])
+  const pricelistType = getTargetPricelistType(contractJSON)
+  const config = tariffChangeConfig[pricelistType]
+  const requiresPilotTerms = Boolean(
+    config?.pilotTermsField && isIndexedPilotOngoing,
+  )
 
   const [showInspector, setShowInspector] = useState(false)
   const [activeStep, setActiveStep] = useState(0)
@@ -84,11 +71,19 @@ const TariffChange = (props) => {
   const [error, setError] = useState(false)
   const [result, setResult] = useState(false)
   const [targetTariff, setTargetTariff] = useState(null)
-  const [loadingTariff, setLoadingTariff] = useState(checkEnabled && hasTarget)
+  const [loadingTariff, setLoadingTariff] = useState(
+    checkEnabled && Boolean(config),
+  )
   const isTariff20 = checkIsTariff20(contractJSON.tariff)
   const isTariff30 = checkIsTariff30(contractJSON.tariff)
   const [kCoefficient, setKCoefficient] = useState("")
   const submissionVersion = useRef(0)
+  const targetTariffLabel = config
+    ? targetTariff ||
+      t(`FARE_${pricelistType.toUpperCase()}`, {
+        access_tariff: isTariff20 ? "2.0TD" : isTariff30 ? "3.0TD" : "6.1TD",
+      })
+    : null
 
   const handlers = {
     SHOW_INSPECTOR: () => {
@@ -170,7 +165,7 @@ const TariffChange = (props) => {
     const version = ++submissionVersion.current
     let params = {
       token: token,
-      target_tariff_name: targetTariffName,
+      ...(targetTariff ? { target_tariff_name: targetTariff } : {}),
       general_contract_terms_accepted: data.terms_accepted,
       particular_contract_terms_accepted:
         data.particular_contract_terms_accepted,
@@ -252,7 +247,7 @@ const TariffChange = (props) => {
     setCompleted(false)
     setResult(false)
     setKCoefficient("")
-    if (!hasTarget || !checkEnabled) {
+    if (!config || !checkEnabled) {
       setLoadingTariff(false)
       return () => {
         active = false
@@ -260,7 +255,7 @@ const TariffChange = (props) => {
       }
     }
     setLoadingTariff(true)
-    canChangeContractTariff(token, targetTariffName)
+    canChangeContractTariff(token)
       .then((response) => {
         if (!active) return
         if (!response?.data?.target_tariff) {
@@ -283,10 +278,10 @@ const TariffChange = (props) => {
     }
   }, [
     checkEnabled,
+    config,
     contractJSON.name,
-    hasTarget,
+    contractJSON.tariff,
     pricelistType,
-    targetTariffName,
     token,
   ])
 
@@ -325,16 +320,8 @@ const TariffChange = (props) => {
     )
   }
 
-  if (!hasTarget)
-    return (
-      <Alert severity="error">
-        {t(
-          pricelistType && !config
-            ? "TARIFF_CHANGE_UNSUPPORTED_TYPE"
-            : "TARIFF_CHANGE_TARGET_REQUIRED",
-        )}
-      </Alert>
-    )
+  if (!config)
+    return <Alert severity="error">{t("TARIFF_CHANGE_NOT_AVAILABLE")}</Alert>
 
   if (loadingTariff) return <Loading />
 
@@ -383,7 +370,7 @@ const TariffChange = (props) => {
           ],
           {
             ...translatedUrls,
-            tariff: targetTariff || targetTariffName,
+            tariff: targetTariffLabel,
             interpolation: { escapeValue: true },
           },
         ),
@@ -401,7 +388,7 @@ const TariffChange = (props) => {
       dangerouslySetInnerHTML={{
         __html: t(`${config.translationPrefix}_INTRO_BODY`, {
           ...translatedUrls,
-          tariff: targetTariff || targetTariffName,
+          tariff: targetTariffLabel,
           interpolation: { escapeValue: true },
         }),
       }}
@@ -420,7 +407,7 @@ const TariffChange = (props) => {
           <Grid container display="flex" justifyContent="space-between">
             <Grid item xs={8}>
               <Formik
-                key={`${contractJSON.name}:${pricelistType}:${targetTariffName}`}
+                key={`${contractJSON.name}:${contractJSON.tariff}:${pricelistType}`}
                 onSubmit={() => {}}
                 enableReinitialize
                 initialValues={initialValues}
@@ -449,7 +436,7 @@ const TariffChange = (props) => {
                                 currentTariff={currentTariff}
                                 targetTariff={
                                   targetTariff ||
-                                  (!checkEnabled ? targetTariffName : null)
+                                  (!checkEnabled ? targetTariffLabel : null)
                                 }
                               />
                             ) : null}
@@ -472,7 +459,7 @@ const TariffChange = (props) => {
                                 isTariff20={isTariff20}
                                 pricelistType={pricelistType}
                                 requiresPilotTerms={requiresPilotTerms}
-                                targetTariff={targetTariff || targetTariffName}
+                                targetTariff={targetTariffLabel}
                                 contractValues={contractJSON}
                                 {...formikProps}
                               />
@@ -561,11 +548,11 @@ const TariffChange = (props) => {
                               <Success
                                 showHeader={false}
                                 title={t("TARIFF_CHANGE_SUCCESS_PAGE_TITLE")}
-                                subtitle={targetTariff || targetTariffName}
+                                subtitle={targetTariffLabel}
                                 description={t(
                                   `${config.translationPrefix}_SUCCESS_PAGE_DESC`,
                                   {
-                                    tariff: targetTariff || targetTariffName,
+                                    tariff: targetTariffLabel,
                                     interpolation: { escapeValue: true },
                                   },
                                 )}

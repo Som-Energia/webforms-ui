@@ -58,7 +58,7 @@ const sourceTariffs = {
   periods: "2.0TD_SOM",
   solar: "Solar 2.0TD",
 }
-
+const backendTarget = "Product selected by backend"
 const testContract = {
   name: "contract-1",
   cups: "ES0021000001234567EQ0F",
@@ -69,106 +69,81 @@ const testContract = {
   ]),
 }
 
-const DestinationSwitch = ({ checkEnabled = true }) => {
-  const [destination, setDestination] = useState("solar")
+const SourceSwitch = ({ checkEnabled = true }) => {
+  const [source, setSource] = useState("periods")
   return (
     <>
-      <button onClick={() => setDestination("indexed")}>
-        Switch destination
-      </button>
+      <button onClick={() => setSource("indexed")}>Switch source</button>
       <TariffChange
-        contract={testContract}
+        contract={{ ...testContract, tariff: sourceTariffs[source] }}
         token="token-1"
-        pricelist_type={destination}
-        targetTariffName={`Product ${destination}`}
         checkEnabled={checkEnabled}
       />
     </>
   )
 }
 
-const renderChange = ({
-  source = "periods",
-  destination = "solar",
-  props = {},
-  path,
-} = {}) => {
-  const contract = {
-    ...testContract,
-    tariff: sourceTariffs[source],
-  }
-  const targetTariffName = `Product ${destination}`
-  return render(
-    <MemoryRouter
-      initialEntries={[
-        path ??
-          `/ca/contract/tariff/${destination}/${encodeURIComponent(targetTariffName)}`,
-      ]}>
+const renderChange = ({ source = "periods", props = {}, query = "" } = {}) =>
+  render(
+    <MemoryRouter initialEntries={[`/ca/contract/tariff-modification${query}`]}>
       <Routes>
         <Route
-          path="/:language/contract/tariff/:pricelistType/:targetTariffName"
+          path="/:language/contract/tariff-modification"
           element={
-            <TariffChange contract={contract} token="token-1" {...props} />
-          }
-        />
-        <Route
-          path="/:language/contract/indexed"
-          element={
-            <TariffChange contract={contract} token="token-1" {...props} />
+            <TariffChange
+              contract={{ ...testContract, tariff: sourceTariffs[source] }}
+              token="token-1"
+              {...props}
+            />
           }
         />
       </Routes>
     </MemoryRouter>,
   )
+
+const acceptTerms = async (user, container) => {
+  fireEvent.click(container.querySelector("#change-tarif-terms-check"))
+  await user.click(screen.getByRole("button", { name: "Accept terms" }))
+  fireEvent.click(
+    container.querySelector("#change-tariff-particular-terms-check"),
+  )
 }
 
-describe("Explicit tariff changes", () => {
+describe("Indexed and periods tariff changes", () => {
   beforeEach(() => {
     vi.clearAllMocks()
     translation.t = (key) => key
-    vi.mocked(canChangeContractTariff).mockImplementation(
-      async (_token, name) => ({
-        data: { target_tariff: name, k_coefficient_eurkwh: 0.02 },
-      }),
-    )
+    vi.mocked(canChangeContractTariff).mockResolvedValue({
+      data: { target_tariff: backendTarget, k_coefficient_eurkwh: 0.02 },
+    })
     vi.mocked(changeContractTariff).mockResolvedValue({
       contract_number: "contract-1",
     })
   })
 
-  test.each(
-    Object.keys(sourceTariffs).flatMap((source) =>
-      Object.keys(sourceTariffs).map((destination) => [source, destination]),
-    ),
-  )(
-    "validates and submits %s -> %s without inferring the opposite",
+  test.each([
+    ["indexed", "periods"],
+    ["periods", "indexed"],
+  ])(
+    "automatically changes %s to %s without destination parameters",
     async (source, destination) => {
       const user = userEvent.setup()
       const view = renderChange({
         source,
-        destination,
-        props: { isIndexedPilotOngoing: destination !== "indexed" },
+        props: { isIndexedPilotOngoing: destination === "periods" },
       })
       await screen.findByText(`${destination.toUpperCase()}_INTRO_BODY`)
-      expect(canChangeContractTariff).toHaveBeenCalledWith(
-        "token-1",
-        `Product ${destination}`,
-      )
-
+      expect(canChangeContractTariff).toHaveBeenCalledWith("token-1")
       await user.click(screen.getByRole("button", { name: "NEXT" }))
       await screen.findByText(
-        destination === "solar"
-          ? "SOLAR_IMPORTANT_INFO_BODY"
-          : `${destination.toUpperCase()}_IMPORTANT_INFO_BODY`,
+        `${destination.toUpperCase()}_IMPORTANT_INFO_BODY`,
       )
       await user.click(screen.getByRole("button", { name: "NEXT" }))
       await screen.findByText(`${destination.toUpperCase()}_ACCEPT_CONDITIONS`)
-      expect(
-        screen.getByRole("button", {
-          name: "TARIFF_CHANGE_SUBMIT_BUTTON_TEXT",
-        }),
-      ).toBeDisabled()
-
+      const submit = screen.getByRole("button", {
+        name: "TARIFF_CHANGE_SUBMIT_BUTTON_TEXT",
+      })
+      expect(submit).toBeDisabled()
       fireEvent.click(view.container.querySelector("#change-tarif-terms-check"))
       expect(screen.getByTestId("terms-folder")).toHaveTextContent(
         destination === "indexed" ? "CCGG_indexada" : "CCGG",
@@ -177,50 +152,38 @@ describe("Explicit tariff changes", () => {
       fireEvent.click(
         view.container.querySelector("#change-tariff-particular-terms-check"),
       )
-      const submit = screen.getByRole("button", {
-        name: "TARIFF_CHANGE_SUBMIT_BUTTON_TEXT",
-      })
+      expect(
+        view.container.querySelector("#change-tariff-pilot-terms-check"),
+      ).toBeNull()
       await waitFor(() => expect(submit).toBeEnabled())
       await user.click(submit)
-      const payload = vi.mocked(changeContractTariff).mock.calls[0][0]
-      expect(payload).toEqual({
+      expect(changeContractTariff).toHaveBeenCalledWith({
         token: "token-1",
-        target_tariff_name: `Product ${destination}`,
+        target_tariff_name: backendTarget,
         general_contract_terms_accepted: true,
         particular_contract_terms_accepted: true,
         ...(destination === "indexed"
           ? { indexed_specific_terms_accepted: true }
           : {}),
       })
-      await screen.findByText((content) =>
-        content.includes(`${destination.toUpperCase()}_SUCCESS_PAGE_DESC`),
-      )
+      await screen.findByText(`${destination.toUpperCase()}_SUCCESS_PAGE_DESC`)
     },
   )
 
-  test("does not infer a destination on the legacy route", () => {
-    renderChange({ path: "/ca/contract/indexed" })
-    expect(screen.getByRole("alert")).toHaveTextContent(
-      "TARIFF_CHANGE_TARGET_REQUIRED",
-    )
-    expect(canChangeContractTariff).not.toHaveBeenCalled()
-  })
-
-  test("accepts an explicit destination on an existing public route", async () => {
+  test("does not allow props or query parameters to override the opposite destination", async () => {
     renderChange({
-      path: "/ca/contract/indexed?pricelist_type=solar&target_tariff_name=Solar%20product",
+      props: { pricelist_type: "solar", targetTariffName: "Solar override" },
+      query: "?pricelist_type=solar&target_tariff_name=Solar%20override",
     })
-    await screen.findByText("SOLAR_INTRO_BODY")
-    expect(canChangeContractTariff).toHaveBeenCalledWith(
-      "token-1",
-      "Solar product",
-    )
+    await screen.findByText("INDEXED_INTRO_BODY")
+    expect(screen.queryByText("SOLAR_INTRO_BODY")).not.toBeInTheDocument()
+    expect(canChangeContractTariff).toHaveBeenCalledWith("token-1")
   })
 
-  test("rejects unsupported types without querying the API", () => {
-    renderChange({ destination: "unknown" })
+  test("does not offer this change for a solar contract", () => {
+    renderChange({ source: "solar" })
     expect(screen.getByRole("alert")).toHaveTextContent(
-      "TARIFF_CHANGE_UNSUPPORTED_TYPE",
+      "TARIFF_CHANGE_NOT_AVAILABLE",
     )
     expect(canChangeContractTariff).not.toHaveBeenCalled()
   })
@@ -234,7 +197,16 @@ describe("Explicit tariff changes", () => {
     expect(changeContractTariff).not.toHaveBeenCalled()
   })
 
-  test("ignores a stale eligibility response after the destination changes", async () => {
+  test("blocks submission when the backend returns no commercial destination", async () => {
+    vi.mocked(canChangeContractTariff).mockResolvedValue({ data: {} })
+    renderChange()
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "UNEXPECTED_ERROR",
+    )
+    expect(changeContractTariff).not.toHaveBeenCalled()
+  })
+
+  test("ignores a stale eligibility response after the source contract changes", async () => {
     let resolvePrevious
     vi.mocked(canChangeContractTariff).mockImplementationOnce(
       () =>
@@ -244,32 +216,28 @@ describe("Explicit tariff changes", () => {
     )
     render(
       <MemoryRouter>
-        <DestinationSwitch />
+        <SourceSwitch />
       </MemoryRouter>,
     )
-    fireEvent.click(screen.getByRole("button", { name: "Switch destination" }))
-    await screen.findByText("INDEXED_INTRO_BODY")
+    fireEvent.click(screen.getByRole("button", { name: "Switch source" }))
+    await screen.findByText("PERIODS_INTRO_BODY")
     await act(async () => {
-      resolvePrevious({ data: { target_tariff: "Stale solar product" } })
+      resolvePrevious({ data: { target_tariff: "Stale product" } })
     })
-    expect(screen.getByText("Product indexed")).toBeInTheDocument()
-    expect(screen.queryByText("Stale solar product")).not.toBeInTheDocument()
+    expect(screen.getByText(backendTarget)).toBeInTheDocument()
+    expect(screen.queryByText("Stale product")).not.toBeInTheDocument()
   })
 
-  test("clears accepted terms when the preview destination changes", async () => {
+  test("clears accepted terms when the source changes in preview mode", async () => {
     const user = userEvent.setup()
     const view = render(
       <MemoryRouter>
-        <DestinationSwitch checkEnabled={false} />
+        <SourceSwitch checkEnabled={false} />
       </MemoryRouter>,
     )
     await user.click(screen.getByRole("button", { name: "NEXT" }))
     await user.click(screen.getByRole("button", { name: "NEXT" }))
-    fireEvent.click(view.container.querySelector("#change-tarif-terms-check"))
-    await user.click(screen.getByRole("button", { name: "Accept terms" }))
-    fireEvent.click(
-      view.container.querySelector("#change-tariff-particular-terms-check"),
-    )
+    await acceptTerms(user, view.container)
     await waitFor(() =>
       expect(
         screen.getByRole("button", {
@@ -277,11 +245,11 @@ describe("Explicit tariff changes", () => {
         }),
       ).toBeEnabled(),
     )
-    await user.click(screen.getByRole("button", { name: "Switch destination" }))
-    await screen.findByText("INDEXED_INTRO_BODY")
+    await user.click(screen.getByRole("button", { name: "Switch source" }))
+    await screen.findByText("PERIODS_INTRO_BODY")
     await user.click(screen.getByRole("button", { name: "NEXT" }))
     await user.click(screen.getByRole("button", { name: "NEXT" }))
-    await screen.findByText("INDEXED_ACCEPT_CONDITIONS")
+    await screen.findByText("PERIODS_ACCEPT_CONDITIONS")
     expect(
       view.container.querySelector("#change-tarif-terms-check"),
     ).not.toBeChecked()
@@ -294,7 +262,7 @@ describe("Explicit tariff changes", () => {
     expect(canChangeContractTariff).not.toHaveBeenCalled()
   })
 
-  test("ignores a submission result belonging to a previous destination", async () => {
+  test("ignores a submission result belonging to the previous source", async () => {
     let resolvePrevious
     vi.mocked(changeContractTariff).mockImplementationOnce(
       () =>
@@ -305,47 +273,35 @@ describe("Explicit tariff changes", () => {
     const user = userEvent.setup()
     const view = render(
       <MemoryRouter>
-        <DestinationSwitch checkEnabled={false} />
+        <SourceSwitch checkEnabled={false} />
       </MemoryRouter>,
     )
     await user.click(screen.getByRole("button", { name: "NEXT" }))
     await user.click(screen.getByRole("button", { name: "NEXT" }))
-    fireEvent.click(view.container.querySelector("#change-tarif-terms-check"))
-    await user.click(screen.getByRole("button", { name: "Accept terms" }))
-    fireEvent.click(
-      view.container.querySelector("#change-tariff-particular-terms-check"),
-    )
+    await acceptTerms(user, view.container)
     const submit = screen.getByRole("button", {
       name: "TARIFF_CHANGE_SUBMIT_BUTTON_TEXT",
     })
     await waitFor(() => expect(submit).toBeEnabled())
     await user.click(submit)
-    await user.click(screen.getByRole("button", { name: "Switch destination" }))
-    await screen.findByText("INDEXED_INTRO_BODY")
+    await user.click(screen.getByRole("button", { name: "Switch source" }))
+    await screen.findByText("PERIODS_INTRO_BODY")
     await act(async () => {
       resolvePrevious({ contract_number: "contract-1" })
     })
-    expect(screen.getByText("INDEXED_INTRO_BODY")).toBeInTheDocument()
+    expect(screen.getByText("PERIODS_INTRO_BODY")).toBeInTheDocument()
     expect(
       screen.queryByText(/TARIFF_CHANGE_SUCCESS_PAGE_TITLE/),
     ).not.toBeInTheDocument()
   })
 
-  test("requires pilot acceptance only for the indexed destination", async () => {
+  test("requires pilot acceptance when changing from periods to indexed", async () => {
     const user = userEvent.setup()
-    const view = renderChange({
-      destination: "indexed",
-      props: { isIndexedPilotOngoing: true },
-    })
+    const view = renderChange({ props: { isIndexedPilotOngoing: true } })
     await screen.findByText("INDEXED_INTRO_BODY")
     await user.click(screen.getByRole("button", { name: "NEXT" }))
     await user.click(screen.getByRole("button", { name: "NEXT" }))
-    await screen.findByText("INDEXED_ACCEPT_CONDITIONS")
-    fireEvent.click(view.container.querySelector("#change-tarif-terms-check"))
-    await user.click(screen.getByRole("button", { name: "Accept terms" }))
-    fireEvent.click(
-      view.container.querySelector("#change-tariff-particular-terms-check"),
-    )
+    await acceptTerms(user, view.container)
     const submit = screen.getByRole("button", {
       name: "TARIFF_CHANGE_SUBMIT_BUTTON_TEXT",
     })
@@ -360,33 +316,40 @@ describe("Explicit tariff changes", () => {
     )
   })
 
-  test("escapes a URL-provided commercial name in translated HTML", async () => {
+  test("escapes a backend-provided commercial name in translated HTML", async () => {
     const i18n = i18next.createInstance()
     await i18n.init({
       lng: "ca",
-      resources: { ca: { translation: localeCa } },
+      resources: {
+        ca: {
+          translation: {
+            ...localeCa,
+            INDEXED_INTRO_BODY: "<p>{{tariff}}</p>",
+            INDEXED_IMPORTANT_INFO_BODY: "<p>Info {{tariff}}</p>",
+            INDEXED_ACCEPT_CONDITIONS: "Accept {{tariff}}",
+            INDEXED_ACCEPT_TERMS: "Terms {{tariff}}",
+            INDEXED_SUCCESS_PAGE_DESC: "<p>Done {{tariff}}</p>",
+          },
+        },
+      },
       interpolation: { escapeValue: false },
     })
     translation.t = i18n.t.bind(i18n)
-    const user = userEvent.setup()
     const maliciousName = '<img data-injected="true" src=x onerror=alert(1)>'
-    const view = renderChange({
-      path: `/ca/contract/indexed?pricelist_type=solar&target_tariff_name=${encodeURIComponent(maliciousName)}`,
-      props: { checkEnabled: false },
+    vi.mocked(canChangeContractTariff).mockResolvedValue({
+      data: { target_tariff: maliciousName },
     })
-    await user.click(screen.getByRole("button", { name: i18n.t("NEXT") }))
+    const user = userEvent.setup()
+    const view = renderChange()
+    await user.click(
+      await screen.findByRole("button", { name: i18n.t("NEXT") }),
+    )
     expect(view.container.querySelector("[data-injected]")).toBeNull()
     expect(view.container.textContent).toContain(maliciousName)
     await user.click(screen.getByRole("button", { name: i18n.t("NEXT") }))
-    await screen.findByText(
-      i18n.t("SOLAR_ACCEPT_CONDITIONS", { tariff: maliciousName }),
-    )
+    await screen.findByText(`Accept ${maliciousName}`)
     expect(view.container.querySelector("[data-injected]")).toBeNull()
-    fireEvent.click(view.container.querySelector("#change-tarif-terms-check"))
-    await user.click(screen.getByRole("button", { name: "Accept terms" }))
-    fireEvent.click(
-      view.container.querySelector("#change-tariff-particular-terms-check"),
-    )
+    await acceptTerms(user, view.container)
     const submit = screen.getByRole("button", {
       name: i18n.t("TARIFF_CHANGE_SUBMIT_BUTTON_TEXT"),
     })

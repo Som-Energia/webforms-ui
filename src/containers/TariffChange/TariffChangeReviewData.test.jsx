@@ -168,7 +168,7 @@ describe("Test that it correctly renders", () => {
     mock30ContractValues.powers = mock30ContractPowers
     render(
       <TariffChangeReviewData
-        pricelistType="solar"
+        pricelistType="periods"
         open={false}
         contractValues={mock30ContractValues}
         setFieldValues={mockSetFieldValues}

@@ -1,47 +1,44 @@
 # Flux: Canvi De Tarifa
 
-El canvi de tarifa necessita una destinacio explicita: modalitat (`indexed`, `periods` o `solar`) i nom comercial reconegut pel backend. Mai es dedueix la destinacio com el contrari de la tarifa actual.
+Aquest formulari nomes permet el canvi automatic entre indexada i periodes. Es mantenen els noms generics `TariffChange`, `canChangeContractTariff()` i `changeContractTariff()`, pero no es pot triar una altra modalitat de destinacio.
 
-## Ruta rapida
+## Ruta Rapida
 
 1. Comenca a `src/containers/TariffChange.jsx`.
-2. Revisa `TariffChange/tariffChange.config.js` per als textos i requisits de cada modalitat, i `src/utils/pricelistTerms.js` per als documents compartits.
-3. Comprova que el GET de validacio i el POST reben el mateix `target_tariff_name`.
+2. Revisa `getTargetPricelistType()` i `tariffChangeConfig` a `TariffChange/tariffChange.config.js`.
+3. Comprova que els textos i documents corresponen a la modalitat oposada a la del contracte actual.
 
 ## Entrada i API
 
-| Tema              | Contracte                                                                                                                                                   |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Ruta generica     | `/:language/contract/tariff/:pricelistType/:targetTariffName`; el nom comercial ha d'anar codificat com a segment URL                                       |
-| Aliases publicats | `/:language/contract/indexed` i `/contract/indexed` es mantenen; necessiten query `pricelist_type` i `target_tariff_name`, o props equivalents              |
-| Props injectades  | `data-pricelist-type` arriba com `pricelistType`; `data-target-tariff-name` arriba com `targetTariffName`. Tambe s'accepta la prop interna `pricelist_type` |
-| Precedencia       | Parametres de ruta, props, query string                                                                                                                     |
-| Contracte actual  | Prop `contract` quan te dades; altrament JSON de `#contract-data`                                                                                           |
-| Precheck          | `canChangeContractTariff(token, targetTariffName)` fa GET a `/procedures/can_change_contract_price_type`                                                    |
-| Resposta          | `data.target_tariff` es el nom visible; `data.k_coefficient_eurkwh` es mostra nomes per a la configuracio indexada                                          |
-| Submit            | `changeContractTariff()` fa POST a `/procedures/change_contract_price_type`, amb `target_tariff_name`, token i acceptacions                                 |
+| Tema             | Contracte                                                                                                                                            |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Rutes            | `/:language/contract/tariff-modification` i `/contract/tariff-modification`                                                                          |
+| Aliases OV       | `/:language/contract/indexed` i `/contract/indexed` es mantenen per als enllacos publicats de l'Oficina Virtual                                      |
+| Contracte actual | Prop `contract` quan te dades; altrament JSON de `#contract-data`                                                                                    |
+| Modalitat actual | `contract.pricelist_type` o `contract.tariff_type`; es reconeixen `indexed`/`index` i `periods`/`atr`                                                |
+| Dades antigues   | Si nomes arriba el nom comercial, es conserva la deteccio d'indexada pel nom; un nom solar es rebutja                                                |
+| Destinacio       | Indexada passa a periodes; periodes passa a indexada. No es llegeixen props ni query strings per escollir el desti                                   |
+| Precheck         | `canChangeContractTariff(token)` fa GET a `/procedures/can_change_contract_price_type`, sense `target_tariff_name`                                   |
+| Resposta         | `data.target_tariff` proporciona el nom comercial de desti; `data.k_coefficient_eurkwh` s'utilitza per a la indexada                                 |
+| Submit           | `changeContractTariff()` fa POST a `/procedures/change_contract_price_type`, amb token, acceptacions i el `target_tariff_name` retornat pel precheck |
 
-La ruta antiga sense idioma conserva `checkEnabled={false}` per a la previsualitzacio existent. Les rutes generiques sempre fan precheck. Sense destinacio valida, no hi ha consulta ni submit.
+La ruta sense idioma conserva `checkEnabled={false}` per a la previsualitzacio existent. En aquest cas no es demana ni s'inventa un nom comercial: es mostra la modalitat oposada i el submit omet `target_tariff_name`.
+
+No s'han d'eliminar els aliases de l'OV en reanomenar components. `ApiStatus` s'executa fora de les rutes: es pot fer el `ping` correctament i tenir una pantalla buida si no hi ha cap ruta coincident. `App.test.jsx` comprova el muntatge del formulari a les URLs antigues i noves.
 
 ## Comportament
 
-- La tarifa d'origen nomes proporciona les dades del contracte, el nom visible i els periodes de potencia; no determina la modalitat de desti.
-- Els textos d'introduccio, revisio i resultat depenen de la configuracio de desti. Solar te textos neutres, sense promeses de preus no verificades.
-- Els camps API `indexed_specific_terms_accepted` i `indexed_pilot_legal_terms_accepted` es mantenen per compatibilitat amb el backend, nomes quan els requereix la destinacio indexada.
-- L'acceptacio del pilot es valida nomes si el pilot esta habilitat i la configuracio de desti el requereix. El valor intern es `pilot_terms_accepted`.
-- Una nova destinacio reinicia el flux; les respostes de precheck antigues no poden substituir les dades noves.
-- Les acceptacions es reinicien per identitat de destinacio, tambe en previsualitzacio. Una resposta de submit antiga no pot mostrar un resultat sota una altra tarifa.
-- Els noms comercials interpolats dins d'HTML traduït s'escapen explicitament, encara que la configuracio global d'i18next desactivi l'escapat.
-- Els noms comercials antics del contracte actual encara passen per un mapa de presentacio. No s'utilitza per endevinar la modalitat de desti.
-
-## Limits Verificats
-
-- No s'ha verificat un cataleg backend que retorni identificador comercial, modalitat i requisits legals. L'aplicacio que enllaca el formulari ha de proporcionar una parella coherent.
-- Solar conserva el document general existent. Cal acordar amb negoci i backend si necessita documentacio especifica; no s'han inventat PDFs ni regles d'elegibilitat.
-- Les corbes diaries indexades i el seu selector no formen part d'aquest refactor.
+- Solar i altres modalitats explicites queden fora d'aquest formulari. Aixo no restringeix les modalitats del formulari de contractacio.
+- Els camps API `indexed_specific_terms_accepted` i `indexed_pilot_legal_terms_accepted` es mantenen per compatibilitat amb el backend, nomes quan el desti es indexada.
+- L'acceptacio del pilot es valida nomes si esta habilitat i el canvi es de periodes a indexada. El valor intern es `pilot_terms_accepted`.
+- Els documents legals es resolen amb `getPricelistTerms()`, compartit amb contractacio i canvi de titular.
+- Un canvi del contracte d'origen reinicia el flux i les acceptacions. Les respostes antigues de precheck o submit no poden substituir les dades noves.
+- Els noms comercials interpolats dins d'HTML traduit s'escapen explicitament.
+- El mapa `getCommercialName()` continua sent nomes de presentacio de la tarifa actual.
 
 ## Verificacio
 
-- `TariffChange.test.jsx` cobreix les nou combinacions d'origen i desti, mateixa modalitat amb diferent producte, errors API, destinacio absent i acceptacio del pilot.
-- Els tests dels components de revisio i d'`api.test.js` cobreixen les acceptacions i els endpoints generics.
-- Cypress usa destinacio explicita i comprova el parametre en GET i POST; necessita un entorn de navegador i dades injectades per executar-se.
+- `TariffChange.test.jsx` cobreix les dues direccions sense parametres de desti, errors API, rebuig de solar, acceptacio del pilot i proteccions de respostes antigues i HTML.
+- `tariffChange.config.test.js` cobreix els noms comercials antics i els codis de modalitat actuals.
+- El backend ha de continuar resolent el canvi oposat quan el GET no rep un nom comercial de desti; no s'han inventat identificadors comercials al frontend.
+- Les corbes diaries indexades no formen part d'aquest canvi.

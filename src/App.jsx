@@ -334,57 +334,40 @@ const AppRoutes = (props) => {
           </ThemeWrapper>
         }
       />
-      <Route
-        path="/:language/contract/tariff-modification"
-        element={
-          <ThemeWrapper theme={oldWebFormsTheme}>
-            <TariffChange
-              {...props}
-              contract={loadContractData()}
-              isIndexedPilotOngoing={indexedPilotEnabled}
-            />
-          </ThemeWrapper>
-        }
-      />
-      <Route
-        path="/contract/tariff-modification"
-        element={
-          <ThemeWrapper theme={oldWebFormsTheme}>
-            <TariffChange
-              {...props}
-              contract={loadContractData()}
-              isIndexedPilotOngoing={indexedPilotEnabled}
-              checkEnabled={false}
-            />
-          </ThemeWrapper>
-        }
-      />
-      <Route
-        path="/:language/contract/tariff/:pricelistType/:targetTariffName"
-        element={
-          <ThemeWrapper theme={oldWebFormsTheme}>
-            <TariffChange
-              {...props}
-              checkEnabled
-              contract={loadContractData()}
-              isIndexedPilotOngoing={indexedPilotEnabled}
-            />
-          </ThemeWrapper>
-        }
-      />
-      <Route
-        path="/contract/tariff/:pricelistType/:targetTariffName"
-        element={
-          <ThemeWrapper theme={oldWebFormsTheme}>
-            <TariffChange
-              {...props}
-              checkEnabled
-              contract={loadContractData()}
-              isIndexedPilotOngoing={indexedPilotEnabled}
-            />
-          </ThemeWrapper>
-        }
-      />
+      {[
+        "/:language/contract/tariff-modification",
+        "/:language/contract/indexed",
+      ].map((path) => (
+        <Route
+          key={path}
+          path={path}
+          element={
+            <ThemeWrapper theme={oldWebFormsTheme}>
+              <TariffChange
+                {...props}
+                contract={loadContractData()}
+                isIndexedPilotOngoing={indexedPilotEnabled}
+              />
+            </ThemeWrapper>
+          }
+        />
+      ))}
+      {["/contract/tariff-modification", "/contract/indexed"].map((path) => (
+        <Route
+          key={path}
+          path={path}
+          element={
+            <ThemeWrapper theme={oldWebFormsTheme}>
+              <TariffChange
+                {...props}
+                contract={loadContractData()}
+                isIndexedPilotOngoing={indexedPilotEnabled}
+                checkEnabled={false}
+              />
+            </ThemeWrapper>
+          }
+        />
+      ))}
       <Route
         path="/:language/investments/investments-kwh/"
         element={

@@ -17,12 +17,21 @@ export const tariffChangeConfig = {
       "6.1TD": "PERIODS_IMPORTANT_INFO_BODY_6",
     },
   },
-  solar: {
-    translationPrefix: "SOLAR",
-    importantInfo: {
-      "2.0TD": "SOLAR_IMPORTANT_INFO_BODY",
-      "3.0TD": "SOLAR_IMPORTANT_INFO_BODY",
-      "6.1TD": "SOLAR_IMPORTANT_INFO_BODY",
-    },
-  },
+}
+
+const targetByCurrentType = new Map([
+  ["indexed", "periods"],
+  ["index", "periods"],
+  ["periods", "indexed"],
+  ["atr", "indexed"],
+])
+
+export const getTargetPricelistType = (contract) => {
+  const currentType = contract.pricelist_type ?? contract.tariff_type
+  if (currentType !== undefined && currentType !== null)
+    return targetByCurrentType.get(currentType) ?? null
+
+  // Older embedded contracts only provide the commercial tariff name.
+  if (!contract.tariff || /solar/i.test(contract.tariff)) return null
+  return /ndex/i.test(contract.tariff) ? "periods" : "indexed"
 }

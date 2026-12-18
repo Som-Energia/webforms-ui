@@ -38,11 +38,11 @@ describe('Modify Tariff', () => {
       }
     }).as('changeTariff')
 
-    cy.visit(`/ca/contract/tariff/indexed/${TARGET_TARIFF_NAME}`)
+    cy.visit('/ca/contract/tariff-modification')
 
   })
 
-  it('Change Tariff to indexada', function () {
+  it('Changes tariff to the opposite modality', function () {
     cy.request('/static/docs/ca/general-and-indexed-specific-terms.html')
       .its('body')
       .then((htmlContent) => {
@@ -55,8 +55,8 @@ describe('Modify Tariff', () => {
       cy.get('[data-cy="next"]').click()
 
       cy.wait('@canChangeTariff')
-        .its('request.query.target_tariff_name')
-        .should('eq', TARGET_TARIFF_NAME)
+        .its('request.query')
+        .should('not.have.property', 'target_tariff_name')
 
       cy.get('[data-cy="next"]').click()
 
