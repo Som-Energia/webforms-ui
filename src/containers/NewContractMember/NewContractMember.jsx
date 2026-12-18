@@ -96,7 +96,7 @@ const NewContractMemberForm = (props) => {
   const formContainer = useRef(null)
   const { specialCampaign, sendSignaturit, pricelist_type } = props
   let { initStep } = props
-  const pricelistType = props.pricelist_type ?? props.pricelistType
+  const pricelistType = pricelist_type ?? props.pricelistType
 
   if (tt === "sponsoredContract") {
     token = searchParams.get("token")
