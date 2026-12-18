@@ -69,6 +69,8 @@ describe("NewHolderChangeForm submission errors", () => {
       </LoadingContext.Provider>,
     )
 
+    // jsdom does not implement scrollIntoView.
+    screen.getByLabelText("holder-change-form").scrollIntoView = vi.fn()
     fireEvent.click(screen.getByRole("button", { name: "NEXT" }))
 
     expect(await screen.findByText("HOLDER_CHANGE_ERROR_TITLE")).toBeVisible()
