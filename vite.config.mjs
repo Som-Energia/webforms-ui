@@ -77,6 +77,11 @@ export default createAppConfig(({ mode }) => {
       allowedHosts: [".up.railway.app"],
     },
     test: {
+      server: {
+        deps: {
+          inline: ["@somenergia/somenergia-ui"],
+        },
+      },
       css: false,
       exclude: [
         "**/node_modules/**",

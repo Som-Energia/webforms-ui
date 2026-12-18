@@ -7,7 +7,7 @@
 
 ## Configuracio real
 
-- `vite.config.mjs`: test env per defecte de Vitest, `setupFiles` a `src/tests/setupTests.js` i cobertura configurada al mateix fitxer.
+- `vite.config.mjs`: test env per defecte de Vitest, `setupFiles` a `src/tests/setupTests.js` i cobertura configurada al mateix fitxer. `test.server.deps.inline` inclou `@somenergia/somenergia-ui` per resoldre els seus imports de Day.js amb Vite i poder muntar els components reals als tests.
 - `src/tests/setupTests.js`: carrega `@testing-library/jest-dom`.
 - `src/tests/i18n.mock.js`: helper senzill per inicialitzar `i18n` als tests.
 - `cypress/support/index.js`: carrega commands propis per flux.
@@ -23,6 +23,7 @@
 ## Senyals del repo
 
 - Hi ha tests de components petits a `src/components/**/*.test.jsx`.
+- `TariffSelector.test.jsx` comprova la càrrega de tarifes i les notificacions inicials i per clic. Inclou regressions amb un pare que actualitza estat: `appendTariffs` ha de tenir una referència estable (p. ex. amb `useMemo`, com a `IndexedDailyPrices`) per evitar recàrregues en bucle; si no es passa, el selector usa una constant buida estable.
 - Hi ha tests de context i dashboards a `src/containers/**/**/*.test.jsx`.
 - Hi ha smoke tests de presència de formularis i URLs a `cypress/smoke/forms.spec.js`.
 - No assumeixis que tota la cobertura segueix el mateix patró: hi ha zones antigues i heterogenies.

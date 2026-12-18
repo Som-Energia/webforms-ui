@@ -16,7 +16,6 @@ import {
 import dayjs from "dayjs"
 
 import TariffSelector from "../../components/TariffSelector/TariffSelector"
-import { DefaultTariff, Tariffs } from "../../data/tariff"
 import {
   getCompensationIndexedPrices,
   getIndexedTariffPrices,
@@ -28,6 +27,8 @@ import {
   dayIsMissing,
   transformIndexedTariffPrices,
 } from "../../services/indexedTariffs.utils"
+import { plausible } from "../../trackers/plausible"
+import { TariffNames, TariffRegions } from "../../utils/tariff.utils"
 
 const IndexedDailyPrices = () => {
   const { language } = useParams()
@@ -39,9 +40,9 @@ const IndexedDailyPrices = () => {
     }
   }, [language, i18n])
 
-  const [tariff, setTariff] = useState(DefaultTariff)
+  const [pricesLoading, setPricesLoading] = useState(false)
   const [firstDate, setFirstDate] = useState(null)
-  const [prices, setPrices] = useState(null)
+  const [prices, setPrices] = useState([])
   const [calendarDay, setCalendarDay] = useState(dayjs().startOf("day"))
 
   const totalPrices = React.useMemo(() => {
@@ -64,7 +65,7 @@ const IndexedDailyPrices = () => {
       stroke: "3 3",
       strokeWidth: 2,
       text: t("CHART_WEEKLY_AVERAGE_LEGEND", {
-        base_days_computation: indexedTariffPrices["base_days_computation"],
+        base_days_computation: indexedTariffPrices.base_days_computation,
       }),
     },
     {
@@ -104,31 +105,30 @@ const IndexedDailyPrices = () => {
   const tickCountValue = 7 // Number of yAxis values
 
   const [error, setError] = useState(false)
-
-  useEffect(() => {
-    const getPrices = async (tariffName) => {
-      setError(false)
-      if (tariffName === Tariffs.SURPLUS_COMPENSATION) {
-        const data = await getCompensationIndexedPrices({
-          geoZone: "PENINSULA",
-        })
+  const getPrices = async (tariff) => {
+    setPrices([])
+    setPricesLoading(true)
+    setError(false)
+    const geoZone = TariffRegions.MAINLAND
+    try {
+      if (tariff.name === TariffNames.SURPLUS_COMPENSATION) {
+        const data = await getCompensationIndexedPrices({ geoZone })
         setFirstDate(data.first_date)
         setPrices(data.curves.compensation_euros_kwh)
       } else {
-        try {
-          const data = await getIndexedTariffPrices({
-            tariff: tariffName,
-            geoZone: "PENINSULA",
-          })
-          setFirstDate(data.first_date)
-          setPrices(data.curves.price_euros_kwh)
-        } catch {
-          setError(true)
-        }
+        const data = await getIndexedTariffPrices({
+          tariff: tariff.name,
+          geoZone,
+        })
+        setFirstDate(data.first_date)
+        setPrices(data.curves.price_euros_kwh)
       }
+    } catch {
+      setError(true)
+    } finally {
+      setPricesLoading(false)
     }
-    getPrices(tariff)
-  }, [tariff])
+  }
 
   const ErrorBox = ({ message }) => (
     <Box sx={{ textAlign: "center" }}>
@@ -144,60 +144,97 @@ const IndexedDailyPrices = () => {
   )
 
   const changeTariff = (selectedTariff) => {
-    setTariff(selectedTariff)
+    if (!selectedTariff) {
+      return
+    }
+    // TODO: new-tariff: trackEvent value is correct?
+    plausible.trackEvent(`IndexedTariffSelectorButton-${selectedTariff.name}`)
+    getPrices(selectedTariff)
   }
+
+  const appendTariffs = React.useMemo(
+    () => [
+      {
+        name: TariffNames.SURPLUS_COMPENSATION,
+        label: t(`TARIFF_SELECTOR_${TariffNames.SURPLUS_COMPENSATION}`),
+      },
+    ],
+    [t],
+  )
 
   return (
     <>
       <Box padding={4}>
-        <TariffSelector tariff={tariff} onSelectTariff={changeTariff} />
-        <Box
-          margin={8}
-          display="flex"
-          justifyContent="center"
-          alignItems="center">
-          <SomDatePicker
-            firstDate={dayjs().subtract(7, "day").startOf("day")}
-            lastDate={dayjs().add(1, "day").endOf("day")}
-            period="DAILY"
-            currentTime={calendarDay}
-            setCurrentTime={setCalendarDay}
-            styles={{
-              datePicker: {
-                minWidth: "110px",
-                textAlign: "center",
-                input: {
-                  textAlign: "center",
-                },
-              },
-            }}
-          />
-        </Box>
-
-        {error ? (
-          <ErrorBox message={t("API_ERROR_FETCHING_DATA")} />
-        ) : !indexedTariffPrices ? (
-          <Loading />
-        ) : !dayIsMissing(indexedTariffPrices.periods) ? (
-          <>
-            <SummaryPeriodChart
-              data={indexedTariffPrices}
-              period="DAILY"
-              Ylegend={"€/kWh"}
-              legend={true}
-              showTooltipKeys={false}
-              referenceLineData={referenceLineData}
-              tickCount={tickCountValue}
-              maxYAxisValue={computeMaxYAxisValue(totalPrices, tickCountValue)}
-              minYAxisValue={computeMinYAxisValue(totalPrices, tickCountValue)}
+        <>
+          <Box padding={4}>
+            <TariffSelector
+              onSelectTariff={changeTariff}
+              appendTariffs={appendTariffs}
             />
-            <Box sx={{ marginTop: "40px" }}>
-              <SummaryPricesDisplay totalPrices={totalPricesData} />
+            <Box
+              margin={8}
+              display="flex"
+              justifyContent="center"
+              alignItems="center">
+              <SomDatePicker
+                firstDate={dayjs().subtract(7, "day").startOf("day")}
+                lastDate={dayjs().add(1, "day").endOf("day")}
+                period="DAILY"
+                currentTime={calendarDay}
+                setCurrentTime={setCalendarDay}
+                styles={{
+                  datePicker: {
+                    minWidth: "110px",
+                    textAlign: "center",
+                    input: {
+                      textAlign: "center",
+                    },
+                  },
+                }}
+              />
             </Box>
-          </>
-        ) : (
-          <ErrorDataAvailabilityBox message={t("PRICES_ERROR_MISSING_DATA")} />
-        )}
+
+            {pricesLoading ? (
+              <Loading />
+            ) : (
+              <>
+                {error && <ErrorBox message={t("API_ERROR_FETCHING_DATA")} />}
+
+                {indexedTariffPrices &&
+                  dayIsMissing(indexedTariffPrices.periods) && (
+                    <ErrorDataAvailabilityBox
+                      message={t("PRICES_ERROR_MISSING_DATA")}
+                    />
+                  )}
+
+                {indexedTariffPrices && (
+                  <>
+                    <SummaryPeriodChart
+                      data={indexedTariffPrices}
+                      period="DAILY"
+                      Ylegend={"€/kWh"}
+                      legend={true}
+                      showTooltipKeys={false}
+                      referenceLineData={referenceLineData}
+                      tickCount={tickCountValue}
+                      maxYAxisValue={computeMaxYAxisValue(
+                        totalPrices,
+                        tickCountValue,
+                      )}
+                      minYAxisValue={computeMinYAxisValue(
+                        totalPrices,
+                        tickCountValue,
+                      )}
+                    />
+                    <Box sx={{ marginTop: "40px" }}>
+                      <SummaryPricesDisplay totalPrices={totalPricesData} />
+                    </Box>
+                  </>
+                )}
+              </>
+            )}
+          </Box>
+        </>
       </Box>
     </>
   )
