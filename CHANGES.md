@@ -1,5 +1,9 @@
 # Change Log
 
+## 9.0.1 2026-12-22
+
+- FIX: using `MuiScopedCssBaseline` avoid override host styles
+
 ## 9.0.0 2026-12-17
 
 - NEW: holder change form
