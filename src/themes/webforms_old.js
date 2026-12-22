@@ -146,22 +146,22 @@ export default function OldWebFormsTheme() {
           },
         },
       },
-      MuiCssBaseline: {
+      MuiScopedCssBaseline: {
         styleOverrides: {
-          ".Mui-error a": {
-            color: "#D33C3C",
-          },
-          a: {
-            color: "#0c4c27",
-          },
-          "#root": {
-            background: "transparent",
+          root: {
+            backgroundColor: "transparent",
             color: "#1E1E1E",
             fontSize: "16px",
             fontFamily: "Outfit",
-          },
-          "#root b": {
-            fontWeight: 500,
+            "& a": {
+              color: "#0c4c27",
+            },
+            "& .Mui-error a": {
+              color: "#D33C3C",
+            },
+            "& b": {
+              fontWeight: 500,
+            },
           },
         },
       },

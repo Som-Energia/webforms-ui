@@ -28,6 +28,7 @@
 
 - Les rutes sovint existeixen en variants amb i sense `:language`.
 - `App.jsx` aplica temes diferents segons el flux: `webforms_old` i `webforms`.
+- `src/themes/ThemeWrapper.jsx` acota el reset de MUI amb `ScopedCssBaseline`; tots dos temes el personalitzen a `components.MuiScopedCssBaseline.styleOverrides.root`. Això no aïlla els formularis del CSS de la pàgina host ni cobreix els portals renderitzats fora del contenidor. `src/index.css` encara aplica estils globals a `body`.
 - `App.jsx` també encapsula alguns fluxos amb combinacions diferents de providers (`LoadingContextProvider`, `SummaryContextProvider`, `PopUpContextProvider`, `GenerationContextProvider`).
 - Diversos fluxos depenen de dades injectades des del backend via `data-*` al `root`.
 - No tot entra per props simples: Generation i altres zones també llegeixen JSON des de nodes DOM específics.
