@@ -6,16 +6,16 @@ import PowerInputs from "./PowerInputs"
 vi.mock("react-i18next", async () => import("../tests/__mocks__/i18n.js"))
 
 const buildProps = (overrides = {}) => ({
-  name: "contract.power",
+  name: "contract.powers_kw_by_period",
   values: {
     power1: "",
     power2: "",
   },
   handleBlur: vi.fn(),
   errors: {},
-  touched: { power: {} },
+  touched: { powers_kw_by_period: {} },
   setFieldValue: vi.fn(),
-  has_light: "light-off",
+  supply_status: "light-off",
   ...overrides,
 })
 
@@ -32,8 +32,8 @@ describe("PowerInputs", () => {
     expect(screen.getAllByText("kW")).toHaveLength(2)
   })
 
-  test("uses the current peak and valley labels when has_light is light-on", () => {
-    render(<PowerInputs {...buildProps({ has_light: "light-on" })} />)
+  test("uses the current peak and valley labels when supply_status is light-on", () => {
+    render(<PowerInputs {...buildProps({ supply_status: "light-on" })} />)
 
     expect(screen.getByText("CURRENT_PEAK")).toBeInTheDocument()
     expect(screen.getByText("CURRENT_VALLEY")).toBeInTheDocument()
@@ -56,31 +56,34 @@ describe("PowerInputs", () => {
 
     render(<PowerInputs {...buildProps({ setFieldValue })} />)
 
-    fireEvent.change(getInput("contract.power.power1"), {
+    fireEvent.change(getInput("contract.powers_kw_by_period.power1"), {
       target: { value: "12,34" },
     })
 
-    expect(setFieldValue).toHaveBeenCalledWith("contract.power.power1", "12.3")
+    expect(setFieldValue).toHaveBeenCalledWith(
+      "contract.powers_kw_by_period.power1",
+      "12.3",
+    )
   })
 
-  test("sanitizes to three decimals and normalizes apostrophes when has_light is light-on", () => {
+  test("sanitizes to three decimals and normalizes apostrophes when supply_status is light-on", () => {
     const setFieldValue = vi.fn()
 
     render(
       <PowerInputs
         {...buildProps({
           setFieldValue,
-          has_light: "light-on",
+          supply_status: "light-on",
         })}
       />,
     )
 
-    fireEvent.change(getInput("contract.power.power1"), {
+    fireEvent.change(getInput("contract.powers_kw_by_period.power1"), {
       target: { value: "12'3456" },
     })
 
     expect(setFieldValue).toHaveBeenCalledWith(
-      "contract.power.power1",
+      "contract.powers_kw_by_period.power1",
       "12.345",
     )
   })
@@ -90,11 +93,14 @@ describe("PowerInputs", () => {
 
     render(<PowerInputs {...buildProps({ setFieldValue, numInputs: 3 })} />)
 
-    fireEvent.change(getInput("contract.power.power3"), {
+    fireEvent.change(getInput("contract.powers_kw_by_period.power3"), {
       target: { value: "7,8912" },
     })
 
-    expect(setFieldValue).toHaveBeenCalledWith("contract.power.power3", "7.891")
+    expect(setFieldValue).toHaveBeenCalledWith(
+      "contract.powers_kw_by_period.power3",
+      "7.891",
+    )
   })
 
   test("forwards value, blur handling, touched state, and error text observably", () => {
@@ -109,7 +115,7 @@ describe("PowerInputs", () => {
             power2: "5.4",
           },
           touched: {
-            power: {
+            powers_kw_by_period: {
               power1: true,
             },
           },
@@ -120,7 +126,7 @@ describe("PowerInputs", () => {
       />,
     )
 
-    const input = getInput("contract.power.power1")
+    const input = getInput("contract.powers_kw_by_period.power1")
 
     expect(input).toHaveValue("3.2")
     expect(input).toHaveAttribute("aria-invalid", "true")

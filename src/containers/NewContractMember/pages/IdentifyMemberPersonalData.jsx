@@ -6,9 +6,15 @@ import Typography from "@mui/material/Typography"
 import NifCif from "../../../components/NifCif/NifCif"
 import PersonDataJuridical from "../../../components/PersonDataJuridical"
 import PersonDataPhysical from "../../../components/PersonDataPhysical"
+import { PERSON_TYPE } from "../../../data/contractConstants"
 
 const IdentifyMemberPersonalData = (props) => {
-  const { values, holder = false } = props
+  const {
+    values,
+    holder = false,
+    entity = "contract_holder",
+    addressFieldName = "holder_address",
+  } = props
   const { t } = useTranslation()
 
   return (
@@ -19,13 +25,23 @@ const IdentifyMemberPersonalData = (props) => {
         </Typography>
       </Grid>
       <Grid item xs={12}>
-        <NifCif entity="new_member" {...props} holder={true} />
+        <NifCif {...props} entity={entity} holder={true} />
       </Grid>
       <Grid item xs={12}>
-        {values?.new_member?.person_type === "physic-person" ? (
-          <PersonDataPhysical {...props} title={false} entity="new_member" />
-        ) : values?.new_member?.person_type === "legal-person" ? (
-          <PersonDataJuridical {...props} title={false} entity="new_member" />
+        {values[entity]?.person_type === PERSON_TYPE.PHYSICAL ? (
+          <PersonDataPhysical
+            {...props}
+            title={false}
+            entity={entity}
+            addressFieldName={addressFieldName}
+          />
+        ) : values[entity]?.person_type === PERSON_TYPE.LEGAL ? (
+          <PersonDataJuridical
+            {...props}
+            title={false}
+            entity={entity}
+            addressFieldName={addressFieldName}
+          />
         ) : null}
       </Grid>
     </Grid>

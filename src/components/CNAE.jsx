@@ -16,28 +16,45 @@ const CnaeField = (props) => {
   const { t } = useTranslation()
   const { loading, setLoading } = useContext(LoadingContext)
 
-  const updateCNAE = async () => {
-    if (values?.supply_point?.cnae?.length > 3) {
-      setLoading(true)
-      await checkCnae(values?.supply_point?.cnae)
-        .then((response) => {
-          setFieldValue("supply_point.cnae_valid", response?.state)
-        })
-        .catch(() => {
-          setFieldValue("supply_point.cnae_valid", false)
-        })
-        .finally(() => {
-          setLoading(false)
-        })
-    }
-  }
-
   useEffect(() => {
-    updateCNAE()
-  }, [values.supply_point.cnae])
+    let active = true
+    const cnae = values.supply_point.cnae
+    if (values.supply_point.is_housing) return
+
+    setFieldValue("supply_point.cnae_valid", false)
+    if (!/^\d{4}$/.test(cnae)) {
+      setLoading(false)
+      return
+    }
+
+    setLoading(true)
+    checkCnae(cnae)
+      .then((response) => {
+        if (active)
+          setFieldValue("supply_point.cnae_valid", response?.state === true)
+      })
+      .catch(() => {
+        if (active) setFieldValue("supply_point.cnae_valid", false)
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+
+    return () => {
+      active = false
+      setLoading(false)
+    }
+  }, [
+    values.supply_point.cnae,
+    values.supply_point.is_housing,
+    setFieldValue,
+    setLoading,
+  ])
 
   const handleChangeCNAE = (event) => {
     const value = event.target.value.replace(/[^0-9]/g, "")
+    if (value === values.supply_point.cnae) return
+    setFieldValue("supply_point.cnae_valid", false)
     setFieldValue("supply_point.cnae", value)
   }
 
@@ -52,7 +69,7 @@ const CnaeField = (props) => {
       supply_point: {
         ...values.supply_point,
         is_housing: isHousing,
-        cnae: isHousing ? 9820 : undefined,
+        cnae: isHousing ? "9820" : "",
         cnae_valid: isHousing,
       },
     })
@@ -85,7 +102,7 @@ const CnaeField = (props) => {
           name="cnae"
           textFieldName={t("CNAE")}
           readonlyField={values?.supply_point?.is_housing === true}
-          value={values?.supply_point?.cnae}
+          value={values?.supply_point?.cnae ?? ""}
           handleChange={handleChangeCNAE}
           handleBlur={handleBlurCNAE}
           touched={touched?.supply_point?.cnae}

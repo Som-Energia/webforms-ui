@@ -812,11 +812,39 @@ describe("Check Member new Form (normalize function)", () => {
       const values = structuredClone(memberCases[memberType].entryValues)
       values.new_member.email = values.new_member.email.toUpperCase()
       const original = structuredClone(values)
-
       expect(newNormalizeMember(values)).toStrictEqual(
         memberCases[memberType].normalizedData,
       )
       expect(values).toStrictEqual(original)
+    },
+  )
+
+  test("preserves the local calendar day for a standalone member birthday", () => {
+    const values = structuredClone(memberCases.newNewMemberPhisical.entryValues)
+    values.new_member.birthdate = new Date(1994, 8, 1)
+
+    expect(newNormalizeMember(values).birthdate).toBe("1994-09-01")
+  })
+
+  test("supports Dayjs standalone birthdays and protects against invalid Dayjs values", async () => {
+    const { default: dayjs } = await import("dayjs")
+    const values = structuredClone(memberCases.newNewMemberPhisical.entryValues)
+    values.new_member.birthdate = dayjs("1994-09-01")
+    expect(newNormalizeMember(values).birthdate).toBe("1994-09-01")
+
+    values.new_member.birthdate = dayjs("invalid")
+    expect(newNormalizeMember(values).birthdate).toBe("")
+  })
+
+  test.each(["invalid", new Date("invalid")])(
+    "normalizes invalid standalone birthdays to empty: %s",
+    (birthdate) => {
+      const values = structuredClone(
+        memberCases.newNewMemberPhisical.entryValues,
+      )
+      values.new_member.birthdate = birthdate
+
+      expect(newNormalizeMember(values).birthdate).toBe("")
     },
   )
 

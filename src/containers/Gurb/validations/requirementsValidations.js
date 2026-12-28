@@ -1,7 +1,14 @@
 import * as Yup from "yup"
 
+import {
+  SELF_CONSUMPTION_STATUS,
+  SUPPLY_STATUS,
+} from "../../../data/contractConstants"
+
 export const lightValidations = Yup.object().shape({
-  has_light: Yup.string().required("REQUIRED_FIELD").oneOf(["light-on"]),
+  has_light: Yup.string()
+    .required("REQUIRED_FIELD")
+    .oneOf([SUPPLY_STATUS.ACTIVE]),
 })
 
 const addressFields = {
@@ -28,7 +35,7 @@ export const addressValidations = Yup.object().shape({
 export const selfConsumptionValidations = Yup.object().shape({
   has_selfconsumption: Yup.string()
     .required("REQUIRED_FIELD")
-    .oneOf(["selfconsumption-off"]),
+    .oneOf([SELF_CONSUMPTION_STATUS.INACTIVE]),
 })
 
 export const tariffValidations = Yup.object().shape({

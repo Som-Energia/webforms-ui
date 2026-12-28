@@ -20,6 +20,9 @@ const holderIdentifierValidations = Yup.object().shape({
     is: (value) => ["member-link", "member-on"].includes(value),
     then: (schema) =>
       schema.shape({
+        link_member: Yup.bool()
+          .required("MEMBER_NOT_FOUND")
+          .oneOf([true], "MEMBER_NOT_FOUND"),
         nif: Yup.string()
           .required("ERROR_REQUIRED_FIELD")
           .test("valid-nif", "INVALID_NIF", function (value) {

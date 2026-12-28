@@ -12,6 +12,7 @@ import * as Yup from "yup"
 import ExitButton from "../../../components/OldComponents/Buttons/ExitButton"
 import NextButton from "../../../components/OldComponents/Buttons/NextButton"
 import PrevButton from "../../../components/OldComponents/Buttons/PrevButton"
+import { PAYMENT_METHOD } from "../../../data/contractConstants"
 import { useSyncLanguage } from "../../../hooks/useTranslateOptions"
 import { generationkWhContribution, member } from "../../../services/api"
 import {
@@ -71,7 +72,7 @@ const GenerationContribution = (props) => {
     payment: {
       amount: "",
       iban: "",
-      payment_method: "iban",
+      payment_method: PAYMENT_METHOD.DIRECT_DEBIT,
       sepa_accepted: true,
     },
     number_of_actions: 0,

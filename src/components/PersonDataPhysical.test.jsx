@@ -10,6 +10,8 @@ import {
 import userEvent from "@testing-library/user-event"
 import { vi } from "vitest"
 
+import MemberPersonalData from "../containers/NewMember/pages/MemberPersonalData"
+import PersonDataJuridical from "./PersonDataJuridical"
 import PersonDataPhysical from "./PersonDataPhysical"
 
 const translationState = vi.hoisted(() => ({
@@ -105,11 +107,14 @@ const buildRenderProps = (overrides = {}) => ({
       gender: "",
       birthdate: null,
       email: "",
-      email2: "",
+      email_confirmation: "",
       phone: "",
       phone_code: "",
       referral_source: "",
       language: "",
+      legal_representative_name: "",
+      legal_representative_vat: "",
+      legal_person_accepted: false,
     },
     address: createAddress(),
   },
@@ -134,6 +139,8 @@ const ControlledPersonDataPhysical = ({
   setFieldValueSpy,
   setFieldTouchedSpy,
   setValuesSpy,
+  Component = PersonDataPhysical,
+  componentKey,
   ...componentProps
 }) => {
   const [values, setValuesState] = useState(initialValues)
@@ -167,7 +174,8 @@ const ControlledPersonDataPhysical = ({
   )
 
   return (
-    <PersonDataPhysical
+    <Component
+      key={componentKey}
       {...componentProps}
       values={values}
       errors={errors}
@@ -225,6 +233,33 @@ describe("PersonDataPhysical", () => {
     ).not.toBeInTheDocument()
   })
 
+  test.each(["physic-person", "legal-person"])(
+    "the reused member page writes to the contracting holder for %s",
+    (person_type) => {
+      const profile = buildRenderProps().initialValues.new_member
+      const { props } = renderComponent({
+        Component: MemberPersonalData,
+        entity: "contract_holder",
+        addressFieldName: "holder_address",
+        initialValues: {
+          contract_holder: { ...profile, person_type },
+          holder_address: createAddress(),
+        },
+        initialErrors: { contract_holder: {}, holder_address: {} },
+        initialTouched: { contract_holder: {}, holder_address: {} },
+      })
+      fireEvent.change(getInput("contract_holder.name"), {
+        target: { value: "Holder" },
+      })
+      expect(props.setFieldValueSpy).toHaveBeenCalledWith(
+        "contract_holder.name",
+        "Holder",
+      )
+      expect(getInput("holder_address.number")).toBeInTheDocument()
+      expect(getInput("new_member.name")).not.toBeInTheDocument()
+    },
+  )
+
   test("seeds the language from i18n only once", async () => {
     const { rerender, props } = renderComponent()
 
@@ -249,6 +284,73 @@ describe("PersonDataPhysical", () => {
     })
 
     expect(getSelect("new_member.language")).toHaveTextContent("Català")
+  })
+
+  test.each([
+    ["physical", PersonDataPhysical],
+    ["juridical", PersonDataJuridical],
+  ])(
+    "preserves the selected language after remounting %s",
+    (_name, Component) => {
+      const defaults = buildRenderProps()
+      const { rerender, props } = renderComponent({
+        Component,
+        initialValues: {
+          ...defaults.initialValues,
+          new_member: {
+            ...defaults.initialValues.new_member,
+            language: "es_ES",
+          },
+        },
+      })
+      props.setFieldValueSpy.mockClear()
+
+      rerender(
+        <ControlledPersonDataPhysical {...props} componentKey="remounted" />,
+      )
+
+      expect(getSelect("new_member.language")).toHaveTextContent("Español")
+      expect(
+        props.setFieldValueSpy.mock.calls.filter(
+          ([field]) => field === "new_member.language",
+        ),
+      ).toEqual([])
+    },
+  )
+
+  test.each([
+    ["physical", PersonDataPhysical],
+    ["juridical", PersonDataJuridical],
+  ])("supports a separate holder address in %s", (_name, Component) => {
+    const defaults = buildRenderProps()
+    const { props } = renderComponent({
+      Component,
+      entity: "contract_holder",
+      addressFieldName: "holder_address",
+      initialValues: {
+        contract_holder: {
+          ...defaults.initialValues.new_member,
+          language: "es_ES",
+        },
+        holder_address: { ...createAddress(), number: "13" },
+      },
+      initialErrors: {},
+      initialTouched: {},
+    })
+
+    expect(getInput("holder_address.number")).toHaveValue("13")
+    fireEvent.change(getInput("holder_address.number"), {
+      target: { value: "14" },
+    })
+    expect(props.setFieldValueSpy).toHaveBeenCalledWith(
+      "holder_address.number",
+      "14",
+    )
+    expect(getSelect("contract_holder.language")).toHaveTextContent("Español")
+    expect(props.setFieldValueSpy).not.toHaveBeenCalledWith(
+      "contract_holder.language",
+      "ca_ES",
+    )
   })
 
   test("wires text input change and blur through the parent paths", async () => {
@@ -285,7 +387,7 @@ describe("PersonDataPhysical", () => {
     expect(screen.getByText("NAME_REQUIRED")).toBeInTheDocument()
   })
 
-  test.each(["email", "email2"])(
+  test.each(["email", "email_confirmation"])(
     "preserves the original casing of %s on blur and marks it as touched",
     async (field) => {
       const props = buildRenderProps()
@@ -308,7 +410,7 @@ describe("PersonDataPhysical", () => {
   test("prevents pasting into the email confirmation field", () => {
     renderComponent()
 
-    const emailConfirmationInput = getInput("new_member.email2")
+    const emailConfirmationInput = getInput("new_member.email_confirmation")
     const pasteEvent = new Event("paste", {
       bubbles: true,
       cancelable: true,

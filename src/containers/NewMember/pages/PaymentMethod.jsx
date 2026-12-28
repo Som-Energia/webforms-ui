@@ -8,6 +8,7 @@ import Chooser from "../../../components/Chooser/Chooser"
 import InputField from "../../../components/InputField/InputField"
 import InputTitle from "../../../components/InputTitle"
 import PaymentAuthorizationCheckbox from "../../../components/PaymentAuthorizationCheckbox/PaymentAuthorizationCheckbox"
+import { PAYMENT_METHOD } from "../../../data/contractConstants"
 import { CreditCardIcon, ReceiptIcon } from "../../../data/icons/Icons"
 import { checkIbanFormat } from "../../../services/utils"
 
@@ -69,23 +70,23 @@ const PaymentMethod = (props) => {
 
   const options = [
     {
-      id: "iban",
+      id: PAYMENT_METHOD.DIRECT_DEBIT,
       icon: <ReceiptIcon />,
       textHeader: t("PAYMENT_METHOD_IBAN"),
       textBody: t("PAYMENT_METHOD_IBAN_DESC"),
     },
     {
-      id: "credit_card",
+      id: PAYMENT_METHOD.CREDIT_CARD,
       icon: <CreditCardIcon />,
       textHeader: t("PAYMENT_METHOD_CCARD"),
       textBody: t("PAYMENT_METHOD_CCARD_DESC"),
     },
   ]
-  const showPaymentAuthorizationCheckbox = ["iban", "credit_card"].includes(
-    values?.new_member?.payment_method,
-  )
+  const showPaymentAuthorizationCheckbox = Object.values(
+    PAYMENT_METHOD,
+  ).includes(values?.new_member?.payment_method)
   const isCreditCardPayment =
-    values?.new_member?.payment_method === "credit_card"
+    values?.new_member?.payment_method === PAYMENT_METHOD.CREDIT_CARD
   const paymentAuthorizationLabel = isCreditCardPayment
     ? t("PAYMENT_METHOD_CCARD_ACCEPT")
     : t("IBAN_ACCEPT_DIRECT_DEBIT")
@@ -114,7 +115,7 @@ const PaymentMethod = (props) => {
           handleChange={handleMethodPaymentQuestion}
         />
       </Grid>
-      {values?.new_member?.payment_method === "iban" && (
+      {values?.new_member?.payment_method === PAYMENT_METHOD.DIRECT_DEBIT && (
         <>
           <Grid item xs={12}>
             <InputField

@@ -1,9 +1,11 @@
 import * as Yup from "yup"
 
+import { CURRENT_HOLDER_CHOICE } from "../../../data/contractConstants"
+
 const newContractHolderValidations = Yup.object().shape({
-  previous_holder: Yup.string()
+  is_current_contract_holder: Yup.string()
     .required("REQUIRED_FIELD")
-    .oneOf(["previous-holder-yes", "previous-holder-no"]),
+    .oneOf(Object.values(CURRENT_HOLDER_CHOICE)),
 })
 
 export default newContractHolderValidations

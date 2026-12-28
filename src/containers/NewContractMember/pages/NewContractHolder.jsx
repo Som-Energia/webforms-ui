@@ -5,6 +5,7 @@ import Typography from "@mui/material/Typography"
 
 import Chooser from "../../../components/Chooser/Chooser"
 import InputTitle from "../../../components/InputTitle"
+import { CURRENT_HOLDER_CHOICE } from "../../../data/contractConstants"
 import { ReceiptIcon } from "../../../data/icons/Icons"
 
 const NewContractHolder = (props) => {
@@ -12,17 +13,17 @@ const NewContractHolder = (props) => {
   const { t } = useTranslation()
 
   const handleHolderQuestion = (value) => {
-    setFieldValue("previous_holder", value)
+    setFieldValue("is_current_contract_holder", value)
   }
   const options = [
     {
-      id: "previous-holder-yes",
+      id: CURRENT_HOLDER_CHOICE.YES,
       icon: <ReceiptIcon />,
       textHeader: t("PREVIOUS_HOLDER_YES_LABEL"),
       textBody: t("PREVIOUS_HOLDER_YES_DESC"),
     },
     {
-      id: "previous-holder-no",
+      id: CURRENT_HOLDER_CHOICE.NO,
       icon: <ReceiptIcon on={false} />,
       textHeader: t("PREVIOUS_HOLDER_NO_LABEL"),
       textBody: t("PREVIOUS_HOLDER_NO_DESC"),
@@ -44,7 +45,7 @@ const NewContractHolder = (props) => {
           <Chooser
             name="holder-question"
             options={options}
-            value={values.previous_holder}
+            value={values.is_current_contract_holder}
             handleChange={handleHolderQuestion}
           />
         </Grid>

@@ -12,6 +12,10 @@ import { HelperText } from "../../../components/InputField/InputField"
 import InputTitle from "../../../components/InputTitle"
 import SelectField from "../../../components/SelectField/SelectField"
 import {
+  AUXILIARY_SERVICES_CHOICE,
+  INSTALLATION_SCOPE,
+} from "../../../data/contractConstants"
+import {
   BatteryIcon,
   CommunityIcon,
   PersonalIcon,
@@ -29,11 +33,17 @@ const NewContractMemberSelfConsumptionData = (props) => {
   const { t } = useTranslation()
 
   const handleCollectiveInstallation = (value) => {
-    setFieldValue("self_consumption.collective_installation", value)
+    if (value === values?.self_consumption?.installation_scope) return
+
+    setFieldValue("self_consumption.installation_scope", value)
+    setFieldValue(
+      "self_consumption.installation_situation_code",
+      value === INSTALLATION_SCOPE.INDIVIDUAL ? INDIVIDUAL_INSTALLATION : "",
+    )
   }
 
   const handleAuxiliaryService = (value) => {
-    setFieldValue("self_consumption.aux_services", value)
+    setFieldValue("self_consumption.auxiliary_services_choice", value)
   }
 
   const handleChangeInstallPower = (event) => {
@@ -48,17 +58,6 @@ const NewContractMemberSelfConsumptionData = (props) => {
 
   const [situations, setSituations] = useState([])
   const [technologies, setTechnologies] = useState([])
-
-  useEffect(() => {
-    if (values?.self_consumption?.collective_installation === "individual") {
-      setFieldValue(
-        "self_consumption.installation_type",
-        INDIVIDUAL_INSTALLATION,
-      )
-    } else {
-      setFieldValue("self_consumption.installation_type", "")
-    }
-  }, [values?.self_consumption?.collective_installation])
 
   useEffect(() => {
     getSelfConsumptionTechnologies()
@@ -84,29 +83,29 @@ const NewContractMemberSelfConsumptionData = (props) => {
       })
   }, [])
 
-  const installation_type_options = [
+  const installation_scope_options = [
     {
-      id: "individual",
+      id: INSTALLATION_SCOPE.INDIVIDUAL,
       icon: <PersonalIcon />,
       textHeader: t("SELFCONSUMPTION_INDIVIDUAL_INSTALLATION_LABEL"),
       textBody: t("SELFCONSUMPTION_INDIVIDUAL_INSTALLATION_HELP"),
     },
     {
-      id: "collective",
+      id: INSTALLATION_SCOPE.COLLECTIVE,
       icon: <CommunityIcon />,
       textHeader: t("SELFCONSUMPTION_COLLECTIVE_INSTALLATION_LABEL"),
       textBody: t("SELFCONSUMPTION_COLLECTIVE_INSTALLATION_HELP"),
     },
   ]
 
-  const aux_services_options = [
+  const auxiliary_services_options = [
     {
-      id: "auxiliary-service-yes",
+      id: AUXILIARY_SERVICES_CHOICE.YES,
       icon: <BatteryIcon />,
       textHeader: t("SELFCONSUMPTION_DETAILS_AUXILIARY_SERVICE_YES_LABEL"),
     },
     {
-      id: "auxiliary-service-no",
+      id: AUXILIARY_SERVICES_CHOICE.NO,
       icon: <BatteryIcon on={false} />,
       textHeader: t("SELFCONSUMPTION_DETAILS_AUXILIARY_SERVICE_NO_LABEL"),
     },
@@ -167,33 +166,34 @@ const NewContractMemberSelfConsumptionData = (props) => {
       <Grid item xs={12}>
         <Chooser
           name="collective_installation_question"
-          options={installation_type_options}
-          value={values?.self_consumption?.collective_installation}
+          options={installation_scope_options}
+          value={values?.self_consumption?.installation_scope}
           handleChange={handleCollectiveInstallation}
         />
       </Grid>
       <Grid item xs={12}>
         <InputField
           required={true}
-          name={"self_consumption.installation_power"}
+          name={"self_consumption.installation_power_kw"}
           textFieldName={t("SELFCONSUMPTION_INSTALL_POWER_QUESTION")}
           endAdornmentText={"kW"}
           handleChange={handleChangeInstallPower}
           handleBlur={handleBlur}
-          touched={touched?.self_consumption?.installation_power}
-          value={values?.self_consumption?.installation_power}
-          error={errors?.self_consumption?.installation_power}
+          touched={touched?.self_consumption?.installation_power_kw}
+          value={values?.self_consumption?.installation_power_kw}
+          error={errors?.self_consumption?.installation_power_kw}
         />
       </Grid>
       <Grid item xs={12} sm={6}>
         <SelectField
           label={t("SELFCONSUMPTION_INSTALLATION_SITUATION_QUESTION")}
-          value={values?.self_consumption?.installation_type}
-          fieldName="self_consumption.installation_type"
+          value={values?.self_consumption?.installation_situation_code}
+          fieldName="self_consumption.installation_situation_code"
           options={situations}
           required={true}
           disabled={
-            values?.self_consumption?.collective_installation === "individual"
+            values?.self_consumption?.installation_scope ===
+            INSTALLATION_SCOPE.INDIVIDUAL
           }
           {...props}
         />
@@ -221,8 +221,8 @@ const NewContractMemberSelfConsumptionData = (props) => {
       <Grid item xs={12}>
         <Chooser
           name="aux_services_question"
-          options={aux_services_options}
-          value={values?.self_consumption?.aux_services}
+          options={auxiliary_services_options}
+          value={values?.self_consumption?.auxiliary_services_choice}
           handleChange={handleAuxiliaryService}
         />
         <HelperText

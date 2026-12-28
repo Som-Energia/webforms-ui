@@ -14,7 +14,12 @@ const HolderIdentifier = (props) => {
           <MemberIdentifier {...props} title={false} entity="new_member" />
         )}
         {["member-on", "member-link"].includes(values?.has_member) && (
-          <LinkMemberDetails {...props} title={false} />
+          <LinkMemberDetails
+            {...props}
+            title={false}
+            entity="member"
+            verificationField="link_member"
+          />
         )}
         {values?.has_member === "without-member" && (
           <NifCif entity="new_member" {...props} />

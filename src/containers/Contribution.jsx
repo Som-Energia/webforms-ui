@@ -16,6 +16,7 @@ import * as Yup from "yup"
 import NextButton from "../components/OldComponents/Buttons/NextButton"
 import PrevButton from "../components/OldComponents/Buttons/PrevButton"
 import DisplayFormikState from "../components/OldComponents/DisplayFormikState"
+import { PAYMENT_METHOD } from "../data/contractConstants"
 import { useSyncLanguage } from "../hooks/useTranslateOptions"
 import { contribution, member } from "../services/api"
 import {
@@ -81,7 +82,7 @@ const Contribution = () => {
     payment: {
       amount: "",
       iban: "",
-      payment_method: "iban",
+      payment_method: PAYMENT_METHOD.DIRECT_DEBIT,
       sepa_accepted: false,
     },
     terms_accepted: false,

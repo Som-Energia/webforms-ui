@@ -5,7 +5,7 @@ export const identifierValidations = Yup.object().shape({
     .min(20, "ERROR_FIELD_TOO_SHORT")
     .max(22, "ERROR_FIELD_TOO_LONG")
     .required("ERROR_REQUIRED_FIELD"),
-  new_contract: Yup.boolean()
+  is_cups_status_eligible: Yup.boolean()
     .required("CUPS_SHOULD_BE_ACTIVE")
     .oneOf([false], "CUPS_SHOULD_BE_ACTIVE"),
   owner: Yup.object().shape({

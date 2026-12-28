@@ -33,7 +33,7 @@ Si el flux és `Gurb`, `NewContractMember` o `NewMember`, llegeix també `07-for
 - Canvis a `initialValues` sense actualitzar validacions o normalitzacio.
 - Textos o valors inicials dependents de `i18n.language`.
 - Branques condicionals segons query params com `gurb-code`, `mtm_*` o flags injectats.
-- Fluxos amb salts de pas per dades de negoci (`is_member`, `has_light`, `has_selfconsumption`, `skipStep`, `summaryField`).
+- Fluxos amb salts de pas per dades de negoci (`membership_mode`, `supply_status`, `self_consumption_status`, `skipStep`, `summaryField`). Gurb conserva la seva pregunta independent `has_light`.
 - Submits en dues fases: primer crear/validar entitat, després enviar l'operació principal.
 
 ## Regla d'edicio

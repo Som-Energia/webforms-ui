@@ -29,7 +29,7 @@ const GurbSignature = ({
             apiFunction={createGurbSignature}
             postData={{
               gurb_code: gurbCode,
-              access_tariff: values?.tariff_name,
+              access_tariff: values?.detected_access_tariff,
               beta: values?.gurb?.power,
               cups: values?.cups,
               vat: values?.owner?.nif,
