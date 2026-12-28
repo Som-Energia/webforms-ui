@@ -9,7 +9,12 @@ import PersonDataPhysical from "../../../components/PersonDataPhysical"
 import { PERSON_TYPE } from "../../../data/contractConstants"
 
 const IdentifyMemberPersonalData = (props) => {
-  const { values, holder = false } = props
+  const {
+    values,
+    holder = false,
+    entity = "contract_holder",
+    addressFieldName = "holder_address",
+  } = props
   const { t } = useTranslation()
 
   return (
@@ -20,22 +25,22 @@ const IdentifyMemberPersonalData = (props) => {
         </Typography>
       </Grid>
       <Grid item xs={12}>
-        <NifCif {...props} entity="contract_holder" holder={true} />
+        <NifCif {...props} entity={entity} holder={true} />
       </Grid>
       <Grid item xs={12}>
-        {values?.contract_holder?.person_type === PERSON_TYPE.PHYSICAL ? (
+        {values[entity]?.person_type === PERSON_TYPE.PHYSICAL ? (
           <PersonDataPhysical
             {...props}
             title={false}
-            entity="contract_holder"
-            addressFieldName="holder_address"
+            entity={entity}
+            addressFieldName={addressFieldName}
           />
-        ) : values?.contract_holder?.person_type === PERSON_TYPE.LEGAL ? (
+        ) : values[entity]?.person_type === PERSON_TYPE.LEGAL ? (
           <PersonDataJuridical
             {...props}
             title={false}
-            entity="contract_holder"
-            addressFieldName="holder_address"
+            entity={entity}
+            addressFieldName={addressFieldName}
           />
         ) : null}
       </Grid>

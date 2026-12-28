@@ -20,6 +20,18 @@ El flux actiu és `NewHolderChange`; el container antic `HolderChange` i les rut
 | Enviament       | crea la sol·licitud; pot continuar amb pagament Redsys o signatura abans del resultat final |
 | Codi compartit  | `PersonalData`, `Review` i `StateCity` viuen a `src/containers/shared/`                     |
 
+## Components de contractació compartits
+
+El canvi de titular conserva `has_member`, `member`, `new_member` i `address`; no utilitza els blocs `contract_holder`, `existing_member`, `payment` i `holder_address` de la contractació.
+
+- `HolderIdentifier` configura `LinkMemberDetails` amb `entity="member"` i `verificationField="link_member"`; la verificació del soci és obligatòria abans de continuar.
+- `IdentifyMemberPersonalData` rep `entity="new_member"` i `addressFieldName="address"`. El schema es crea amb `buildIdentifyMemberPersonalDataValidations()` i les mateixes rutes.
+- `NewContractMemberPayment` rep `entity="new_member"` i `membershipMode={values.has_member}`. El schema es crea amb `buildNewContractMemberPaymentValidations("new_member")`.
+- Dins de `new_member`, les dades compartides utilitzen `email_confirmation`, `legal_representative_name` i `legal_representative_vat`. El normalitzador continua enviant les claus públiques `proxy_name` i `proxy_vat`.
+- El component CUPS rep `holderChange` per conservar l'estat i la tarifa actuals, així com l'adreça parcial emmascarada de tipus text.
+
+`NewHolderChange.integration.test.jsx` comprova aquestes integracions amb Formik, pantalles, schemas i normalitzador reals; només substitueix els serveis externs i prepara les dades inicials.
+
 ## Diagrama ràpid
 
 ```text

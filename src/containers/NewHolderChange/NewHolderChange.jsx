@@ -28,8 +28,8 @@ import IdentifyMemberPersonalData from "../NewContractMember/pages/IdentifyMembe
 import NewContractMemberPayment from "../NewContractMember/pages/NewContractMemberPayment"
 import { NewContractMemberSignature } from "../NewContractMember/pages/NewContractMemberSignature"
 import NewContractMemberVoluntaryDonation from "../NewContractMember/pages/NewContractMemberVoluntaryDonation"
-import identifyMemberPersonalDataValidations from "../NewContractMember/validations/identifyMemberPersonalDataValidations"
-import newContractMemberPaymentValidations from "../NewContractMember/validations/newContractMemberPaymentValidations"
+import { buildIdentifyMemberPersonalDataValidations } from "../NewContractMember/validations/identifyMemberPersonalDataValidations"
+import { buildNewContractMemberPaymentValidations } from "../NewContractMember/validations/newContractMemberPaymentValidations"
 import newContractMemberVoluntaryDonationValidations from "../NewContractMember/validations/newContractMemberVoluntaryDonationValidations"
 import Result from "../Result"
 import { buildInitialValues } from "./newHolderChange.values"
@@ -45,6 +45,10 @@ import newHolderChangeSummaryValidations from "./validations/newHolderChangeSumm
 import newHolderChangeSupplyPointValidations from "./validations/newHolderChangeSupplyPointValidations"
 
 const MAX_STEP_NUMBER = Object.keys(NEW_HOLDER_CHANGE_FORM_SUBSTEPS).length - 1
+const holderPersonalDataValidations =
+  buildIdentifyMemberPersonalDataValidations("new_member", "address")
+const holderPaymentValidations =
+  buildNewContractMemberPaymentValidations("new_member")
 
 const NewHolderChangeForm = () => {
   const { i18n, t } = useTranslation()
@@ -81,10 +85,10 @@ const NewHolderChangeForm = () => {
     newHolderChangeSupplyPointValidations,
     newHolderChangeMemberQuestionValidations,
     holderIdentifierValidations,
-    identifyMemberPersonalDataValidations,
+    holderPersonalDataValidations,
     newHolderChangeEspecialCasesValidations,
     newContractMemberVoluntaryDonationValidations,
-    newContractMemberPaymentValidations,
+    holderPaymentValidations,
     newHolderChangeSummaryValidations,
   ]
 
@@ -232,13 +236,26 @@ const NewHolderChangeForm = () => {
     } else if (activeStep === 2) {
       return <HolderIdentifier {...trackProps} />
     } else if (activeStep === 3) {
-      return <IdentifyMemberPersonalData {...trackProps} holder={true} />
+      return (
+        <IdentifyMemberPersonalData
+          {...trackProps}
+          holder={true}
+          entity="new_member"
+          addressFieldName="address"
+        />
+      )
     } else if (activeStep === 4) {
       return <NewHolderChangeEspecialCases {...trackProps} />
     } else if (activeStep === 5) {
       return <NewContractMemberVoluntaryDonation {...trackProps} />
     } else if (activeStep === 6) {
-      return <NewContractMemberPayment {...trackProps} />
+      return (
+        <NewContractMemberPayment
+          {...trackProps}
+          entity="new_member"
+          membershipMode={values.has_member}
+        />
+      )
     } else if (activeStep === 7) {
       return <NewHolderChangeSummary {...trackProps} />
     } else if (activeStep === 8) {

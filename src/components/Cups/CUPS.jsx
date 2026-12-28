@@ -144,6 +144,7 @@ const CUPS = (props) => {
       value={values?.cups}
       error={
         errors?.cups ||
+        (holderChange && errors?.knowledge_of_distri) ||
         errors?.is_cups_status_eligible ||
         errors?.is_distributor_known ||
         errors?.cups_valid

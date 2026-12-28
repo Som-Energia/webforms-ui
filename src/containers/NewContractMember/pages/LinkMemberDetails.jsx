@@ -9,16 +9,24 @@ import LoadingContext from "../../../context/LoadingContext"
 import { checkMember } from "../../../services/api"
 
 const LinkMemberDetails = (props) => {
-  const { values, errors, touched, setFieldValue, setValues, setFieldTouched } =
-    props
+  const {
+    values,
+    errors,
+    touched,
+    setFieldValue,
+    setValues,
+    setFieldTouched,
+    entity = "existing_member",
+    verificationField = "member_verified",
+  } = props
 
   const { t } = useTranslation()
   const { loading, setLoading } = useContext(LoadingContext)
 
   useEffect(() => {
     let active = true
-    setFieldValue("existing_member.member_verified", false)
-    const { number, nif } = values.existing_member
+    setFieldValue(`${entity}.${verificationField}`, false)
+    const { number, nif } = values[entity]
     if (!number || !nif) {
       return
     }
@@ -28,18 +36,18 @@ const LinkMemberDetails = (props) => {
         if (active) {
           // Verification authorizes the selected membership mode; it does not choose it.
           setFieldValue(
-            "existing_member.member_verified",
+            `${entity}.${verificationField}`,
             response?.data === true,
           )
           if (response?.data !== true) {
-            setFieldTouched("existing_member.number", true)
+            setFieldTouched(`${entity}.number`, true)
           }
         }
       })
       .catch(() => {
         if (active) {
-          setFieldValue("existing_member.member_verified", false)
-          setFieldTouched("existing_member.number", true)
+          setFieldValue(`${entity}.${verificationField}`, false)
+          setFieldTouched(`${entity}.number`, true)
         }
       })
       .finally(() => {
@@ -50,8 +58,10 @@ const LinkMemberDetails = (props) => {
       setLoading(false)
     }
   }, [
-    values.existing_member.number,
-    values.existing_member.nif,
+    values[entity].number,
+    values[entity].nif,
+    entity,
+    verificationField,
     setFieldValue,
     setFieldTouched,
     setLoading,
@@ -60,36 +70,36 @@ const LinkMemberDetails = (props) => {
   const handleInputNif = (event) => {
     let value = event.target.value.match(/[0-9A-Za-z]{0,12}/)
     value = value[0].toUpperCase()
-    if (value === values.existing_member.nif) return
+    if (value === values[entity].nif) return
     setValues((current) => ({
       ...current,
-      existing_member: {
-        ...current.existing_member,
+      [entity]: {
+        ...current[entity],
         nif: value,
-        member_verified: false,
+        [verificationField]: false,
       },
     }))
   }
 
   const handleInputNifBlur = () => {
-    setFieldTouched("existing_member.nif", true)
+    setFieldTouched(`${entity}.nif`, true)
   }
 
   const handleInputMemberNumber = (event) => {
     let match = event.target.value.replace(/[^0-9]/g, "")
-    if (values.existing_member.number !== match) {
+    if (values[entity].number !== match) {
       setValues((current) => ({
         ...current,
-        existing_member: {
-          ...current.existing_member,
+        [entity]: {
+          ...current[entity],
           number: match,
-          member_verified: false,
+          [verificationField]: false,
         },
       }))
     }
   }
   const handleInputMemberNumberBlur = () => {
-    setFieldTouched("existing_member.number", true)
+    setFieldTouched(`${entity}.number`, true)
   }
 
   return (
@@ -106,9 +116,9 @@ const LinkMemberDetails = (props) => {
           textFieldHelper={t("LINK_MEMBER_NIF_HELPER")}
           handleChange={handleInputNif}
           handleBlur={handleInputNifBlur}
-          touched={touched?.existing_member?.nif}
-          value={values?.existing_member.nif}
-          error={errors?.existing_member?.nif}
+          touched={touched[entity]?.nif}
+          value={values[entity].nif}
+          error={errors[entity]?.nif}
           required={true}
         />
       </Grid>
@@ -119,12 +129,9 @@ const LinkMemberDetails = (props) => {
           textFieldHelper={t("LINK_MEMBER_NUMBER_HELPER")}
           handleChange={handleInputMemberNumber}
           handleBlur={handleInputMemberNumberBlur}
-          touched={touched?.existing_member?.number}
-          value={values?.existing_member.number}
-          error={
-            errors?.existing_member?.number ||
-            errors?.existing_member?.member_verified
-          }
+          touched={touched[entity]?.number}
+          value={values[entity].number}
+          error={errors[entity]?.number || errors[entity]?.[verificationField]}
           isLoading={loading}
           required={true}
         />

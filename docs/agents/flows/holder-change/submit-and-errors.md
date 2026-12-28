@@ -18,6 +18,8 @@ La part final crea una sol·licitud i pot continuar amb pagament Redsys o signat
 | Signatura | `executeRequest(requestId, cups)` completa la sol·licitud després de la signatura             |
 | UI final  | `Result` mostra èxit o error segons `completed` i `error`                                     |
 
+Les dades personals i de pagament provenen de `new_member`; les credencials del soci provenen de `member`. La reutilització de pantalles de contractació no canvia el payload: el titular s'envia a `contract_owner`, el representant a `proxy_name`/`proxy_vat`, i el pagament a `iban`/`sepa_accepted` o `payment_authorization_accepted` segons el mètode.
+
 ## Checklist
 
 - [ ] Si canvies submit, has revisat també el mapeig d'errors.
